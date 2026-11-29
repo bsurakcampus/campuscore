@@ -148,7 +148,7 @@ button{font-family:inherit;}
     <div class="clock" id="clock">--:--</div>
     <div class="greet" id="greet">Welcome</div>
     <div class="periods" id="periods"></div>
-    <div class="rule-note"><span class="ico">!</span><span id="ruleText">Students must maintain a minimum of 70% attendance in each module to qualify to submit their final assessment.</span></div>
+    <div class="rule-note"><span class="ico">!</span><span id="ruleText">Every class counts: attend all your classes. Below 70% overall attendance, you must meet your Programme Leader.</span></div>
   </div>
 </section>
 
@@ -160,13 +160,14 @@ button{font-family:inherit;}
     <label class="field-label" for="email">Your BSU email</label>
     <div class="email"><input id="email" type="text" placeholder="your.name" autocomplete="off" autocapitalize="off" spellcheck="false"><span>@bathspa.ae</span></div>
     <div class="err-msg" id="e-err"></div>
+    <label class="keep" for="keep"><input type="checkbox" id="keep"><span><b>Keep me signed in on this computer for 7 days</b><small>Only on your own computer. Never on a shared PC.</small></span></label>
     <button class="btn" id="send" onclick="sendLink()">Email me a sign-in link</button>
     <div class="steps">
       <div class="step"><i>1</i><span>Open the email on your phone.</span></div>
       <div class="step"><i>2</i><span>On your phone, <b>tap the number shown on this screen</b>.</span></div>
       <div class="step"><i>3</i><span>The Admin Portal opens.</span></div>
     </div>
-    <p class="small">Signs out when the browser closes and after 1 hour without use. Everything you open or change is recorded with your name. Not recognised? Write to <a href="mailto:academics@bathspa.ae">academics@bathspa.ae</a></p>
+    <p class="small">Signs out when the browser closes and after 1 hour without use, unless you tick Keep me signed in (7 days, your own computer only). Everything you open or change is recorded with your name. Not recognised? Write to <a href="mailto:academics@bathspa.ae">academics@bathspa.ae</a></p>
   </div>
 
   <div id="p-wait" class="hide">
@@ -190,7 +191,8 @@ button{font-family:inherit;}
 var API = 'https://script.google.com/macros/s/AKfycbycKFnbEm2aXY6JJ8QS-x-vUQMAcqp800afJhejux9UofP1YfK49AxoTG8cXMORzZby/exec';
 var STAFF_DOMAIN = 'bathspa.ae';
 var SKEY = 'ap_session';
-var EXP_MS = 60 * 60 * 1000;               // 16 Nov 2026: Admin Portal: no "keep me signed in"; the portal signs out after 1 hour without use (the server after 3)
+var EXP_MS = 60 * 60 * 1000;               // the portal signs out after 1 hour without use (the server after 3)
+var KEEP_MS = 7 * 24 * 60 * 60 * 1000;     // 29 Nov 2026 (Saqib): "Keep me signed in" for admins too: 7 days from the last use (the server decides too)
 var PORTAL = 'CCAdmin.html';
 
 function $(id){ return document.getElementById(id); }
@@ -230,7 +232,7 @@ function sendLink(){
   setWait('Sending the email to your phone…', false);
   _poll = setTimeout(poll, 2000);
   var ctl = new AbortController(), slow = setTimeout(function(){ ctl.abort(); }, 25000), resp = '';
-  fetch(API + '?action=requestLoginLink&portal=admin&email=' + encodeURIComponent(val) + '&rid=' + rid, { signal: ctl.signal })
+  fetch(API + '?action=requestLoginLink&portal=admin&email=' + encodeURIComponent(val) + '&rid=' + rid + ($('keep').checked ? '&keep=1' : ''), { signal: ctl.signal })
     .then(function(r){ clearTimeout(slow); return r.text(); })
     .then(function(t){ resp = t; try { return JSON.parse(t); } catch(e){ return { lost: true }; } })
     .catch(function(){ return { lost: true }; })
@@ -270,8 +272,8 @@ function poll(){
       var x = d.data || d, st = x && x.status;
       if(st === 'approved' && x.email && x.pass){
         stopPoll(); setWait('Approved. Opening the Admin Portal…', true);
-        var s = { email: x.email, pass: x.pass, off: x.now ? Number(x.now) - Date.now() : 0, exp: Date.now() + EXP_MS };
-        clearTp(); try { sessionStorage.setItem(SKEY, JSON.stringify(s)); } catch(e){}
+        var s = { email: x.email, pass: x.pass, off: x.now ? Number(x.now) - Date.now() : 0, keep: !!x.keep, exp: Date.now() + (x.keep ? KEEP_MS : EXP_MS) };
+        clearTp(); try { sessionStorage.setItem(SKEY, JSON.stringify(s)); if(s.keep) localStorage.setItem('ap_keep', JSON.stringify(s)); else localStorage.removeItem('ap_keep'); } catch(e){}
         window.location.replace(PORTAL); return;
       }
       if(st === 'denied'){ waitErr('Sign-in was declined on the phone. If that was a mistake, send a new link.'); return; }
@@ -319,6 +321,9 @@ function clearTp(){ try { Object.keys(sessionStorage).forEach(function(k){ if(/^
 (function(){
   var s = null; try { s = JSON.parse(sessionStorage.getItem(SKEY) || 'null'); } catch(e){}
   if(s && s.pass && s.email && (!s.exp || Date.now() < s.exp)){ window.location.replace(PORTAL); return; }
+  var k = null; try { k = JSON.parse(localStorage.getItem('ap_keep') || 'null'); } catch(e){}
+  if(k && k.pass && k.email && k.keep && k.exp && Date.now() < k.exp){ clearTp(); try { sessionStorage.setItem(SKEY, JSON.stringify(k)); } catch(e){} window.location.replace(PORTAL); return; }
+  try { localStorage.removeItem('ap_keep'); } catch(e){}
   clearTp();
   var m = null; try { m = localStorage.getItem('ap_msg'); localStorage.removeItem('ap_msg'); } catch(e){}
   if(m) errMsg('e-err', m, true);

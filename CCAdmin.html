@@ -1348,6 +1348,30 @@ body{overflow:hidden}
 .lb12 .sd{background:#0f172a;border-left:1px solid rgba(255,255,255,.08);padding:16px;color:#e2e8f0;overflow:auto}
 .lb12 .sd h6{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#93c5fd;margin:0 0 10px}
 .lb12 .sd p{font-size:12px;color:#94a3b8;line-height:1.55;word-break:break-word}.lb12 .sd .vo2{color:#fcd34d}
+/* 29 Nov 2026: Dashboard reports row */
+.rep12{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 18px;position:relative}
+.rep12 .rh{background:#0f1e3d;color:#fff;font-size:12px;font-weight:700;padding:7px 12px;letter-spacing:.3px}
+.rep12 .rb{background:#fff;border:1px solid var(--line);font:600 12px inherit;font-family:inherit;padding:6px 11px;cursor:pointer;color:#0f1e3d}
+.rep12 .rb:hover{border-color:#0f1e3d}
+.repPop{flex-basis:100%;background:#fff;border:1px solid #0f1e3d;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.repPop b{font-size:13px}.repPop small{flex:1;color:var(--ink2);font-size:12px}.repPop div{display:flex;gap:6px}
+/* 29 Nov 2026: staff document cards all the same size */
+.dc12 .dcard{height:96px;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start}
+.dc12 .dcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;line-height:1.3}
+.dc12 .dcard i{margin-top:auto}
+/* 29 Nov 2026: staff and alumni headers all the same height, square photo */
+.pf12{height:190px;overflow:hidden}
+.pf12 .ph{width:190px;height:190px;min-height:0}
+.pf12 .pb{overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+/* detailed list picker */
+.det12 .dtr{margin:10px 0}.det12 .dtr>label{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#475569;margin-bottom:6px}
+.det12 .dtr>label a{text-transform:none;letter-spacing:0;font-weight:600;color:#2563eb}
+.det12 .dch{display:flex;flex-wrap:wrap;gap:5px}.det12 .dch button{background:#fff;border:1px solid var(--line);font:600 12px inherit;font-family:inherit;padding:5px 10px;cursor:pointer}
+.det12 .dch button.on{background:#0f1e3d;color:#fff;border-color:#0f1e3d}
+.det12 .dcol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;font-size:13px}.det12 .dcol label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.det12 .dtf{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@media print{.sr12{display:block!important}.sr12 .srl,.rep12,.lb12,#prepBtn{display:none!important}.pf12{height:auto}}
+.det12 .dcol label{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:#0f172a!important;font-size:13px!important}
 </style>
 </head>
 <body>
@@ -1519,7 +1543,7 @@ function readSess(){
   try { var k = JSON.parse(localStorage.getItem('ap_keep') || 'null'); if(k && k.keep && k.pass && k.exp && Date.now() < k.exp){ sessionStorage.setItem(SKEY, JSON.stringify(k)); return k; } } catch(e){}
   return null;
 }
-var KEEP = false, KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+var KEEP = false, KEEP_MS = 7 * 24 * 60 * 60 * 1000;   // 29 Nov 2026: Admin Portal kept sign-in: 7 days from the last use
 (function guard(){
   var s = readSess();
   if(!s || !s.pass || !s.email || (s.exp && Date.now() > s.exp)){ try { localStorage.removeItem('ap_keep'); } catch(e){} try { Object.keys(sessionStorage).forEach(function(k){ if(/^ap_/.test(k)) sessionStorage.removeItem(k); }); } catch(e){} window.location.replace('admin.html'); return; }
@@ -3739,7 +3763,7 @@ drawProg = function(){
   var D = CACHE.pg[PGCUR], box = $('pg-progs'), h = '';
   var tabs = [['stu', 'Students', D.students.length], ['risk', 'Need action', (D.risk || []).length], ['grp', 'Groups & timetable', D.groups.length], ['mod', 'Modules & assessments', D.modules.length], ['xp', 'Explanations', D.xwait || 0]];
   if(PGT === 'stu'){
-    h = '<table class="tbl"><tr><th>Student</th><th>BSU ID</th><th>Year · group</th><th>Registration</th><th title="From the receivable file (ULTRA / MINERVA ACCESS), for KEY accounts_access">Ultra / Minerva access</th>' + (D.money ? '<th class="n">Current due</th><th class="n">Outstanding</th>' : '') + '<th class="n">Overall</th></tr>' + D.students.map(function(s){
+    h = '<table class="tbl"><tr><th>Student</th><th>BSU ID</th><th>Year · group</th><th>Registration</th><th title="From the receivable file (ULTRA / MINERVA ACCESS)">Ultra / Minerva access</th>' + (D.money ? '<th class="n">Current due</th><th class="n">Outstanding</th>' : '') + '<th class="n">Overall</th></tr>' + D.students.map(function(s){
       var rc = /^registered/i.test(s[3]) ? 'ok' : /partial/i.test(s[3]) ? 'mid' : s[3] ? 'no' : 'gr', ac = /^clear/i.test(s[4]) ? 'ok' : s[4] ? 'no' : 'gr';
       return '<tr class="ck" data-id="' + esc(s[0]) + '"><td><b>' + esc(s[1]) + '</b>' + (s[6] ? ' <span class="apl ok">New</span>' : '') + '</td><td>' + esc(s[0]) + '</td><td>' + esc(s[2] || '–') + '</td><td><span class="apl ' + rc + '">' + esc(s[3] || '–') + '</span></td><td><span class="apl ' + ac + '">' + esc(s[4] || '–') + '</span></td>' +
         (D.money ? '<td class="n">' + moneyTxt(s[8]) + '</td><td class="n">' + moneyTxt(s[9]) + '</td>' : '') + '<td class="n">' + bandPill(s[7]) + '</td></tr>'; }).join('') + '</table>';
@@ -4251,7 +4275,7 @@ function srLayout(){
   pg.appendChild(w); $('srR').appendChild($('arsOut'));
   $('srQ').oninput = function(){ SRQ = this.value.trim().toLowerCase(); srList(); };
   $('srHide').onclick = function(){ SRHIDE = !SRHIDE; w.classList.toggle('nol', SRHIDE); this.textContent = SRHIDE ? '◨ Show list' : '◧ Hide list'; };
-  $('srPrint').onclick = function(){ var b = [].filter.call(document.querySelectorAll('#arsOut button'), function(x){ return /profile pdf|pdf/i.test(x.textContent); })[0]; if(b) b.click(); else window.print(); };
+  $('srPrint').onclick = function(){ printAs(SREC ? SREC.id : 'Student'); };   // 29 Nov 2026: file name BSU ID_CampusCore_date_time
   $('srList').onclick = function(e){ var r = e.target.closest('[data-sr]'); if(!r) return; document.querySelectorAll('#srList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); openStudent(r.dataset.sr); };
 }
 async function srLoad(){
@@ -4311,14 +4335,15 @@ function excOpen(pre, host){                                       // 29 Nov 202
 var STF = 'all', STQ = '';
 drawStaff = async function(){
   var box = $('pg-staff');
-  if(!$('stWrap')){ box.innerHTML = '<div class="hrow"><div><h2>Staff Records</h2><p>From the STAFF tab · documents open through CampusCore · personal and HR details for KEY staff_records only</p></div><span class="sp"></span><div class="hbtns"><button class="btn" type="button" id="stHide">◧ Hide list</button><button class="btn" type="button" id="stCsv">⬇ Staff list</button></div></div>' +
+  if(!$('stWrap')){ box.innerHTML = '<div class="hrow"><div><h2>Staff Records</h2><p>From the STAFF tab · documents open through CampusCore · every opening is recorded</p></div><span class="sp"></span><div class="hbtns"><button class="btn" type="button" id="stHide">◧ Hide list</button><button class="btn" type="button" id="stCsv">⬇ Staff list</button><button class="btn" type="button" id="stPrint">🖨 Print / Save PDF</button></div></div>' +
     '<div class="sr12" id="stWrap"><div class="srl"><div class="srh"><input id="stQ" placeholder="Name, email or module" autocomplete="off"><div class="srf" id="stF"></div></div><div class="src" id="stC"></div><div class="srlist" id="stList"><div class="spempty">Loading…</div></div></div><div class="srr" id="stR"><div class="empty">Pick a person from the list.</div></div></div>';
     $('stQ').oninput = function(){ STQ = this.value.trim().toLowerCase(); stList(); };
+    $('stPrint').onclick = function(){ var n = $('stR').querySelector('.pf12 h3'); if(!n){ toast('Open a person first.', true); return; } printAs((n.firstChild && n.firstChild.textContent || 'Staff').trim().replace(/[^A-Za-z0-9]+/g, '_')); };
     $('stHide').onclick = function(){ var w = $('stWrap'); w.classList.toggle('nol'); this.textContent = w.classList.contains('nol') ? '◨ Show list' : '◧ Hide list'; };
     $('stList').onclick = function(e){ var r = e.target.closest('[data-st]'); if(!r) return; document.querySelectorAll('#stList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); stOne(r.dataset.st); };
   }
   if(!CACHE.staff){ try { CACHE.staff = await apiFetch({ action: 'admStaff' }); } catch(e){ if(!isOut(e)) $('stList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load.') + '</div>'; return; } }
-  $('stCsv').onclick = function(){ csvDownload('Staff list.csv', [['Name', 'Email', 'Role', 'Department', 'Modules', 'Groups', 'Weekly slots']].concat(CACHE.staff.list.map(function(s){ return [s.name, s.email, s.role, s.dept, s.mods, s.groups, s.slots]; }))); };
+  $('stCsv').onclick = function(){ detOpen('staff'); };   // 29 Nov 2026: pick columns, PDF or Excel
   stList();
 };
 function stList(){
@@ -4521,8 +4546,120 @@ async function prepWarm(manual){                                    // during Pr
 drawAcc = (function(orig){ return async function(fresh){
   await orig(fresh); var A = CACHE.acc; if(!A) return;
   var h = [].slice.call(document.querySelectorAll('#pg-acc .adh')).filter(function(x){ return /Students/.test(x.textContent); })[0], sm = h && h.querySelector('small');
-  if(sm) sm.textContent = 'Every student who has a row in the Accounts team\'s receivable file (' + A.rows.length + ')' + (A.missing ? '; ' + A.missing + ' students in the Records have no row there yet and are not listed' : '') + ' · the download is exactly the list shown';
+  if(sm) sm.textContent = 'Every student in the Records (' + A.rows.length + ')' + (A.missing ? '; ' + A.missing + ' have no row in the Accounts team\'s receivable file yet (shown as "Not in the Accounts file")' : '') + ' · the download is exactly the list shown';
 }; })(drawAcc);
+
+
+// ---------------------------------------------------------------- Dashboard: Reports row (29 Nov 2026, Saqib)
+// Small buttons under the four tiles. Each one asks PDF or Excel and builds the report from data the portal
+// already has (the same permission rules: the fee reports show only for KEY accounts_access).
+function repGroup(n){ return /\b(MBA|MSc|MA|MRes|PGCert|PGDip)\b/.test(n) || /master/i.test(n) ? 'Postgraduate' : /\bIFY\b|foundation/i.test(n) ? 'Foundation' : 'Undergraduate'; }
+function repYears(p){ var o = {}; (Array.isArray(p.years) ? p.years : Object.keys(p.years || {}).map(function(y){ return [y, p.years[y]]; })).forEach(function(x){ o[x[0]] = x[1]; }); return o; }
+var REPORTS = [
+  ['head', 'Student headcount', 'Summary: students per programme and year, with undergraduate, postgraduate and foundation totals', async function(){
+    var D = CACHE.dash || await apiFetch({ action: 'admDash', fresh: '0' }), ys = {};
+    D.progs.forEach(function(p){ Object.keys(repYears(p)).forEach(function(y){ ys[y] = 1; }); });
+    var Y = Object.keys(ys).sort(function(a, b){ function o(x){ return /found/i.test(x) ? 0 : /not set/i.test(x) || !x ? 9 : parseInt(x.replace(/\D/g, ''), 10) || 8; } return o(a) - o(b); });
+    var rows = [['Group', 'Programme'].concat(Y.map(function(y){ return !y ? 'Year not set' : /^\d+$/.test(y) ? (y === '0' ? 'Foundation' : 'Year ' + y) : y; })).concat(['Total'])], G = {};
+    D.progs.slice().sort(function(a, b){ return repGroup(a.name).localeCompare(repGroup(b.name)) || a.name.localeCompare(b.name); }).forEach(function(p){ var g = repGroup(p.name); G[g] = (G[g] || 0) + p.n;
+      rows.push([g, p.name].concat(Y.map(function(y){ return repYears(p)[y] || 0; })).concat([p.n])); });
+    Object.keys(G).sort().forEach(function(g){ rows.push([g + ' total', ''].concat(Y.map(function(){ return ''; })).concat([G[g]])); });
+    rows.push(['All students', ''].concat(Y.map(function(){ return ''; })).concat([D.total])); return rows; }],
+  ['sdet', 'Student detailed list', 'Choose the students and the columns, then download', null, 'pick'],
+  ['risk', 'Below 70% attendance', 'Students below 70% overall attendance, lowest first, with explanation status and phone', async function(){
+    var L = (await apiFetch({ action: 'admRiskAll' })).list; return [['BSU ID', 'Name', 'Programme', 'Year and group', 'Overall %', 'Band', 'Explanation', 'Phone']].concat(L.map(function(r){ return [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]; })); }],
+  ['shead', 'Staff headcount', 'Summary: staff by department, teaching and not teaching', async function(){
+    var L = (await apiFetch({ action: 'admStaff' })).list, M = {}; L.forEach(function(s){ var d = s.dept || 'Not given', m = M[d] = M[d] || [0, 0]; m[s.slots > 0 ? 0 : 1]++; });
+    var rows = [['Department', 'Teaching', 'Not teaching', 'Total']], t = [0, 0]; Object.keys(M).sort().forEach(function(d){ rows.push([d, M[d][0], M[d][1], M[d][0] + M[d][1]]); t[0] += M[d][0]; t[1] += M[d][1]; });
+    rows.push(['All staff', t[0], t[1], t[0] + t[1]]); return rows; }],
+  ['tdet', 'Staff detailed list', 'Choose the staff and the columns, then download', null, 'pick'],
+  ['f5', 'Fees over 5,000', 'Students with more than AED 5,000 currently due, highest first (Accounts team only)', async function(){ return accRep(function(r){ return r[6] > 5000; }); }, 'acc'],
+  ['fdue', 'All fees due', 'Every student with any amount currently due, highest first (Accounts team only)', async function(){ return accRep(function(r){ return r[6] > 0; }); }, 'acc']
+];
+async function accRep(f){ var A = CACHE.acc || await apiFetch({ action: 'admAcc' }); var L = A.rows.filter(f).sort(function(a, b){ return b[6] - a[6]; });
+  return [['BSU ID', 'Name', 'Programme', 'Year', 'Registration', 'Accounts status', 'Current due', 'Tuition outstanding', 'Total receivable']].concat(L.map(function(r){ return r.slice(0, 9); })); }
+function repStamp(){ var d = new Date(); return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }
+function repTable(rows){ return '<table class="tbl"><thead><tr>' + rows[0].map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+  rows.slice(1).map(function(r){ var tot = /total|^All /i.test(String(r[0])); return '<tr' + (tot ? ' style="font-weight:700;background:#f1f5f9"' : '') + '>' + r.map(function(c){ return '<td>' + esc(c == null ? '' : c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
+async function repRun(R, how){
+  toast('Preparing ' + R[1] + '…');
+  try { var rows = await R[3](), file = 'CampusCore_' + R[1].replace(/[^A-Za-z0-9]+/g, '_') + '_' + repStamp();
+    if(how === 'x') csvDownload(file + '.csv', rows);
+    else printView(R[1] + ' · ' + (rows.length - 1) + ' rows · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), repTable(rows), file);
+  } catch(e){ if(!isOut(e)) toast(e.message || 'Could not make the report.', true); }
+}
+function repRow(){
+  var me = (BOOT && BOOT.me) || {}, L = REPORTS.filter(function(r){ return r[4] !== 'acc' || me.acc; });
+  return '<div class="rep12"><span class="rh">Reports</span>' + L.map(function(r){ return '<button type="button" class="rb" data-rep="' + r[0] + '" title="' + esc(r[2]) + '">' + esc(r[1]) + '</button>'; }).join('') + '</div>';
+}
+function repPick(btn){
+  var R = REPORTS.filter(function(r){ return r[0] === btn.dataset.rep; })[0]; if(!R) return;
+  if(R[4] === 'pick'){ var o0 = $('repPop'); if(o0) o0.remove(); return detOpen(R[0] === 'sdet' ? 'stu' : 'staff'); }
+  var old = $('repPop'); if(old){ var same = old.dataset.k === R[0]; old.remove(); if(same) return; }
+  var d = document.createElement('div'); d.id = 'repPop'; d.className = 'repPop'; d.dataset.k = R[0];
+  d.innerHTML = '<b>' + esc(R[1]) + '</b><small>' + esc(R[2]) + '</small><div><button type="button" class="btn" data-how="p">⬇ PDF</button><button type="button" class="btn" data-how="x">⬇ Excel</button></div>';
+  btn.parentNode.appendChild(d);
+  d.onclick = function(e){ var b = e.target.closest('[data-how]'); if(!b) return; d.remove(); repRun(R, b.dataset.how); };
+}
+drawDash = (function(orig){ return async function(fresh){
+  await orig(fresh);
+  var box = $('admDash'); if(!box) return;
+  var r = $('dRef'); if(r) r.remove();                                        // 29 Nov 2026: no Refresh button on the Dashboard
+  [].slice.call(box.querySelectorAll('p')).forEach(function(p){ if(/Refresh reads again/.test(p.textContent)) p.textContent = p.textContent.replace(/\s*\(kept 5 minutes; ↻ Refresh reads again\)\./, '.'); });
+  var k = box.querySelector('.kp4'); if(k && !box.querySelector('.rep12')){ k.insertAdjacentHTML('afterend', repRow()); box.querySelector('.rep12').onclick = function(e){ var b = e.target.closest('[data-rep]'); if(b) repPick(b); }; }
+}; })(drawDash);
+
+
+// ---------------------------------------------------------------- print with a proper file name (29 Nov 2026)
+function printAs(who){
+  var d = new Date(), z = function(n){ return ('0' + n).slice(-2); }, old = document.title;
+  document.title = who + '_CampusCore_' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes());
+  function back(){ document.title = old; window.removeEventListener('afterprint', back); }
+  window.addEventListener('afterprint', back); window.print(); setTimeout(back, 3000);
+}
+try { document.title = 'CampusCore Admin Portal'; } catch(e){}
+
+// ---------------------------------------------------------------- Reports: detailed lists, pick rows and columns (29 Nov 2026)
+var DET = {
+  stu: { title: 'Student detailed list', act: 'admStuExport', who: 'students',
+    cols: [['id', 'BSU ID', 1], ['name', 'Name', 1], ['prog', 'Programme', 1], ['year', 'Year', 1], ['mode', 'Weekday or weekend', 1], ['group', 'Group', 1], ['status', 'Status', 0], ['gender', 'Gender', 0], ['nat', 'Nationality', 0], ['dob', 'Date of birth', 0], ['emirate', 'Emirate', 0], ['ph', 'Phone', 0], ['em', 'Email', 0], ['pph', 'Parent phone', 0], ['pem', 'Parent email', 0], ['level', 'Level of entry', 0], ['att', 'Overall attendance %', 0]],
+    filt: [['prog', 'Programme'], ['year', 'Year'], ['mode', 'Weekday or weekend'], ['status', 'Status'], ['gender', 'Gender']] },
+  staff: { title: 'Staff detailed list', act: 'admStaffExport', who: 'staff',
+    cols: [['name', 'Name', 1], ['email', 'Work email', 1], ['role', 'Role', 1], ['designation', 'Designation', 0], ['dept', 'Department', 1], ['qual', 'Highest qualification', 0], ['subject', 'Subject', 0], ['mods', 'Modules', 0], ['classes', 'Classes a week', 0], ['hours', 'Hours a week', 0],
+      ['phone', 'Phone', 0, 'hr'], ['pemail', 'Personal email', 0, 'hr'], ['gender', 'Gender', 0, 'hr'], ['nat', 'Nationality', 0, 'hr'], ['dob', 'Date of birth', 0, 'hr'], ['ctStart', 'Contract start', 0, 'hr'], ['ctExp', 'Contract end', 0, 'hr'], ['wpExp', 'Visa expiry', 0, 'hr'], ['ppExp', 'Passport expiry', 0, 'hr'], ['eidExp', 'Emirates ID expiry', 0, 'hr']],
+    filt: [['dept', 'Department'], ['role', 'Role']] }
+};
+async function detOpen(kind){
+  var C = DET[kind], o = ov('<h3>' + C.title + '</h3><div class="det12" id="detB"><div class="cx-s">Loading…</div></div>'); o.querySelector('.abx').style.maxWidth = '920px';
+  var D; try { D = await apiFetch({ action: C.act }); } catch(e){ if(isOut(e) || !document.body.contains(o)) return; $('detB').innerHTML = '<div class="cx-s">' + esc(e.message || 'Could not load.') + '</div>'; return; }
+  if(!document.body.contains(o)) return;
+  var cols = C.cols.filter(function(c){ return c[3] !== 'hr' || D.hr; }), F = {}, on = {};
+  cols.forEach(function(c){ on[c[0]] = !!c[2]; });
+  function vals(k){ var m = {}; D.rows.forEach(function(r){ var v = String(r[k] == null ? '' : r[k]) || '(blank)'; m[v] = (m[v] || 0) + 1; }); return Object.keys(m).sort(); }
+  function pass(r){ return Object.keys(F).every(function(k){ return !F[k].length || F[k].indexOf(String(r[k] == null ? '' : r[k]) || '(blank)') > -1; }); }
+  function draw(){
+    var n = D.rows.filter(pass).length;
+    $('detB').innerHTML = '<p class="cx-s">Contact and study details only. No ID numbers and no documents. Each download is recorded.</p>' +
+      C.filt.map(function(f){ return '<div class="dtr"><label>' + esc(f[1]) + '</label><div class="dch">' + '<button type="button" data-fk="' + f[0] + '" data-fv="" class="' + (!(F[f[0]] || []).length ? 'on' : '') + '">All</button>' + vals(f[0]).map(function(v){ return '<button type="button" data-fk="' + f[0] + '" data-fv="' + esc(v) + '" class="' + ((F[f[0]] || []).indexOf(v) > -1 ? 'on' : '') + '">' + esc(v) + '</button>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="dtr"><label>Columns <a href="#" id="dAll">tick all</a> · <a href="#" id="dNone">clear</a></label><div class="dcol">' + cols.map(function(c){ return '<label><input type="checkbox" data-c="' + c[0] + '"' + (on[c[0]] ? ' checked' : '') + '> ' + esc(c[1]) + '</label>'; }).join('') + '</div></div>' +
+      '<div class="dtf"><b>' + n + ' ' + C.who + '</b><span class="sp"></span><button type="button" class="btn" data-x>Close</button><button type="button" class="btn" id="dPdf">⬇ PDF</button><button type="button" class="btn p" id="dXl">⬇ Excel</button></div>';
+  }
+  draw();
+  $('detB').onclick = function(e){ var b = e.target.closest('[data-fk]');
+    if(b){ var k = b.dataset.fk, v = b.dataset.fv, L = F[k] = F[k] || []; if(!v) F[k] = []; else { var i = L.indexOf(v); if(i > -1) L.splice(i, 1); else L.push(v); } draw(); return; }
+    if(e.target.id === 'dAll' || e.target.id === 'dNone'){ e.preventDefault(); cols.forEach(function(c){ on[c[0]] = e.target.id === 'dAll'; }); draw(); return; }
+    if(e.target.id === 'dPdf' || e.target.id === 'dXl'){
+      var cs = cols.filter(function(c){ return on[c[0]]; }); if(!cs.length){ toast('Tick at least one column.', true); return; }
+      var rows = [cs.map(function(c){ return c[1]; })].concat(D.rows.filter(pass).map(function(r){ return cs.map(function(c){ return r[c[0]] == null ? '' : r[c[0]]; }); }));
+      var file = 'CampusCore_' + C.title.replace(/[^A-Za-z0-9]+/g, '_') + '_' + repStamp(), sub = Object.keys(F).filter(function(k){ return F[k].length; }).map(function(k){ return F[k].join(', '); }).join(' · ');
+      apiPost('admExportLog', { kind: kind, fmt: e.target.id === 'dXl' ? 'xl' : 'pdf', n: rows.length - 1, cols: cs.map(function(c){ return c[1]; }).join(', '), filt: sub }).catch(function(){});
+      if(e.target.id === 'dXl') csvDownload(file + '.csv', rows); else printView(C.title + (sub ? ' · ' + sub : '') + ' · ' + (rows.length - 1) + ' ' + C.who, repTable(rows), file);
+    } };
+  $('detB').onchange = function(e){ var c = e.target.dataset.c; if(c) on[c] = e.target.checked; };
+}
+
+// 29 Nov 2026: every student is listed in Accounts; "Clear" means a row in the receivable file with nothing due
+BANDS = [['All', function(){ return true; }], ['Over 5,000', function(r){ return r[6] > 5000; }], ['Over 10,000', function(r){ return r[6] > 10000; }], ['Over 20,000', function(r){ return r[6] > 20000; }], ['Something due', function(r){ return r[6] > 0; }], ['Clear', function(r){ return !(r[6] > 0) && !r[11]; }], ['Not in the Accounts file', function(r){ return !!r[11]; }]];
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
