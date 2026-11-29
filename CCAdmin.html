@@ -4573,8 +4573,8 @@ var REPORTS = [
     var rows = [['Department', 'Teaching', 'Not teaching', 'Total']], t = [0, 0]; Object.keys(M).sort().forEach(function(d){ rows.push([d, M[d][0], M[d][1], M[d][0] + M[d][1]]); t[0] += M[d][0]; t[1] += M[d][1]; });
     rows.push(['All staff', t[0], t[1], t[0] + t[1]]); return rows; }],
   ['tdet', 'Staff detailed list', 'Choose the staff and the columns, then download', null, 'pick'],
-  ['f5', 'Fees over 5,000', 'Students with more than AED 5,000 currently due, highest first (Accounts team only)', async function(){ return accRep(function(r){ return r[6] > 5000; }); }, 'acc'],
-  ['fdue', 'All fees due', 'Every student with any amount currently due, highest first (Accounts team only)', async function(){ return accRep(function(r){ return r[6] > 0; }); }, 'acc']
+  ['f5', 'Fees over 5,000', 'Students with more than AED 5,000 currently due, highest first', async function(){ return accRep(function(r){ return r[6] > 5000; }); }, 'acc'],
+  ['fdue', 'All fees due', 'Every student with any amount currently due, highest first', async function(){ return accRep(function(r){ return r[6] > 0; }); }, 'acc']
 ];
 async function accRep(f){ var A = CACHE.acc || await apiFetch({ action: 'admAcc' }); var L = A.rows.filter(f).sort(function(a, b){ return b[6] - a[6]; });
   return [['BSU ID', 'Name', 'Programme', 'Year', 'Registration', 'Accounts status', 'Current due', 'Tuition outstanding', 'Total receivable']].concat(L.map(function(r){ return r.slice(0, 9); })); }
@@ -4585,7 +4585,7 @@ async function repRun(R, how){
   toast('Preparing ' + R[1] + '…');
   try { var rows = await R[3](), file = 'CampusCore_' + R[1].replace(/[^A-Za-z0-9]+/g, '_') + '_' + repStamp();
     if(how === 'x') csvDownload(file + '.csv', rows);
-    else printView(R[1] + ' · ' + (rows.length - 1) + ' rows · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), repTable(rows), file);
+    else repPrint(R[1], R[2], rows, file);
   } catch(e){ if(!isOut(e)) toast(e.message || 'Could not make the report.', true); }
 }
 function repRow(){
@@ -4653,13 +4653,56 @@ async function detOpen(kind){
       var rows = [cs.map(function(c){ return c[1]; })].concat(D.rows.filter(pass).map(function(r){ return cs.map(function(c){ return r[c[0]] == null ? '' : r[c[0]]; }); }));
       var file = 'CampusCore_' + C.title.replace(/[^A-Za-z0-9]+/g, '_') + '_' + repStamp(), sub = Object.keys(F).filter(function(k){ return F[k].length; }).map(function(k){ return F[k].join(', '); }).join(' · ');
       apiPost('admExportLog', { kind: kind, fmt: e.target.id === 'dXl' ? 'xl' : 'pdf', n: rows.length - 1, cols: cs.map(function(c){ return c[1]; }).join(', '), filt: sub }).catch(function(){});
-      if(e.target.id === 'dXl') csvDownload(file + '.csv', rows); else printView(C.title + (sub ? ' · ' + sub : '') + ' · ' + (rows.length - 1) + ' ' + C.who, repTable(rows), file);
+      if(e.target.id === 'dXl') csvDownload(file + '.csv', rows); else repPrint(C.title, (sub || 'All ' + C.who) + ' · ' + (rows.length - 1) + ' ' + C.who, rows, file, [['Listed', rows.length - 1]]);
     } };
   $('detB').onchange = function(e){ var c = e.target.dataset.c; if(c) on[c] = e.target.checked; };
 }
 
 // 29 Nov 2026: every student is listed in Accounts; "Clear" means a row in the receivable file with nothing due
 BANDS = [['All', function(){ return true; }], ['Over 5,000', function(r){ return r[6] > 5000; }], ['Over 10,000', function(r){ return r[6] > 10000; }], ['Over 20,000', function(r){ return r[6] > 20000; }], ['Something due', function(r){ return r[6] > 0; }], ['Clear', function(r){ return !(r[6] > 0) && !r[11]; }], ['Not in the Accounts file', function(r){ return !!r[11]; }]];
+
+// 29 Nov 2026: report PDFs in the BSU-RAK house style (BSU-RAK document design: navy cover band, teal tables, orange accents, Calibri)
+function repDoc(title, sub, rows, meta, logoUrl){
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var head = rows[0], body = rows.slice(1), num = head.map(function(h, i){ return !/ID|phone/i.test(h) && body.length && body.every(function(r){ return r[i] === '' || r[i] == null || !isNaN(Number(r[i])); }); }),
+    nw = head.map(function(h, i){ return body.every(function(r){ return String(r[i] == null ? '' : r[i]).length <= 18; }); });
+  var css = '@page{size:A4 ' + (head.length > 6 ? 'landscape' : 'portrait') + ';margin:14mm 0 16mm}@page:first{margin-top:0}@page{margin-bottom:14mm}' +
+    '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#262626;font-size:10pt}' +
+    '.band{background:#1F334C;color:#fff;padding:14mm 18mm 10mm;position:relative;overflow:hidden}' +
+    '.band:before,.band:after{content:"";position:absolute;border-radius:50%;background:#264063}.band:before{width:90mm;height:90mm;right:-30mm;top:-45mm}.band:after{width:55mm;height:55mm;right:-12mm;top:-27mm;background:#2b4870}' +
+    '.lab{position:relative;z-index:1;color:#A9CCE8;font-weight:700;font-size:9pt;letter-spacing:1.5pt;text-transform:uppercase}' +
+    '.ttl{position:relative;z-index:1;font-size:26pt;font-weight:700;margin:4mm 0 1mm;line-height:1.05}.dt{position:relative;z-index:1;font-size:11pt;font-weight:700}' +
+    '.stripe{height:2.2mm;background:linear-gradient(90deg,#1667A5 0 60%,#4399CD 60% 100%)}' +
+    '.logo{position:absolute;right:18mm;top:calc(var(--bandh) - 13mm);background:#fff;padding:3mm;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}.logo img{height:20mm;display:block}' +
+    '.logo .lb{width:20mm;height:20mm;background:#1F334C;color:#fff;font:900 9mm/20mm Georgia,serif;text-align:center}' +
+    '.in{padding:8mm 18mm 0}.sub{font-size:13pt;font-weight:700;color:#1F334C;margin:0 0 1mm}.meta{color:#595959;font-size:9pt;margin:0 0 6mm}' +
+    '.kp{display:flex;gap:4mm;margin:0 0 6mm}.kp div{flex:1;background:#EAF4F5;border-left:1.2mm solid #D9661F;padding:2.5mm 4mm}.kp b{display:block;font-size:16pt;color:#0E4D64}.kp span{font-size:8pt;font-weight:700;letter-spacing:1pt;color:#D9661F;text-transform:uppercase}' +
+    'table{width:100%;border-collapse:collapse}thead{display:table-header-group}th{background:#0E4D64;color:#fff;font-size:8.5pt;font-weight:700;text-align:left;padding:2.2mm 2.5mm;white-space:nowrap}' +
+    'td{padding:1.5mm 2.5mm;border-bottom:.3mm solid #CFE0E4;font-size:9.5pt;vertical-align:top}tr{break-inside:avoid}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}' +
+    'tr.tot td{background:#EAF4F5;font-weight:700;color:#0E4D64;border-bottom:.3mm solid #b9d3d8}tr.all td{background:#0E4D64;color:#fff;font-weight:700}tr.tot td:first-child{border-left:1mm solid #D9661F}' +
+    '.ft{margin:8mm 18mm 0;padding:2.5mm 0 0;border-top:.3mm solid #CFE0E4;font-size:8pt;color:#595959;display:flex;justify-content:space-between;background:#fff}.ft b{color:#0E4D64}' +
+    ':root{--bandh:46mm}';
+  var tot = body.filter(function(r){ return /^All /i.test(String(r[0])); })[0];
+  var kp = meta && meta.kp ? '<div class="kp">' + meta.kp.map(function(k){ return '<div><span>' + e(k[0]) + '</span><b>' + e(k[1]) + '</b></div>'; }).join('') + '</div>' : '';
+  return '<!doctype html><html><head><meta charset="utf-8"><title>' + e(meta.file) + '</title><style>' + css + '</style></head><body>' +
+    '<div class="band"><div class="lab">Bath Spa University – RAK Campus · CampusCore</div><div class="ttl">' + e(title) + '</div><div class="dt">' + e(meta.date) + '</div></div><div class="stripe"></div>' +
+    '<div class="logo">' + (logoUrl ? '<img alt="BSU RAK Campus" src="' + e(logoUrl) + '" onerror="this.outerHTML=\'<div class=lb>BSU</div>\'">' : '<div class="lb">BSU</div>') + '</div>' +
+    '<div class="in"><p class="sub">' + e(sub) + '</p><p class="meta">' + e(meta.by) + '</p>' + kp +
+    '<table><thead><tr>' + head.map(function(h, i){ return '<th class="' + (num[i] ? 'n' : '') + '">' + e(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    body.map(function(r){ var cls = /^All /i.test(String(r[0])) ? 'all' : /total$/i.test(String(r[0])) ? 'tot' : '', sp = cls && r.length > 2 && (r[1] === '' || r[1] == null);
+      return '<tr class="' + cls + '">' + r.map(function(c, i){ if(sp && i === 1) return ''; return '<td' + (sp && i === 0 ? ' colspan="2"' : '') + ' class="' + (num[i] ? 'n' : '') + (nw[i] && !sp ? ' nw' : '') + '">' + e(num[i] && c !== '' && c != null ? Number(c).toLocaleString('en-GB') : c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table></div><div class="ft"><span><b>Bath Spa University – RAK Campus</b> · ' + e(title) + '</span><span>CampusCore Admin Portal · ' + e(meta.date) + '</span></div></body></html>';
+}
+
+function repPrint(title, sub, rows, file, kp){
+  var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to print.', true); return; }
+  var d = new Date(), date = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  if(!kp){ var all = rows.filter(function(r){ return /^All /i.test(String(r[0])); })[0], tots = rows.filter(function(r){ return /total$/i.test(String(r[0])); });
+    kp = all ? [[all[0], all[all.length - 1]]].concat(tots.slice(0, 3).map(function(r){ return [String(r[0]).replace(/ total$/i, ''), r[r.length - 1]]; })) : [['Listed', rows.length - 1]]; }
+  var logo = ''; try { logo = new URL('logo.png', location.href).href; } catch(e){}
+  var html = repDoc(title, sub, rows, { file: file, date: date, by: 'Downloaded by ' + ME + ' · ' + d.toLocaleString('en-GB'), kp: kp }, logo);
+  w.document.open(); w.document.write(html.replace('</body>', '<script>window.onload=function(){setTimeout(function(){print()},400)}<\/script></body>')); w.document.close();
+}
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
