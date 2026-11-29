@@ -1372,6 +1372,29 @@ body{overflow:hidden}
 .det12 .dtf{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 @media print{.sr12{display:block!important}.sr12 .srl,.rep12,.lb12,#prepBtn{display:none!important}.pf12{height:auto}}
 .det12 .dcol label{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:#0f172a!important;font-size:13px!important}
+.acu12{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:13px;font-weight:600;color:#0f1e3d}.acu12 input{width:140px;border:1px solid var(--line);padding:6px 8px;font:inherit}
+/* ================= 29 Nov 2026 (Saqib): BSU-RAK house design, the only look of the Admin Portal =================
+   Logo navy for the menu and bands, teal for tables and figures, orange for accents, Calibri (Carlito). */
+@import url('https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap');
+:root{--navy:#1F334C;--navy2:#264063;--bg:#F6F9FA;--line:#CFE0E4;--line2:#b9d3d8;--blue:#0E4D64;--blue-bg:#EAF4F5;--ink:#262626;--ink2:#595959;
+  --sans:Carlito,Calibri,'Segoe UI',Arial,sans-serif;--hteal:#0E4D64;--horange:#D9661F;--hlight:#EAF4F5}
+body{font-size:14px}
+.side{background:#1F334C!important}
+.brand{border-bottom:0!important;box-shadow:0 4px 0 0 #1667A5;margin-bottom:8px;position:relative}
+.brand:after{content:"";position:absolute;right:0;bottom:-4px;width:40%;height:4px;background:#4399CD}
+.nav{border-left:4px solid transparent;font-size:14px}
+.nav.on{background:#264063!important;color:#fff!important;border-left-color:#D9661F!important;font-weight:700}
+.tbl th{background:#0E4D64!important}
+.ptb button.on,.tab[aria-selected="true"]{background:#0E4D64!important;border-color:#0E4D64!important}
+.btn.p{background:#0E4D64;border-color:#0E4D64}
+.kp{background:#EAF4F5!important;border:0!important;border-left:5px solid #D9661F!important}
+.kp h6{color:#B5541A!important}
+.kp b{color:#0E4D64}
+.kp.r b{color:#b91c1c}.kp.o b{color:#B5541A}.kp.g b{color:#15803d}
+.hrow h2{color:#1F334C}
+.rep12 .rh{background:#0E4D64}
+.rep12 .rb{color:#0E4D64}
+.dc12 .dcard{border-left-color:#0E4D64}
 </style>
 </head>
 <body>
@@ -3887,10 +3910,10 @@ async function clTiming(fresh){
   var b = $('clBody'); b.innerHTML = '<div class="spempty">Reading the class sessions…</div>';
   var w0 = TIMW, D; try { D = (!TIMC[w0] || fresh) ? await apiFetch({ action: 'admTiming', w: w0 }) : TIMC[w0]; TIMC[w0] = D; } catch(e){ if(!isOut(e) && w0 === TIMW) b.innerHTML = '<div class="empty">' + esc(e.message || 'Could not load.') + '</div>'; return; }
   if(PAGE !== 'acls' || CLT !== 'tim' || w0 !== TIMW) return;
-  function pc(v){ return v == null ? '–' : '<span class="bd12 ' + (v >= 90 ? 'G' : v >= 70 ? 'A' : 'R') + '">' + v + '%</span>'; }
+  function pc(v){ return v == null ? '–' : '<span class="bd12 ' + (v >= 80 ? 'G' : v >= 70 ? 'A' : 'R') + '">' + v + '%</span>'; }   // 29 Nov 2026: 80%+ green · 70-79 amber · under 70 red
   b.innerHTML = '<div class="xp-sub" style="margin-bottom:8px">' + [['0', 'Last 7 days'], ['1', 'The 7 days before'], ['s', 'This semester']].map(function(w){ return '<button type="button" data-tw="' + w[0] + '" class="' + (TIMW === w[0] ? 'on' : '') + '">' + w[1] + '</button>'; }).join('') + '</div>' +
-    '<div class="inf12">' + esc(dmy(D.from)) + ' to ' + esc(dmy(D.to)) + ' · ' + D.classes + ' classes held · <b>class time</b> = the minutes the register was open inside the timetabled slot. Late = started more than ' + D.lateMin + ' minutes after the timetabled time. Only classes whose register was started are counted (a class never started shows under Live classes as Register not started). Timetabled classes only (no covers or cancelled sessions). * = not stopped, closed automatically.</div>' +
-    '<div class="kp4 x12"><div class="kp r"><h6>Tutors below 70% of class time</h6><b>' + D.below70 + '</b><small>of ' + D.tutors.length + ' tutors</small></div><div class="kp o"><h6>Late starts or early finishes</h6><b>' + D.nCases + '</b><small>classes</small></div></div>' +
+    '<div class="inf12">' + esc(dmy(D.from)) + ' to ' + esc(dmy(D.to)) + ' · ' + D.classes + ' classes held · <b>class time</b> = the minutes the register was open inside the timetabled slot (green 80% or more, e.g. 80 of 100 minutes or 96 of 120 · amber 70-79% · red under 70%). Late = started more than ' + D.lateMin + ' minutes after the timetabled time. Only classes whose register was started are counted (a class never started shows under Live classes as Register not started). Timetabled classes only (no covers or cancelled sessions). * = not stopped, closed automatically.</div>' +
+    '<div class="kp4 x12"><div class="kp r"><h6>Tutors below 80% of class time</h6><b>' + (D.below80 != null ? D.below80 : D.below70) + '</b><small>of ' + D.tutors.length + ' tutors</small></div><div class="kp o"><h6>Late starts or early finishes</h6><b>' + D.nCases + '</b><small>classes</small></div></div>' +
     (D.tutors.length ? '<table class="tbl"><tr><th>Tutor</th><th>Programmes (Programme Leader)</th><th class="n">Classes</th><th class="n">Class time</th><th class="n">Late starts</th><th class="n">Average late</th><th class="n">Over 30 min late</th><th class="n">Early finishes</th></tr>' + D.tutors.map(function(x){
       return '<tr class="ck" data-tt="' + esc(x.email) + '"><td><b>' + esc(x.name) + '</b><br><span class="cx-s">' + esc(x.email) + '</span></td><td style="font-size:12px">' + esc(x.progs) + '</td><td class="n">' + x.n + '</td><td class="n">' + pc(x.pct) + '</td><td class="n">' + (x.late ? '<b style="color:#b45309">' + x.late + '</b>' : '0') + '</td><td class="n">' + (x.late ? x.avgLate + ' min' : '–') + '</td><td class="n">' + (x.late30 ? '<b style="color:#b91c1c">' + x.late30 + '</b>' : '0') + '</td><td class="n">' + (x.early || 0) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">No classes held in this period.</div>') +
     '<div class="adh"><div><b>Classes that started late, finished early or ran under 70%</b><small>' + D.nCases + ' in this period' + (D.nCases > D.cases.length ? ' (latest ' + D.cases.length + ' shown)' : '') + ' · click a tutor above to see only theirs</small></div><span class="sp"></span><button class="btn" type="button" id="timCsv">⬇ CSV</button></div><div id="timCases"></div>';
@@ -4221,7 +4244,7 @@ async function prepRun(manual){
         try { var P = await apiFetch({ action: 'admProg', name: nm, _live: 1 }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
     await prepWarm(manual);
     var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
-    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || Date.now() - h.t > 20 * 3600000) stale.push(ids[k]); }   // records: once a day (each one is still checked when opened)
+    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || !h.d || !h.d.docs || Date.now() - h.t > 20 * 3600000) stale.push(ids[k]); }   // 29 Nov 2026: a record without its document cards is prepared again   // records: once a day (each one is still checked when opened)
     var fresh = ids.length - stale.length, got = 0;
     async function worker(){ while(stale.length && !PREP.stop && run === PREP.run){ var part = stale.splice(0, B);
       try { var R = await apiPost('admBulk', { ids: part }); if(PREP.stop || run !== PREP.run) return; for(var id in R.recs){ await prepPut('r:' + id, R.recs[id]); got++; } } catch(e){ if(isOut(e)){ PREP.stop = true; throw e; } }
@@ -4355,7 +4378,9 @@ function stList(){
   $('stC').textContent = S.length + ' people · A to Z';
   $('stList').innerHTML = S.map(function(s){ return '<div class="sri" data-st="' + esc(s.email) + '"><span class="av" style="background:' + avc(s.name) + '">' + esc(inits(s.name)) + '</span><span class="tx"><b>' + esc(s.name) + '</b><small>' + esc(s.dept || s.role || s.email) + '</small></span><i class="dot ' + (s.exp ? 'A' : 'G') + '"></i></div>'; }).join('') || '<div class="empty">Nobody here.</div>';
 }
+var STCUR = '';
 async function stOne(email){
+  STCUR = email;
   var R = $('stR'); R.innerHTML = '<div class="spempty">Opening…</div>';
   var S; try { S = await apiFetch({ action: 'admStaffOne', email: email }); } catch(e){ if(!isOut(e)) R.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open.') + '</div>'; return; }
   function dt(x){ return x ? dmy(x) : '–'; }
@@ -4370,7 +4395,8 @@ async function stOne(email){
     (S.hr ? '<div class="bx12 rec"><h6>Record</h6><div class="g3"><div><label>Passport</label>' + esc(S.pp || '–') + ' <span class="apl ' + soon(S.ppExp) + '">' + dt(S.ppExp) + '</span></div><div><label>Emirates ID</label>' + esc(S.eid || '–') + ' <span class="apl ' + soon(S.eidExp) + '">' + dt(S.eidExp) + '</span></div><div><label>Work permit · contract</label><span class="apl ' + soon(S.wpExp) + '">' + dt(S.wpExp) + '</span> <span class="apl ' + soon(S.ctExp) + '">' + dt(S.ctExp) + '</span></div></div></div>' +
       '<div class="bx12"><h6>Documents · click a card to open it (each opening is recorded)</h6>' + (S.docsErr ? '<div class="warn12">' + esc(S.docsErr) + '</div>' : '') + (S.docs.length || S.equivDoc ? '<div class="dc12">' + (S.equivDoc ? '<button type="button" class="dcard" data-sd="equiv"><b>Equivalency certificate</b><small>' + esc(S.qual || 'On file') + '</small><i>Open ›</i></button>' : '') + S.docs.map(function(d){ return '<button type="button" class="dcard" data-sd="' + esc(d.id) + '"><b>' + esc(d.name) + '</b><small>Updated ' + esc(dmy(d.at)) + '</small><i>Open ›</i></button>'; }).join('') + '</div>' : '<div class="cx-s">No documents in the staff folder.</div>') + '</div>'
       : '<div class="inf12">Passport, Emirates ID, contract and documents are shown only to the people in KEY staff_records.</div>');
-  var G = [].slice.call(R.querySelectorAll('[data-sd]')).map(function(b){ var f = b.dataset.sd; return { key: 'f|' + email + '|' + f, lb: b.querySelector('b').textContent, sub: (b.querySelector('small') || {}).textContent || '', side: 'Staff document · HR folder (view only)', get: function(){ return apiFetch({ action: 'admStaffDoc', email: email, f: f }); } }; });
+  var G = [].slice.call(R.querySelectorAll('[data-sd]')).map(function(b){ var f = b.dataset.sd; return { key: 'f|' + email + '|' + f, lb: b.querySelector('b').textContent, sub: (b.querySelector('small') || {}).textContent || '', side: 'Staff document · HR folder (view only)', get: function(pre){ return apiFetch(Object.assign({ action: 'admStaffDoc', email: email, f: f }, pre ? { pre: 1 } : {})); } }; });
+  setTimeout(function(){ if(STCUR === email) docPrefetch(G, function(){ return STCUR === email && PAGE === 'staff'; }); }, 1200);
   R.querySelectorAll('[data-sd]').forEach(function(b, i){ b.onclick = function(){ docGallery(G, i, S.name || email); }; });
 }
 
@@ -4442,14 +4468,15 @@ function sdCards(R, docs){
     '<div class="dc12">' + docs.map(function(x){ return x.has ? '<button type="button" class="dcard" data-sdoc="' + esc(x.k) + '"><b>' + esc(x.lb) + '</b>' + (x.no ? '<small>' + esc(x.no) + '</small>' : '') + (exp(x.exp) || (x.no ? '' : '<small>On file</small>')) + '<i>Open ›</i></button>'
       : '<div class="dcard none"><b>' + esc(x.lb) + '</b><small class="n">' + (x.note ? esc(x.note) : 'Not on file') + '</small></div>'; }).join('') + '</div>');
   box.parentNode.insertBefore(d, box.nextSibling);
-  var G = (docs || []).filter(function(x){ return x.has; }).map(function(x){ return { k: x.k, key: 's|' + R.id + '|' + x.k, lb: x.lb, sub: [x.no, x.exp ? 'Expires ' + x.exp : ''].filter(String).join(' · '), side: 'Student document · Records (view only)', get: function(){ return apiFetch({ action: 'admStuDoc', id: R.id, k: x.k }); } }; });
+  var G = (docs || []).filter(function(x){ return x.has; }).map(function(x){ return { k: x.k, key: 's|' + R.id + '|' + x.k, lb: x.lb, sub: [x.no, x.exp ? 'Expires ' + x.exp : ''].filter(String).join(' · '), side: 'Student document · Records (view only)', get: function(pre){ return apiFetch(Object.assign({ action: 'admStuDoc', id: R.id, k: x.k }, pre ? { pre: 1 } : {})); } }; });
+  setTimeout(function(){ if(SREC && SREC.id === R.id) docPrefetch(G, function(){ return SREC && SREC.id === R.id; }); }, 1200);   // 29 Nov 2026: ready before you click
   d.querySelectorAll('[data-sdoc]').forEach(function(b){ b.onclick = function(){ var at = G.map(function(g){ return g.k; }).indexOf(b.dataset.sdoc); docGallery(G, Math.max(0, at), R.name); }; });
 }
 renderStudent = (function(orig){ return function(){
   orig(); var R = SREC; if(!R) return;
   if(R.docs){ sdCards(R, R.docs); return; }
   var my = ++SDSEQ; sdCards(R, null);
-  apiFetch({ action: 'admStuDocs', id: R.id }).then(function(r){ if(my !== SDSEQ || !SREC || SREC.id !== R.id) return; R.docs = r.docs; sdCards(R, r.docs); })
+  apiFetch({ action: 'admStuDocs', id: R.id }).then(function(r){ if(PREP.on){ prepGet('r:' + R.id).then(function(h){ if(h && h.d){ h.d.docs = r.docs; prepPut('r:' + R.id, h.d); } }).catch(function(){}); } if(my !== SDSEQ || !SREC || SREC.id !== R.id) return; R.docs = r.docs; sdCards(R, r.docs); })
     .catch(function(e){ if(my !== SDSEQ || isOut(e)) return; var b = $('sDocs'); if(b) b.querySelector('.cx-s').textContent = e.message || 'Could not load the documents.'; });
 }; })(renderStudent);
 
@@ -4460,12 +4487,17 @@ renderStudent = (function(orig){ return function(){
 // moving through them is instant. Documents are kept only in memory, never stored on the computer.
 var DOCMEM = {}, DOCWAIT = {}, DOCORD = [], LB12 = null;
 function docUrl(F){ var s = atob(F.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: docKind(F) === 'pdf' ? 'application/pdf' : docKind(F) ? String(F.type).split(';')[0].trim().toLowerCase() : 'application/octet-stream' })); }
-function docGet(it){
+function docPrefetch(items, still){                                // documents of the open record, two at a time, kept in memory only
+  var q = items.slice(0, 24);
+  function next(){ if(!q.length || !still()) return; var it = q.shift(); docGet(it, true).catch(function(){}).then(next); }
+  next(); next();
+}
+function docGet(it, pre){
   if(DOCMEM[it.key]) return Promise.resolve(DOCMEM[it.key]);
   if(DOCWAIT[it.key]) return DOCWAIT[it.key];
   // review 29 Nov: documents are never stored on the computer; each one always comes through CampusCore
   // (permission checked, opening recorded) and is kept only in memory until the page is closed.
-  var pr = it.get().then(function(F){ F.url = docUrl(F); delete F.b64; DOCMEM[it.key] = F; DOCORD.push(it.key);
+  var pr = it.get(pre).then(function(F){ F.url = docUrl(F); delete F.b64; DOCMEM[it.key] = F; DOCORD.push(it.key);
       while(DOCORD.length > 40){ var ok0 = DOCORD.shift(), o = DOCMEM[ok0]; delete DOCMEM[ok0]; if(o){ try { URL.revokeObjectURL(o.url); } catch(e){} } }
       delete DOCWAIT[it.key]; return F; }, function(e){ delete DOCWAIT[it.key]; throw e; });
   DOCWAIT[it.key] = pr; return pr;
@@ -4659,7 +4691,14 @@ async function detOpen(kind){
 }
 
 // 29 Nov 2026: every student is listed in Accounts; "Clear" means a row in the receivable file with nothing due
-BANDS = [['All', function(){ return true; }], ['Over 5,000', function(r){ return r[6] > 5000; }], ['Over 10,000', function(r){ return r[6] > 10000; }], ['Over 20,000', function(r){ return r[6] > 20000; }], ['Something due', function(r){ return r[6] > 0; }], ['Clear', function(r){ return !(r[6] > 0) && !r[11]; }], ['Not in the Accounts file', function(r){ return !!r[11]; }]];
+var ACUST = 0;
+BANDS = [['All', function(){ return true; }], ['Over 1,000', function(r){ return r[6] > 1000; }], ['Over 2,500', function(r){ return r[6] > 2500; }], ['Over 5,000', function(r){ return r[6] > 5000; }], ['Over 10,000', function(r){ return r[6] > 10000; }], ['Over 20,000', function(r){ return r[6] > 20000; }], ['Something due', function(r){ return r[6] > 0; }], ['Clear', function(r){ return !(r[6] > 0) && !r[11]; }], ['Not in the Accounts file', function(r){ return !!r[11]; }], ['Over AED …', function(r){ return ACUST > 0 && r[6] > ACUST; }]];
+// 29 Nov 2026: any amount: type it and the list shows everyone with more than that currently due
+drawAcc = (function(orig){ return async function(fresh){
+  await orig(fresh); var b = $('aBands'); if(!b || $('aCu')) return;
+  b.insertAdjacentHTML('afterend', '<div class="acu12">Current due over AED <input id="aCu" type="number" min="0" step="100" placeholder="any amount"' + (ACUST ? ' value="' + ACUST + '"' : '') + '></div>');
+  $('aCu').oninput = function(){ ACUST = Math.max(0, Number(this.value) || 0); var k = BANDS.length - 1; BANDS[k][0] = ACUST ? 'Over AED ' + ACUST.toLocaleString('en-GB') : 'Over AED …'; ACB = ACUST ? k : 0; $('aQ').oninput(); };
+}; })(drawAcc);
 
 // 29 Nov 2026: report PDFs in the BSU-RAK house style (BSU-RAK document design: navy cover band, teal tables, orange accents, Calibri)
 function repDoc(title, sub, rows, meta, logoUrl){
@@ -4675,7 +4714,7 @@ function repDoc(title, sub, rows, meta, logoUrl){
     '.stripe{height:2.2mm;background:linear-gradient(90deg,#1667A5 0 60%,#4399CD 60% 100%)}' +
     '.logo{position:absolute;right:18mm;top:24mm;background:#fff;padding:3mm;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}.logo img{height:24mm;width:auto;display:block}' +
     '.logo .lb{width:20mm;height:20mm;background:#1F334C;color:#fff;font:900 9mm/20mm Georgia,serif;text-align:center}' +
-    '.in{padding:8mm 18mm 0}.sub{font-size:13pt;font-weight:700;color:#1F334C;margin:0 0 1mm}.meta{color:#595959;font-size:9pt;margin:0 0 6mm}' +
+    '.in{padding:19mm 18mm 0}.sub{padding-right:2mm}.sub{font-size:13pt;font-weight:700;color:#1F334C;margin:0 0 1mm}.meta{color:#595959;font-size:9pt;margin:0 0 6mm}' +
     '.kp{display:flex;gap:4mm;margin:0 0 6mm}.kp div{flex:1;background:#EAF4F5;border-left:1.2mm solid #D9661F;padding:2.5mm 4mm}.kp b{display:block;font-size:16pt;color:#0E4D64}.kp span{font-size:8pt;font-weight:700;letter-spacing:1pt;color:#D9661F;text-transform:uppercase}' +
     'table{width:100%;border-collapse:collapse}thead{display:table-header-group}th{background:#0E4D64;color:#fff;font-size:8.5pt;font-weight:700;text-align:left;padding:2.2mm 2.5mm;white-space:nowrap}' +
     'td{padding:1.5mm 2.5mm;border-bottom:.3mm solid #CFE0E4;font-size:9.5pt;vertical-align:top}tr{break-inside:avoid}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}' +
