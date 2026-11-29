@@ -1276,6 +1276,30 @@ body{overflow:hidden}
 .rc12 button b{display:block;font-size:22px;color:var(--navy)}.rc12 button.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#f1f5f9}
 .an12{background:#fff;border:1px solid var(--line);padding:12px 16px;margin-bottom:8px}.an12.off{opacity:.6}
 .an12h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.an12h .sp{flex:1}.an12b{font-size:13px;line-height:1.55;margin-top:6px;color:var(--ink)}
+/* 29 Nov 2026: list + profile pages as in the mock */
+.sr12{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}.sr12.nol{grid-template-columns:1fr}.sr12.nol .srl{display:none}
+.srl{background:#fff;border:1px solid var(--line);position:sticky;top:10px;max-height:calc(100vh - 140px);display:flex;flex-direction:column}
+.srh{padding:12px;border-bottom:1px solid var(--line)}.srh input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;padding:9px 10px;font:inherit;font-size:13px}
+.srf{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.srf button{border:1px solid #cbd5e1;background:#fff;padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--ink)}.srf button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.srfl{font:700 9.5px var(--mono,monospace);letter-spacing:1px;text-transform:uppercase;color:var(--ink2);margin-top:8px}
+.src{padding:8px 12px;font:700 10px var(--mono,monospace);letter-spacing:1px;text-transform:uppercase;color:var(--ink2);border-bottom:1px solid var(--line)}
+.srlist{overflow:auto;flex:1}.sri{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}.sri:hover{background:#f8fafc}.sri.on{background:#eff6ff;box-shadow:inset 3px 0 0 #1d4ed8}
+.sri .av{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px}
+.sri .tx{flex:1;min-width:0}.sri .tx b{display:block;font-size:13px;color:var(--ink)}.sri .tx small{display:block;font:11px var(--mono,monospace);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sri .dot{width:9px;height:9px;flex:none;background:#cbd5e1}.sri .dot.G{background:#16a34a}.sri .dot.A{background:#d97706}.sri .dot.R{background:#dc2626}.sri .dot.F{background:#7f1d1d}
+.srr{min-width:0}
+.pf12{display:flex;background:#0f1e3d;color:#fff;margin-bottom:14px}.pf12.st{background:#14532d}.pf12.al{background:#3b0764}
+.pf12 .ph{width:150px;min-height:150px;background:#b45309;display:flex;align-items:center;justify-content:center;flex:none}.pf12 .ph img{width:100%;height:100%;object-fit:cover}.pf12 .ph span{font-size:38px;font-weight:800}
+.pf12 .pb{padding:18px 20px}.pf12 h3{margin:0;font-size:22px}.pf12 h3 small{font:600 12px var(--mono,monospace);color:#93c5fd;margin-left:8px}.pf12 p{margin:6px 0 10px;color:#cbd5e1;font-size:13px}
+.chs{display:flex;gap:6px;flex-wrap:wrap}.ch12{border:1px solid rgba(255,255,255,.45);padding:3px 8px;font:11.5px var(--mono,monospace)}.ch12.ok{color:#86efac;border-color:#86efac}
+.bx12{background:#fff;border:1px solid var(--line);padding:12px 14px;margin-bottom:12px}.bx12 h6{margin:0 0 8px;font:800 11px var(--sans,inherit);letter-spacing:1px;text-transform:uppercase;color:var(--ink2)}
+.bx12 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13.5px}.bx12 label{display:block;font:700 10px var(--sans,inherit);letter-spacing:.5px;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+.bx12.rec{border-left:4px solid #0f1e3d}.bx12.big{border-left:4px solid #16a34a}.bx12.big b{display:block;font-size:34px;color:var(--navy)}.bx12.big small{color:var(--ink2)}
+.dc12{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.dcard{text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid #16a34a;padding:10px 12px;cursor:pointer}.dcard b{display:block;font-size:13px}.dcard small{display:block;color:#15803d;font-size:11.5px;margin-top:3px}.dcard i{font-style:normal;color:var(--ink2);font-size:11px}
+.wk12{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.wkc{display:flex;gap:8px;align-items:flex-end;height:200px;padding-top:10px}
+.wb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.wb i{display:block;width:100%;background:#2563eb}.wb i.g{background:#2563eb}.wb i.a{background:#d97706}.wb i.r{background:#dc2626}.wb b{font-size:11px}.wb small{font-size:10px;color:var(--ink2);text-align:center}
+.prep12{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:1px solid #1e40af;background:#172554;color:#bfdbfe;padding:8px 10px;font:600 12px var(--sans,inherit);cursor:pointer;margin-bottom:8px;text-align:left}
+.prep12 i{font-style:normal;font-size:10.5px;opacity:.8;font-weight:500}.prep12.on{border-color:#166534;background:#052e16;color:#bbf7d0}
 </style>
 </head>
 <body>
@@ -1287,24 +1311,23 @@ body{overflow:hidden}
     <div class="viewas" id="viewAs" hidden><label for="asSel">Admin: view as</label><select id="asSel"></select></div>
     <div class="snav">
       <button class="nav on" type="button" data-k="dash"><span class="ic">🏠</span>Dashboard</button>
+      <button class="nav" type="button" data-k="tasks"><span class="ic">✅</span>Our Tasks</button>
       <div class="sec-l">Academic</div>
       <button class="nav" type="button" data-k="progs"><span class="ic">🎓</span>Programmes</button>
       <button class="nav" type="button" data-k="acls"><span class="ic">🏫</span>Classrooms<span class="cx-badge" id="aqBadge" hidden></span></button>
       <button class="nav" type="button" data-k="acc" id="navAcc" hidden><span class="ic">💳</span>Accounts</button>
       <button class="nav" type="button" data-k="ars"><span class="ic">🧾</span>Student Records</button>
       <button class="nav" type="button" data-k="cls" hidden><span class="ic">🏫</span>Classroom<span class="cx-badge" id="cxBadge" hidden></span></button>
-      <button class="nav" type="button" data-k="staff"><span class="ic">👥</span>Staff</button>
-      <button class="nav" type="button" data-k="alum"><span class="ic">🎓</span>Alumni</button>
+      <button class="nav" type="button" data-k="staff"><span class="ic">👥</span>Staff Records</button>
+      <button class="nav" type="button" data-k="alum"><span class="ic">🏛️</span>Alumni</button>
       <div class="sec-l">Communication</div>
       <button class="nav" type="button" data-k="snd"><span class="ic">✉️</span>Send Notifications</button>
-      <button class="nav" type="button" data-k="aann"><span class="ic">📢</span>Announcements</button>
-      <button class="nav" type="button" data-k="tasks"><span class="ic">✅</span>Our Tasks</button>
       <div class="sec-l">University</div>
+      <button class="nav" type="button" data-k="aann"><span class="ic">📢</span>Announcements</button>
       <button class="nav" type="button" data-k="cpd" hidden><span class="ic">🏅</span>My CPD</button>
       <button class="nav" type="button" data-k="tt" hidden><span class="ic">🕐</span>My Timetable</button>
       <button class="nav" type="button" data-k="acal"><span class="ic">🗓️</span>Academic Calendar</button>
       <button class="nav" type="button" data-k="ucal"><span class="ic">📅</span>Annual Calendar</button>
-      <button class="nav" type="button" data-k="pol"><span class="ic">📋</span>Essential Policies</button>
       <button class="nav" type="button" data-docs="1"><span class="ic">📁</span>Important Documents</button>
       <div class="sec-l" id="ownSec" hidden>Owner only</div>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
@@ -4061,6 +4084,269 @@ async function drawTasks(){
   box.querySelectorAll('[data-tkf]').forEach(function(x){ x.onclick = function(){ TKF = x.dataset.tkf; drawTasks(); }; });
   box.querySelectorAll('[data-tk]').forEach(function(x){ x.onclick = function(){ form(D.list.filter(function(t){ return t.id === x.dataset.tk; })[0]); }; });
 }
+
+// ================================================================ 29 Nov 2026: pages as in the mock (Student Records, Staff Records, Alumni), bulk excuse,
+// Classrooms weekly figures, and "Prepare this system" (encrypted copy on this computer, only when the person presses it)
+function inits(n){ return String(n || '?').split(/\s+/).filter(String).slice(0, 2).map(function(w){ return w.charAt(0); }).join('').toUpperCase() || '?'; }
+var AVC = ['#1e3a8a', '#9a3412', '#0f766e', '#6d28d9', '#b91c1c', '#0e7490', '#4d7c0f', '#be185d', '#334155', '#b45309'];
+function avc(s){ var h = 0; s = String(s || ''); for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997; return AVC[h % AVC.length]; }
+function b64file(F){ var s = atob(F.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([u], { type: F.type })), a = document.createElement('a'); a.href = url; a.download = F.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); }
+
+// ---------------------------------------------------------------- Prepare this system
+var PREP = { on: false, key: null, busy: false, db: null };
+var PREPU = '';                                                    // a short hash of the person, not the email itself
+function prepFlagKey(){ return 'cc_prep_' + PREPU; }
+function prepIsOn(){ try { return !!localStorage.getItem(prepFlagKey()); } catch(e){ return false; } }
+function prepDb(){ if(PREP.db) return Promise.resolve(PREP.db);
+  return new Promise(function(ok, no){ var r = indexedDB.open('campuscore_prep', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('kv'); }; r.onsuccess = function(){ PREP.db = r.result; ok(PREP.db); }; r.onerror = function(){ no(r.error); }; }); }
+async function prepKey(){
+  if(PREP.key) return PREP.key;
+  var d = await apiFetch({ action: 'admPrep' }), hex = d.key, raw = new Uint8Array(32); for(var i = 0; i < 32; i++) raw[i] = parseInt(hex.substr(i * 2, 2), 16);
+  PREP.key = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); return PREP.key;
+}
+var PREPN = {};
+async function prepName(k){                                       // the names in the store are hashed too (no BSU IDs or emails readable on the computer)
+  if(PREPN[k]) return PREPN[k]; var h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(BOOT.me.email + '|' + k)));
+  return PREPN[k] = 'p' + Array.prototype.map.call(h, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 40); }
+async function prepPut(k, v){
+  var key = await prepKey(), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify({ t: Date.now(), d: v })));
+  var db = await prepDb(), nm = await prepName(k); return new Promise(function(ok){ var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ iv: iv, ct: ct, u: PREPU }, nm); tx.oncomplete = function(){ ok(); }; tx.onerror = function(){ ok(); }; });
+}
+async function prepGet(k){
+  try { var db = await prepDb(), nm = await prepName(k), row = await new Promise(function(ok){ var r = db.transaction('kv').objectStore('kv').get(nm); r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ ok(null); }; });
+    if(!row) return null; var key = await prepKey(), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: row.iv }, key, row.ct); return JSON.parse(new TextDecoder().decode(pt)); } catch(e){ return null; }
+}
+async function prepForget(){
+  try { var db = await prepDb(); await new Promise(function(ok){ var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'), r = st.openCursor(); r.onsuccess = function(){ var c = r.result; if(c){ if(c.value && c.value.u === PREPU) c.delete(); c.continue(); } }; tx.oncomplete = function(){ ok(); }; tx.onerror = function(){ ok(); }; }); } catch(e){}
+  try { localStorage.removeItem(prepFlagKey()); } catch(e){}
+  PREP.on = false; prepBtn();
+}
+function prepBtn(txt){
+  var f = document.querySelector('.sfoot'); if(!f) return; var b = $('prepBtn');
+  if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'prepBtn'; b.className = 'prep12'; f.insertBefore(b, $('signOutBtn')); b.onclick = prepMenu; }
+  var st = null; try { st = JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){}
+  b.classList.toggle('on', !!st); b.innerHTML = txt || (st ? '⚡ System prepared<i>' + (st.n || 0) + ' records · ' + new Date(st.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</i>' : '⚡ Prepare this system<i>Load everything once, then it is instant</i>');
+}
+function prepMenu(){
+  var on = prepIsOn();
+  var o = ov('<h3>Prepare this system</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It keeps itself up to date every hour while the portal is open.</p>' +
+    '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>Use it <b>only on your own computer</b>, never on a shared or public one.</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. Documents (passports, certificates) are not stored, they always open through CampusCore.</li><li>The first time takes about 10 to 20 minutes. You can keep working.</li></ul>' +
+    '<div style="text-align:right;margin-top:10px">' + (on ? '<button class="btn" id="pfForget">Forget this system</button> ' : '') + '<button class="btn" data-x>Close</button> <button class="btn p" id="pfGo">' + (on ? 'Update now' : 'Prepare this system') + '</button></div>');
+  $('pfGo').onclick = function(){ o.remove(); prepRun(true); };
+  var fg = $('pfForget'); if(fg) fg.onclick = function(){ prepForget().then(function(){ o.remove(); toast('This computer no longer keeps a copy.'); }); };
+}
+async function prepRun(manual){
+  if(PREP.busy) return; PREP.busy = true;
+  try {
+    var t0 = Date.now(); await prepKey();
+    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: 0, busy: 1 })); } catch(e){}
+    PREP.on = true; prepBtn('⏳ Preparing…<i>lists and programmes</i>');
+    var jobs = [['stulist', { action: 'admStuList' }, 'stu12'], ['dash', { action: 'admDash' }, 'dash'], ['pgs', { action: 'admProgs' }, 'pgs'], ['cls', { action: 'admClass' }, 'cls'], ['staff', { action: 'admStaff' }, 'staff'], ['alum', { action: 'admAlumni' }, 'alum'], ['tasks', { action: 'admTasks' }, ''], ['week', { action: 'admWeek' }, 'week12']];
+    if(BOOT.me.acc) jobs.push(['acc', { action: 'admAcc' }, 'acc']);
+    for(var i = 0; i < jobs.length; i++){ try { var d = await apiFetch(jobs[i][1]); await prepPut(jobs[i][0], d); if(jobs[i][2]) CACHE[jobs[i][2]] = d; } catch(e){ if(isOut(e)) throw e; } }
+    if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {};
+      for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name; prepBtn('⏳ Preparing…<i>programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length + '</i>');
+        try { var P = await apiFetch({ action: 'admProg', name: nm }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
+    var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
+    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || Date.now() - h.t > 50 * 60000) stale.push(ids[k]); }
+    async function worker(){ while(stale.length){ var part = stale.splice(0, B);
+      try { var R = await apiPost('admBulk', { ids: part }); for(var id in R.recs) await prepPut('r:' + id, R.recs[id]); } catch(e){ if(isOut(e)) throw e; }
+      done += part.length; prepBtn('⏳ Preparing…<i>records ' + Math.min(done, ids.length) + ' of ' + ids.length + '</i>'); } }
+    await Promise.all([worker(), worker()]);
+    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ids.length })); } catch(e){}
+    prepBtn(); if(manual) toast('✓ This system is prepared (' + ids.length + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).');
+  } catch(e){ prepBtn(); if(!isOut(e)) toast('Preparing stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
+  PREP.busy = false;
+}
+async function prepLoad(){                                        // after sign-in: fill the page from the copy at once, then refresh in the background
+  if(!prepIsOn()) { prepBtn(); return; }
+  PREP.on = true; prepBtn();
+  try {
+    var map = [['stulist', 'stu12'], ['pgs', 'pgs'], ['cls', 'cls'], ['staff', 'staff'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
+    for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
+    if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
+    if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
+  } catch(e){}
+  setTimeout(function(){ prepRun(false); }, 20000);
+  setInterval(function(){ if(!PREP.busy) prepRun(false); }, 60 * 60000);
+}
+showBoot = (function(orig){ return function(d){ orig(d);
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode('cc|' + d.me.email)).then(function(h){ PREPU = Array.prototype.map.call(new Uint8Array(h), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); prepLoad(); }); }; })(showBoot);
+var PRSEQ = 0;
+openStudent = (function(orig){ return function(id){
+  var k = cKey('r', 's' + id);
+  if(!PREP.on || cGet(k)){ orig(id); return; }
+  var my = ++PRSEQ;
+  prepGet('r:' + id).then(function(h){
+    if(my !== PRSEQ) return;
+    if(!h){ orig(id); return; }
+    $('arsSug').hidden = true; $('arsIn').value = id; SREC = h.d; renderStudent();          // the prepared copy at once
+    apiFetch({ action: 'tutStudent', q: id }).then(function(d){ cPut(k, d); prepPut('r:' + id, d); if(my !== PRSEQ) return; SREC = d; renderStudent(); })   // the server confirms (view recorded) and refreshes
+      .catch(function(e){ if(isOut(e) || my !== PRSEQ) return; SREC = null; $('arsOut').innerHTML = '<div class="nm-info" style="font-size:13px;color:#b91c1c">' + esc(e.message || 'Could not open the record.') + '</div>'; });
+  });
+}; })(openStudent);
+
+// ---------------------------------------------------------------- Student Records: list on the left (as in the mock)
+var SRF = 'all', SRQ = '', SRHIDE = false;
+function srStatus(r){ var s = String(r[4] || '').toLowerCase(); return r[4] === 'New' ? 'new' : /break/.test(s) ? 'break' : /exclu/.test(s) ? 'excl' : /withdr/.test(s) ? 'wd' : 'cur'; }
+function srLayout(){
+  var pg = $('pg-ars'); if(!pg || $('srWrap')) return;
+  var hr = pg.querySelector('.hrow'); hr.innerHTML = '<div><h2>Student Records</h2><p>Everything about one student on one page: contact, records and documents, marks and attendance · every record opened is recorded with your name</p></div><span class="sp"></span><div class="hbtns" style="margin-left:auto"><button class="btn" type="button" id="srHide">◧ Hide list</button><button class="btn" type="button" id="srExc">✚ Excuse for a University event</button><button class="btn p" type="button" id="srPrint">🖨 Print / Save PDF</button></div>';
+  var srch = pg.querySelector('.ars-s'); if(srch) srch.style.display = 'none';
+  var w = document.createElement('div'); w.id = 'srWrap'; w.className = 'sr12';
+  w.innerHTML = '<div class="srl" id="srL"><div class="srh"><input id="srQ" placeholder="Name, BSU ID or programme" autocomplete="off"><div class="srf" id="srF"></div></div><div class="src" id="srC"></div><div class="srlist" id="srList"><div class="spempty">Loading the list…</div></div></div><div class="srr" id="srR"></div>';
+  pg.appendChild(w); $('srR').appendChild($('arsOut'));
+  $('srQ').oninput = function(){ SRQ = this.value.trim().toLowerCase(); srList(); };
+  $('srHide').onclick = function(){ SRHIDE = !SRHIDE; w.classList.toggle('nol', SRHIDE); this.textContent = SRHIDE ? '◨ Show list' : '◧ Hide list'; };
+  $('srExc').onclick = function(){ excOpen(SREC ? [[SREC.id, SREC.name]] : []); };
+  $('srPrint').onclick = function(){ var b = [].filter.call(document.querySelectorAll('#arsOut button'), function(x){ return /profile pdf|pdf/i.test(x.textContent); })[0]; if(b) b.click(); else window.print(); };
+  $('srList').onclick = function(e){ var r = e.target.closest('[data-sr]'); if(!r) return; document.querySelectorAll('#srList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); openStudent(r.dataset.sr); };
+}
+async function srLoad(){
+  if(!CACHE.stu12){ try { CACHE.stu12 = await apiFetch({ action: 'admStuList' }); } catch(e){ if(!isOut(e)) $('srList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load the list.') + '</div>'; return; } }
+  srList();
+}
+function srList(){
+  var L = (CACHE.stu12 && CACHE.stu12.list) || [], F = [['all', 'All'], ['cur', 'Current'], ['new', 'New'], ['break', 'Study break'], ['excl', 'Excluded'], ['wd', 'Withdrawn'], ['low', 'Below 70%']];
+  $('srF').innerHTML = F.map(function(f){ return '<button type="button" data-srf="' + f[0] + '" class="' + (SRF === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
+  $('srF').onclick = function(e){ var b = e.target.closest('[data-srf]'); if(!b) return; SRF = b.dataset.srf; srList(); };
+  var S = L.filter(function(r){ if(SRF === 'low' ? !(r[5] != null && r[5] < 70) : SRF !== 'all' && srStatus(r) !== SRF) return false;
+    return !SRQ || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().indexOf(SRQ) > -1; });
+  $('srC').textContent = S.length + ' students · A to Z';
+  var cur = SREC && SREC.id;
+  $('srList').innerHTML = S.slice(0, 700).map(function(r){ var b = r[5] == null ? '' : bandOf(r[5]);
+    return '<div class="sri' + (r[0] === cur ? ' on' : '') + '" data-sr="' + esc(r[0]) + '"><span class="av" style="background:' + avc(r[1]) + '">' + esc(inits(r[1])) + '</span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + ' · ' + esc(r[2]) + '</small></span><i class="dot ' + b + '" title="' + (r[5] == null ? 'no attendance yet' : r[5] + '% overall') + '"></i></div>'; }).join('') +
+    (S.length > 700 ? '<div class="cx-s" style="padding:8px">First 700 shown. Type to narrow.</div>' : '') || '<div class="empty">Nobody here.</div>';
+}
+go = (function(orig){ return function(p){ orig(p); if(p === 'ars'){ srLayout(); srLoad(); } }; })(go);
+
+// ---------------------------------------------------------------- Excuse for a University event
+function excOpen(pre){
+  var P = (pre || []).slice(), o = ov('<h3>Excuse for a University event</h3><p style="font-size:12.5px;color:#475569">Absent (A) marks on the chosen date(s) become Excused (E, counts 50%). Present and late stay as they are. Dates already held only (up to today). Every change is in the change log and the attendance record.</p>' +
+    '<label class="f">Event</label><input id="exE" class="f" maxlength="150" placeholder="e.g. Inter-university football, Sharjah">' +
+    '<div style="display:flex;gap:10px"><div style="flex:1"><label class="f">From</label><input id="exF" class="f" type="date"></div><div style="flex:1"><label class="f">To (same date for one day)</label><input id="exT" class="f" type="date"></div></div>' +
+    '<label class="f">Students (type a name or BSU ID, or paste several BSU IDs)</label><input id="exQ" class="f" autocomplete="off"><div id="exS" class="sugg12"></div><div class="sn-ch" id="exC"></div>' +
+    '<div id="exP"></div><p id="exErr" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn" id="exPv">Check</button> <button class="btn p" id="exGo" disabled>Excuse</button></div>');
+  o.querySelector('.abx').style.maxWidth = '680px';
+  var td0 = new Date(), td = td0.getFullYear() + '-' + ('0' + (td0.getMonth() + 1)).slice(-2) + '-' + ('0' + td0.getDate()).slice(-2); $('exF').value = td; $('exT').value = td; $('exF').max = td; $('exT').max = td;
+  function chips(){ $('exC').innerHTML = P.map(function(p){ return '<button type="button" class="on" data-unx="' + esc(p[0]) + '">' + esc(p[1]) + ' · ' + esc(p[0]) + ' ✕</button>'; }).join(''); $('exGo').disabled = true; $('exP').innerHTML = ''; }
+  chips();
+  $('exQ').oninput = async function(){ var q = this.value.trim(); var ids = q.match(/\d{5,}/g);
+    if(ids && ids.length > 1){ var Ls = await stuList(); ids.forEach(function(id){ var s = Ls.filter(function(x){ return x[0] === id; })[0]; if(s && !P.some(function(p){ return p[0] === id; })) P.push([id, s[1]]); }); this.value = ''; $('exS').innerHTML = ''; chips(); return; }
+    if(q.length < 2){ $('exS').innerHTML = ''; return; } var L = await stuList(), ql = q.toLowerCase();
+    $('exS').innerHTML = L.filter(function(s){ return String(s[1]).toLowerCase().indexOf(ql) > -1 || String(s[0]).indexOf(ql) > -1; }).slice(0, 8).map(function(s){ return '<button type="button" data-ex="' + esc(s[0]) + '" data-en="' + esc(s[1]) + '"><b>' + esc(s[1]) + '</b> · ' + esc(s[0]) + ' · ' + esc(s[2]) + '</button>'; }).join(''); };
+  $('exS').onclick = function(e){ var b = e.target.closest('[data-ex]'); if(!b) return; if(!P.some(function(p){ return p[0] === b.dataset.ex; })) P.push([b.dataset.ex, b.dataset.en]); $('exQ').value = ''; this.innerHTML = ''; chips(); };
+  $('exC').onclick = function(e){ var b = e.target.closest('[data-unx]'); if(!b) return; P = P.filter(function(p){ return p[0] !== b.dataset.unx; }); chips(); };
+  ['exE', 'exF', 'exT'].forEach(function(i){ $(i).oninput = function(){ $('exGo').disabled = true; }; });
+  function body(mode){ return { mode: mode, ids: P.map(function(p){ return p[0]; }), event: $('exE').value, from: $('exF').value, to: $('exT').value || $('exF').value }; }
+  $('exPv').onclick = function(){ var b = this; b.disabled = true; $('exErr').hidden = true;
+    apiPost('admExcuse', body('check')).then(function(r){ b.disabled = false; var n = r.preview.reduce(function(t, p){ return t + p.n; }, 0);
+      $('exP').innerHTML = '<div class="inf12" style="margin-top:10px"><b>' + n + ' absences</b> of ' + r.preview.length + ' student' + (r.preview.length === 1 ? '' : 's') + ' will become Excused (E).</div>' +
+        r.preview.map(function(p){ return '<div style="font-size:12.5px;margin:4px 0"><b>' + esc(p.name) + '</b> · ' + p.list.map(esc).join('; ') + '</div>'; }).join('') + (r.none.length ? '<div class="cx-s" style="margin-top:6px">Nothing to change: ' + r.none.map(esc).join('; ') + '</div>' : '');
+      $('exGo').disabled = !n; })
+    .catch(function(e){ b.disabled = false; if(isOut(e)) return; $('exErr').textContent = e.message || 'Could not check.'; $('exErr').hidden = false; }); };
+  $('exGo').onclick = function(){ var b = this; b.disabled = true; b.textContent = 'Saving…';
+    apiPost('admExcuse', body('apply')).then(function(r){ o.remove(); toast('✓ ' + r.done + ' absences excused for ' + r.students + ' student' + (r.students === 1 ? '' : 's') + (r.failed.length ? '. Not saved: ' + r.failed.join('; ') : '.'), !!r.failed.length); if(SREC && P.some(function(p){ return p[0] === SREC.id; })) openStudent(SREC.id); })
+    .catch(function(e){ b.disabled = false; b.textContent = 'Excuse'; if(isOut(e)) return; $('exErr').textContent = e.message || 'Could not save.'; $('exErr').hidden = false; }); };
+}
+
+// ---------------------------------------------------------------- Staff Records (as in the mock)
+var STF = 'all', STQ = '';
+drawStaff = async function(){
+  var box = $('pg-staff');
+  if(!$('stWrap')){ box.innerHTML = '<div class="hrow"><div><h2>Staff Records</h2><p>From the STAFF tab · documents open through CampusCore · personal and HR details for KEY staff_records only</p></div><span class="sp"></span><div class="hbtns"><button class="btn" type="button" id="stHide">◧ Hide list</button><button class="btn" type="button" id="stCsv">⬇ Staff list</button></div></div>' +
+    '<div class="sr12" id="stWrap"><div class="srl"><div class="srh"><input id="stQ" placeholder="Name, email or module" autocomplete="off"><div class="srf" id="stF"></div></div><div class="src" id="stC"></div><div class="srlist" id="stList"><div class="spempty">Loading…</div></div></div><div class="srr" id="stR"><div class="empty">Pick a person from the list.</div></div></div>';
+    $('stQ').oninput = function(){ STQ = this.value.trim().toLowerCase(); stList(); };
+    $('stHide').onclick = function(){ var w = $('stWrap'); w.classList.toggle('nol'); this.textContent = w.classList.contains('nol') ? '◨ Show list' : '◧ Hide list'; };
+    $('stList').onclick = function(e){ var r = e.target.closest('[data-st]'); if(!r) return; document.querySelectorAll('#stList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); stOne(r.dataset.st); };
+  }
+  if(!CACHE.staff){ try { CACHE.staff = await apiFetch({ action: 'admStaff' }); } catch(e){ if(!isOut(e)) $('stList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load.') + '</div>'; return; } }
+  $('stCsv').onclick = function(){ csvDownload('Staff list.csv', [['Name', 'Email', 'Role', 'Department', 'Modules', 'Groups', 'Weekly slots']].concat(CACHE.staff.list.map(function(s){ return [s.name, s.email, s.role, s.dept, s.mods, s.groups, s.slots]; }))); };
+  stList();
+};
+function stList(){
+  var F = [['all', 'All'], ['t', 'Teaching'], ['n', 'Non-teaching'], ['x', 'Docs expiring']];
+  $('stF').innerHTML = F.map(function(f){ return '<button type="button" data-stf="' + f[0] + '" class="' + (STF === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
+  $('stF').onclick = function(e){ var b = e.target.closest('[data-stf]'); if(!b) return; STF = b.dataset.stf; stList(); };
+  var S = CACHE.staff.list.filter(function(s){ if(STF === 't' && !s.slots) return false; if(STF === 'n' && s.slots) return false; if(STF === 'x' && !s.exp) return false; return !STQ || (s.name + ' ' + s.email + ' ' + s.role + ' ' + s.modList).toLowerCase().indexOf(STQ) > -1; })
+    .sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  $('stC').textContent = S.length + ' people · A to Z';
+  $('stList').innerHTML = S.map(function(s){ return '<div class="sri" data-st="' + esc(s.email) + '"><span class="av" style="background:' + avc(s.name) + '">' + esc(inits(s.name)) + '</span><span class="tx"><b>' + esc(s.name) + '</b><small>' + esc(s.dept || s.role || s.email) + '</small></span><i class="dot ' + (s.exp ? 'A' : 'G') + '"></i></div>'; }).join('') || '<div class="empty">Nobody here.</div>';
+}
+async function stOne(email){
+  var R = $('stR'); R.innerHTML = '<div class="spempty">Opening…</div>';
+  var S; try { S = await apiFetch({ action: 'admStaffOne', email: email }); } catch(e){ if(!isOut(e)) R.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open.') + '</div>'; return; }
+  function dt(x){ return x ? dmy(x) : '–'; }
+  function chip(t, c){ return t ? '<span class="ch12' + (c ? ' ' + c : '') + '">' + esc(t) + '</span>' : ''; }
+  function soon(x){ if(!x) return ''; var d = Math.round((new Date(x) - new Date()) / 86400000); return d < 0 ? 'no' : d < 90 ? 'mid' : 'ok'; }
+  var T = S.teach;
+  R.innerHTML = '<div class="pf12 st"><div class="ph">' + (S.photo ? '<img src="' + esc(S.photo) + '" alt="">' : '<span>' + esc(inits(S.name)) + '</span>') + '</div><div class="pb"><h3>' + esc(S.name) + ' <small>' + esc(S.email) + '</small></h3><p>' + esc([S.designation || S.role, S.dept].filter(String).join(' · ') || '–') + '</p>' +
+      '<div class="chs">' + chip(S.ctStatus || 'Active', 'ok') + chip([S.nat, S.gender].filter(String).join(' · ')) + (S.dob ? chip('DOB ' + dt(S.dob)) : '') + (S.ctStart ? chip('Contract ' + dt(S.ctStart) + ' to ' + dt(S.ctExp)) : '') + (S.wpExp ? chip('Visa to ' + dt(S.wpExp)) : '') + '</div></div></div>' +
+    '<div class="bx12"><h6>Contact</h6><div class="g3"><div><label>Work email</label>' + esc(S.email) + '</div><div><label>Phone</label>' + esc(S.phone || '–') + '</div>' + (S.hr ? '<div><label>Personal email</label>' + esc(S.pemail || '–') + '</div>' : '') + '</div>' +
+      (S.hr && (S.ec1 || S.ec2) ? '<div class="g3" style="margin-top:8px"><div><label>Emergency (UAE)</label>' + esc(S.ec1 || '–') + ' ' + esc(S.ec1p || '') + '</div><div><label>Emergency (home)</label>' + esc(S.ec2 || '–') + ' ' + esc(S.ec2p || '') + '</div></div>' : '') + '</div>' +
+    '<div class="bx12"><h6>Teaching this semester (from the timetable) · ' + T.classes + ' classes a week · ' + T.hours + ' hours · ' + T.mods + ' modules · ' + T.groups + ' groups</h6>' + (T.list.length ? '<table class="tbl"><tr><th>Module</th><th>Groups</th><th>Day</th><th>Time</th><th>Room</th></tr>' + T.list.map(function(x){ return '<tr><td><b>' + esc(x[0]) + '</b></td><td style="font-size:12px">' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="cx-s">No classes</div>') + '</div>' +
+    (S.hr ? '<div class="bx12 rec"><h6>Record</h6><div class="g3"><div><label>Passport</label>' + esc(S.pp || '–') + ' <span class="apl ' + soon(S.ppExp) + '">' + dt(S.ppExp) + '</span></div><div><label>Emirates ID</label>' + esc(S.eid || '–') + ' <span class="apl ' + soon(S.eidExp) + '">' + dt(S.eidExp) + '</span></div><div><label>Work permit · contract</label><span class="apl ' + soon(S.wpExp) + '">' + dt(S.wpExp) + '</span> <span class="apl ' + soon(S.ctExp) + '">' + dt(S.ctExp) + '</span></div></div></div>' +
+      '<div class="bx12"><h6>Qualifications</h6><table class="tbl"><tr><th>Highest qualification</th><th>Subject</th><th>Equivalency</th></tr><tr><td>' + esc(S.qual || '–') + '</td><td>' + esc(S.subject || '–') + '</td><td>' + (S.equiv ? '<span class="apl ' + (/approv/i.test(S.equiv) ? 'ok' : 'mid') + '">' + esc(S.equiv) + '</span>' : '–') + '</td></tr></table></div>' +
+      '<div class="bx12"><h6>Documents · click a card to download it (each opening is recorded)</h6>' + (S.docsErr ? '<div class="warn12">' + esc(S.docsErr) + '</div>' : '') + (S.docs.length ? '<div class="dc12">' + S.docs.map(function(d){ return '<button type="button" class="dcard" data-sd="' + esc(d.id) + '"><b>' + esc(d.name) + '</b><small>Updated ' + esc(dmy(d.at)) + '</small><i>Open ›</i></button>'; }).join('') + '</div>' : '<div class="cx-s">No documents in the staff folder.</div>') + '</div>'
+      : '<div class="inf12">Passport, Emirates ID, contract and documents are shown only to the people in KEY staff_records.</div>');
+  R.querySelectorAll('[data-sd]').forEach(function(b){ b.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admStaffDoc', email: email, f: b.dataset.sd }).then(b64file).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); }; });
+}
+
+// ---------------------------------------------------------------- Alumni (as in the mock)
+var ALF = { y: '', c: '', p: '' }, ALQ = '';
+drawAlum = async function(){
+  var box = $('pg-alum');
+  if(!$('alWrap')){ box.innerHTML = '<div class="hrow"><div><h2>Alumni</h2><p>From the ALUMNI tab · graduates by year and programme · the transcript opens through CampusCore</p></div><span class="sp"></span><div class="hbtns"><button class="btn" type="button" id="alHide">◧ Hide list</button><button class="btn" type="button" id="alCsv">⬇ Alumni list</button></div></div>' +
+    '<div class="sr12" id="alWrap"><div class="srl"><div class="srh"><input id="alQ" placeholder="Name, BSU ID or email" autocomplete="off"><div id="alF"></div></div><div class="src" id="alC"></div><div class="srlist" id="alList"><div class="spempty">Loading…</div></div></div><div class="srr" id="alR"><div class="empty">Pick a graduate from the list.</div></div></div>';
+    $('alQ').oninput = function(){ ALQ = this.value.trim().toLowerCase(); alList(); };
+    $('alHide').onclick = function(){ var w = $('alWrap'); w.classList.toggle('nol'); this.textContent = w.classList.contains('nol') ? '◨ Show list' : '◧ Hide list'; };
+    $('alList').onclick = function(e){ var r = e.target.closest('[data-al]'); if(!r) return; document.querySelectorAll('#alList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); alOne(r.dataset.al); };
+  }
+  if(!CACHE.alum){ try { CACHE.alum = await apiFetch({ action: 'admAlumni' }); } catch(e){ if(!isOut(e)) $('alList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load.') + '</div>'; return; } }
+  $('alCsv').onclick = function(){ csvDownload('Alumni.csv', [['BSU ID', 'Name', 'Programme', 'Entry', 'Graduated', 'Degree class', 'Degree %', 'Phone', 'Email']].concat(CACHE.alum.list.map(function(r){ return r.slice(0, 9); }))); };
+  alList();
+};
+function alProg(p){ p = String(p || ''); return /cyber/i.test(p) ? 'Cyber Security' : /computing/i.test(p) ? 'Creative Computing' : /media/i.test(p) ? 'Creative Media' : /psych/i.test(p) ? 'Psychology' : /business/i.test(p) ? 'Business' : p || 'Other'; }
+function alList(){
+  var L = CACHE.alum.list, Y = {}, C = {}, P = {}; L.forEach(function(r){ if(r[4]) Y[r[4]] = 1; if(r[5]) C[r[5]] = 1; P[alProg(r[2])] = 1; });
+  function grp(k, lab, vals){ return '<div class="srfl">' + lab + '</div><div class="srf">' + vals.map(function(v){ return '<button type="button" data-alf="' + k + '" data-v="' + esc(v) + '" class="' + (ALF[k] === v ? 'on' : '') + '">' + esc(v) + '</button>'; }).join('') + '</div>'; }
+  $('alF').innerHTML = grp('y', 'Graduated', Object.keys(Y).sort().reverse()) + grp('c', 'Degree class', Object.keys(C).sort()) + grp('p', 'Programme', Object.keys(P).sort());
+  $('alF').onclick = function(e){ var b = e.target.closest('[data-alf]'); if(!b) return; ALF[b.dataset.alf] = ALF[b.dataset.alf] === b.dataset.v ? '' : b.dataset.v; alList(); };
+  var S = L.filter(function(r){ return (!ALF.y || r[4] === ALF.y) && (!ALF.c || r[5] === ALF.c) && (!ALF.p || alProg(r[2]) === ALF.p) && (!ALQ || (r[0] + ' ' + r[1] + ' ' + r[8]).toLowerCase().indexOf(ALQ) > -1); });
+  $('alC').innerHTML = S.length + ' graduates' + (ALF.y || ALF.c || ALF.p ? ' · <a href="#" id="alClr">Clear filters</a>' : '');
+  var cl = $('alClr'); if(cl) cl.onclick = function(e){ e.preventDefault(); ALF = { y: '', c: '', p: '' }; alList(); };
+  $('alList').innerHTML = S.map(function(r){ return '<div class="sri" data-al="' + esc(r[0]) + '"><span class="av" style="background:' + avc(r[1]) + '">' + esc(inits(r[1])) + '</span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + ' · ' + esc(r[4] || '–') + ' · ' + esc(alProg(r[2])) + '</small></span></div>'; }).join('') || '<div class="empty">Nobody here.</div>';
+}
+function alOne(id){
+  var r = CACHE.alum.list.filter(function(x){ return x[0] === id; })[0]; if(!r) return;
+  $('alR').innerHTML = '<div class="pf12 al"><div class="ph"><span>' + esc(inits(r[1])) + '</span></div><div class="pb"><h3>' + esc(r[1]) + ' <small>BSU ID ' + esc(r[0]) + '</small></h3><p>' + esc(r[2]) + ' · Graduated ' + esc(r[4] || '–') + '</p><div class="chs"><span class="ch12 ok">Alumni</span>' + (r[3] ? '<span class="ch12">Entry ' + esc(r[3]) + '</span>' : '') + '</div></div></div>' +
+    '<div style="display:grid;grid-template-columns:2fr 1fr;gap:12px"><div class="bx12"><h6>Contact (from the ALUMNI tab)</h6><div class="g3"><div><label>Email</label>' + esc(r[8] || '–') + '</div><div><label>Phone</label>' + esc(r[7] || '–') + '</div><div><label>Graduated</label>' + esc(r[4] || '–') + '</div></div></div>' +
+    '<div class="bx12 big"><h6>Degree class</h6><b>' + esc(r[5] || '–') + '</b><small>' + (r[6] ? 'Final average ' + esc(r[6]) + '%' : '') + '</small></div></div>' +
+    '<div class="bx12"><h6>Documents</h6><div class="dc12">' + (r[9] ? '<button type="button" class="dcard" id="alTr"><b>Final transcript</b><small>' + (r[6] ? 'Average ' + esc(r[6]) + '%' : 'On file') + '</small><i>Open ›</i></button>' : '<div class="cx-s">No transcript on file.</div>') + '</div></div>';
+  var t = $('alTr'); if(t) t.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admAlumDoc', id: id }).then(b64file).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); };
+}
+
+// ---------------------------------------------------------------- Classrooms › Live: weekly report, attendance by week, lowest this week
+clLive = (function(orig){ return async function(){
+  orig();
+  var b = $('clBody'), w = document.createElement('div'); w.innerHTML = '<div class="spempty">Loading the weekly figures…</div>'; b.appendChild(w);
+  try { CACHE.week12 = CACHE.week12 || await apiFetch({ action: 'admWeek' }); } catch(e){ if(!isOut(e)) w.innerHTML = '<div class="empty">' + esc(e.message || 'Could not load.') + '</div>'; return; }
+  if(PAGE !== 'acls' || CLT !== 'live') return;
+  var W = CACHE.week12, mx = 100;
+  w.innerHTML = '<div class="wk12"><div class="bx12"><h6>Attendance by week (all programmes)</h6><div class="wkc">' + W.weeks.map(function(x){ return '<div class="wb"><i style="height:' + (x.pct == null ? 0 : Math.max(4, x.pct / mx * 150)) + 'px" class="' + (x.pct == null ? '' : x.pct >= 85 ? 'g' : x.pct >= 70 ? 'a' : 'r') + '"></i><b>' + (x.pct == null ? '–' : x.pct + '%') + '</b><small>' + esc(x.label) + '</small></div>'; }).join('') + '</div></div>' +
+    '<div class="bx12"><h6>Lowest attendance this week (by module and group)</h6>' + (W.low.length ? '<table class="tbl"><tr><th>Module</th><th>Group</th><th>Tutor</th><th class="n">Attendance</th></tr>' + W.low.map(function(x){ return '<tr><td><b>' + esc(x.module) + '</b></td><td style="font-size:12px">' + esc(x.groups) + '</td><td style="font-size:12.5px">' + esc(x.tutor) + '</td><td class="n"><b style="color:' + (x.pct < 70 ? '#b91c1c' : '#b45309') + '">' + x.pct + '%</b></td></tr>'; }).join('') + '</table>' : '<div class="cx-s">Not enough marks yet this week.</div>') + '</div></div>';
+}; })(clLive);
+drawClass = (function(orig){ return async function(fresh){
+  if(fresh) CACHE.week12 = null;
+  await orig(fresh);
+  var hr = document.querySelector('#pg-acls .hrow'); if(!hr || $('wkRep')) return;
+  var bt = document.createElement('button'); bt.className = 'btn'; bt.id = 'wkRep'; bt.type = 'button'; bt.textContent = '⬇ Weekly report'; bt.style.marginRight = '8px'; hr.insertBefore(bt, $('cRef'));
+  bt.onclick = function(){ bt.disabled = true; bt.textContent = 'Making the report…';
+    apiFetch({ action: 'admWeeklyReport' }).then(function(r){ bt.disabled = false; bt.textContent = '⬇ Weekly report'; var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page.', true); return; }
+      w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(r.name) + '</title><style>@page{size:A4 landscape;margin:12mm}</style></head><body>' + r.html + '<script>setTimeout(function(){print()},600)<\/script></body></html>'); w.document.close(); })
+      .catch(function(e){ bt.disabled = false; bt.textContent = '⬇ Weekly report'; if(!isOut(e)) toast(e.message || 'Could not make the report.', true); }); };
+}; })(drawClass);
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
