@@ -1389,6 +1389,7 @@ body{overflow:hidden}
 /* Compliance and Actions buttons (after Ultra) */
 .lk12{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#1667A5;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.3px}
 .lk12:hover{background:#20304D}
+#srPrint,#stPrint{background:#DCEBF7!important;color:#20304D!important;border:1px solid #1667A5!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -4285,7 +4286,7 @@ var SRF = 'all', SRQ = '', SRHIDE = false;
 function srStatus(r){ var s = String(r[4] || '').toLowerCase(); return r[4] === 'New' ? 'new' : /break/.test(s) ? 'break' : /exclu/.test(s) ? 'excl' : /withdr/.test(s) ? 'wd' : 'cur'; }
 function srLayout(){
   var pg = $('pg-ars'); if(!pg || $('srWrap')) return;
-  var hr = pg.querySelector('.hrow'); hr.innerHTML = '<div><h2>Student Records</h2><p>Everything about one student on one page: contact, records and documents, marks and attendance · every record opened is recorded with your name</p></div><span class="sp"></span><div class="hbtns" style="margin-left:auto"><button class="btn" type="button" id="srHide">◧ Hide list</button><button class="btn p" type="button" id="srPrint">🖨 Print / Save PDF</button></div>';
+  var hr = pg.querySelector('.hrow'); hr.innerHTML = '<div><h2>Student Records</h2><p>Everything about one student on one page: contact, records and documents, marks and attendance · every record opened is recorded with your name</p></div><span class="sp"></span><div class="hbtns" style="margin-left:auto"><button class="btn" type="button" id="srHide">◧ Hide list</button><button class="btn" type="button" id="srPrint">🖨 Print / Save PDF</button></div>';
   var srch = pg.querySelector('.ars-s'); if(srch) srch.style.display = 'none';
   var w = document.createElement('div'); w.id = 'srWrap'; w.className = 'sr12';
   w.innerHTML = '<div class="srl" id="srL"><div class="srh"><input id="srQ" placeholder="Name, BSU ID or programme" autocomplete="off"><div class="srf" id="srF"></div></div><div class="src" id="srC"></div><div class="srlist" id="srList"><div class="spempty">Loading the list…</div></div></div><div class="srr" id="srR"></div>';
