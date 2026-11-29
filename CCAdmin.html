@@ -1300,6 +1300,18 @@ body{overflow:hidden}
 .wb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.wb i{display:block;width:100%;background:#2563eb}.wb i.g{background:#2563eb}.wb i.a{background:#d97706}.wb i.r{background:#dc2626}.wb b{font-size:11px}.wb small{font-size:10px;color:var(--ink2);text-align:center}
 .prep12{display:flex;flex-direction:column;align-items:flex-start;width:100%;border:1px solid #1e40af;background:#172554;color:#bfdbfe;padding:8px 10px;font:600 12px var(--sans,inherit);cursor:pointer;margin-bottom:8px;text-align:left}
 .prep12 i{font-style:normal;font-size:10.5px;opacity:.8;font-weight:500}.prep12.on{border-color:#166534;background:#052e16;color:#bbf7d0}
+/* 29 Nov 2026: Classrooms › Excuse students */
+.exc12{background:#fff;border:1px solid #e2e8f0;padding:18px 20px;max-width:820px}
+.exc12 h3{margin:0 0 6px;font-size:16px}
+.exc12 label.f{display:block;font-size:12px;font-weight:700;color:#475569;margin:10px 0 4px}
+.exc12 input.f{width:100%;border:1px solid #cbd5e1;padding:8px 10px;font:13px/1.5 inherit;font-family:inherit;box-sizing:border-box}
+/* 29 Nov 2026: document viewer and student document cards */
+.dv12{position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:9000;display:flex;flex-direction:column}
+.dv12 .dvh{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0f1e3d;color:#fff}.dv12 .dvh span{color:#cbd5e1;font-size:13px}.dv12 .dvh .sp{flex:1}
+.dv12 .dvb{flex:1;display:flex;min-height:0}.dv12 iframe{flex:1;border:0;background:#fff}
+.dv12 .dvim{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px}.dv12 .dvim img{max-width:100%;background:#fff}
+.dv12 .dvno{margin:auto;color:#fff;font-size:15px}
+.dcard.none{cursor:default;border-left-color:#cbd5e1;background:#f8fafc}.dcard small.n{color:#64748b}.dcard small.a{color:#b45309}.dcard small.r{color:#b91c1c}
 </style>
 </head>
 <body>
@@ -3664,23 +3676,14 @@ go = (function(orig){ return function(p){
 }; })(go);
 showBoot = (function(orig){ return function(d){ orig(d); var o = $('navOwn'), os = $('ownSec'); if(o) o.hidden = !d.me.owner; if(os) os.hidden = !d.me.owner; }; })(showBoot);
 
-// ---------------------------------------------------------------- Dashboard: bands and explanations
+// 29 Nov 2026 (Saqib): the "Attendance and explanations" section is no longer on the Dashboard. The bands still fill
+// the "Need action" tile; explanations stay with the Programme Leaders and in Programmes.
 drawDash = (function(orig){ return async function(fresh){
   await orig(fresh);
-  var box = $('admDash'), k = box && box.querySelector('.kp4'); if(!k || $('att12')) return;
-  var w = document.createElement('div'); w.id = 'att12'; w.innerHTML = '<div class="adh"><div><b>Attendance and explanations</b><small>Overall attendance across all classes this semester · excused counts 50%</small></div></div><div class="spempty">Loading the bands… (the first time can take up to a minute)</div>';
-  k.parentNode.insertBefore(w, k.nextSibling);
-  try { CACHE.att = (!CACHE.att || fresh) ? await apiFetch({ action: 'admAttSum' }) : CACHE.att; } catch(e){ w.querySelector('.spempty').textContent = e.message || 'Could not load.'; return; }
-  var A = CACHE.att, B = A.bands, tot = (B.G + B.A + B.R + B.F) || 1, X = A.x || {};
-  w.innerHTML = '<div class="adh"><div><b>Attendance and explanations</b><small>Overall attendance across all classes this semester (Student Attendance and Engagement Policy V4) · excused counts 50%</small></div><span class="sp"></span><button class="btn" type="button" data-go12="acls">Open Explanations ›</button></div>' +
-    '<div class="bandbar12">' + [['G', B.G], ['A', B.A], ['R', B.R], ['F', B.F]].map(function(b){ return '<span class="b' + b[0] + '" style="width:' + Math.max(b[1] / tot * 100, b[1] ? 3 : 0) + '%"></span>'; }).join('') + '</div>' +
-    '<div class="leg12">' + [['G', B.G, 'On track 70%+'], ['A', B.A, 'Amber 60-69%'], ['R', B.R, 'Red 50-59%'], ['F', B.F, 'Formal below 50% · registration at risk']].map(function(b){ return '<span><span class="bd12 ' + b[0] + '">' + b[1] + '</span> ' + b[2] + '</span>'; }).join('') + '</div>' +
-    '<div class="kp4 x12"><div class="kp"><h6>Waiting for the meeting</h6><b>' + (X.wait || 0) + '</b><small>with the Programme Leader · ' + (X.due4 || 0) + ' due within 4 days</small></div><div class="kp"><h6>Notified in advance</h6><b>' + (X.adv || 0) + '</b><small>planned absences</small></div>' +
-    '<div class="kp g"><h6>Decided</h6><b>' + (X.decided30 || 0) + '</b><small>in the last 30 days</small></div><div class="kp r"><h6>Closed, did not attend</h6><b>' + (X.closed30 || 0) + '</b><small>in the last 30 days</small></div></div>' +
-    '<table class="tbl"><tr><th>Programme</th><th>Programme Leader</th><th class="n">On track</th><th class="n">Amber</th><th class="n">Red</th><th class="n">Formal</th><th class="n">Explanations waiting</th></tr>' + A.progs.map(function(p){ var b = p.bands || {};
-      return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.pl || '–') + '</td><td class="n">' + (b.G || 0) + '</td><td class="n"><span class="bd12 A">' + (b.A || 0) + '</span></td><td class="n"><span class="bd12 R">' + (b.R || 0) + '</span></td><td class="n"><span class="bd12 F">' + (b.F || 0) + '</span></td><td class="n">' + (p.wait ? '<b style="color:#7c3aed">' + p.wait + '</b>' : '0') + '</td></tr>'; }).join('') + '</table>' +
-    '<p class="inf11">Programme Leaders get no emails about explanations: they see the counter here and in their lists. Figures from ' + new Date(A.at || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '.</p>';
-  var kr = k.querySelector('.kp.r'); if(kr) kr.innerHTML = '<h6>Need action · below 70% overall</h6><b>' + (B.A + B.R + B.F) + '</b><small>' + B.A + ' amber · ' + B.R + ' red · ' + B.F + ' formal</small>';
+  var box = $('admDash'), k = box && box.querySelector('.kp4'); if(!k) return;
+  try { CACHE.att = (!CACHE.att || fresh) ? await apiFetch({ action: 'admAttSum' }) : CACHE.att; } catch(e){ return; }
+  var B = CACHE.att.bands, kr = k.querySelector('.kp.r');
+  if(kr) kr.innerHTML = '<h6>Need action · below 70% overall</h6><b>' + (B.A + B.R + B.F) + '</b><small>' + B.A + ' amber · ' + B.R + ' red · ' + B.F + ' formal</small>';
 }; })(drawDash);
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-go12]'); if(b) go(b.dataset.go12); });
 
@@ -3802,7 +3805,7 @@ drawClass = async function(fresh){
   if(!CACHE.cls || fresh){ loading('Classrooms'); try { CACHE.cls = await apiFetch({ action: 'admClass' }); } catch(e){ return failed('Classrooms', e, function(){ drawClass(true); }); } }
   if(PAGE !== 'acls') return;
   var C = CACHE.cls, t = C.today;
-  var tabs = [['live', 'Live classes'], ['tim', 'Class timings (tutors)'], ['risk', 'Students below 70%'], ['rec', 'Reconcile data']];
+  var tabs = [['live', 'Live classes'], ['tim', 'Class timings (tutors)'], ['risk', 'Students below 70%'], ['exc', 'Excuse students'], ['rec', 'Reconcile data']];   // 29 Nov 2026: excuse moved here from Student Records
   admBox().innerHTML =
     '<div class="hrow"><div><h2>Classrooms</h2><p>Live classes, class timings, students below 70% overall and the data check (Records · timetable · attendance · Accounts)</p></div><span class="sp"></span><button class="btn" id="cRef">↻ Refresh</button></div>' +
     '<div class="kp4"><div class="kp"><h6>Live now</h6><b>' + C.live.length + '</b><small>classes</small></div><div class="kp g"><h6>In class now</h6><b>' + C.inClass + '</b><small>present or late</small></div>' +
@@ -3810,7 +3813,7 @@ drawClass = async function(fresh){
     '<div class="ptb11" id="clTabs">' + tabs.map(function(x){ return '<button type="button" data-clt="' + x[0] + '" class="' + (CLT === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div id="clBody"></div>';
   $('cRef').onclick = function(){ TIMC = {}; CACHE.risk = null; CACHE.rcall = null; drawClass(true); };
   $('clTabs').onclick = function(e){ var b = e.target.closest('[data-clt]'); if(!b) return; CLT = b.dataset.clt; drawClass(); };
-  ({ live: clLive, tim: clTiming, risk: clRisk, rec: clRecon })[CLT](fresh);
+  ({ live: clLive, tim: clTiming, risk: clRisk, exc: function(){ excOpen([], $('clBody')); }, rec: clRecon })[CLT](fresh);
 };
 function clLive(){
   var C = CACHE.cls;
@@ -3925,7 +3928,7 @@ async function drawSend(){
     (S.ok ? '<div class="inf12">✉ Sends from <b>you: ' + esc(BOOT.me.email) + '</b> (your own Gmail and daily allowance). Replies come to you.</div>' : '<div class="warn12">✉ Please do your <b>Email setup</b> first (the button above Sign out). Until then you can prepare and preview, but not send.</div>') +
     '<div class="sn-box"><label>Who</label><div class="rmode12">' + [['c', 'A cohort'], ['p', 'Pick students'], ['b', 'Both']].map(function(m){ return '<button type="button" data-sm="' + m[0] + '" class="' + (SND.mode === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>' +
     (SND.mode !== 'p' ? chips('progs', O.progs.map(function(p){ return [p[0], p[0], p[1]]; }), 'Programme (one or more)') + chips('years', O.years.map(function(y){ return [y[0], y[0], y[1]]; }), 'Year (one or more)') +
-      '<div class="sn-row"><label>Group (one or more, from the timetable)</label><input id="snGq" class="f" placeholder="Type to find a group, e.g. weekend or Cyber Y2" autocomplete="off"><div class="sn-ch" id="snG"></div></div>' : '') +
+      '<div class="sn-row"><label>Group (from the timetable, for the programme and year chosen)</label><div class="sn-ch" id="snG"></div><input id="snGq" class="f" placeholder="Or type to find any group, e.g. weekend" autocomplete="off" style="margin-top:8px"></div>' : '') +
     (SND.mode !== 'c' ? '<div class="sn-row"><label>Students (type a name or BSU ID)</label><input id="snP" class="f" placeholder="Name or BSU ID" autocomplete="off"><div id="snPs" class="sugg12"></div><div class="sn-ch" id="snPc">' + SND.picked.map(function(p){ return '<button type="button" class="on" data-unpick="' + esc(p[0]) + '">' + esc(p[1]) + ' · ' + esc(p[0]) + ' ✕</button>'; }).join('') + '</div></div>' : '') +
     '<label class="ck" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="snPar" checked> Copy parents (CC on the student\'s own email)</label>' +
     '<label>Subject</label><input id="snS" class="f" maxlength="200" placeholder="Subject">' +
@@ -3938,10 +3941,15 @@ async function drawSend(){
   var lastF = $('snB'); $('snS').onfocus = function(){ lastF = $('snS'); }; $('snB').onfocus = function(){ lastF = $('snB'); };
   box.querySelector('.sn-tok').onclick = function(e){ var b = e.target.closest('[data-tk]'); if(!b) return; var el = lastF, a = el.selectionStart || el.value.length; el.value = el.value.slice(0, a) + b.dataset.tk + el.value.slice(el.selectionEnd || a); el.focus(); save(); };
   box.querySelectorAll('[data-sm]').forEach(function(b){ b.onclick = function(){ save(); SND.mode = b.dataset.sm; drawSend(); }; });
-  box.querySelectorAll('[data-sk]').forEach(function(b){ b.onclick = function(){ var L = SND[b.dataset.sk], v = b.dataset.sv, i = L.indexOf(v); if(i > -1) L.splice(i, 1); else L.push(v); b.classList.toggle('on'); }; });
-  function drawG(){ var q = ($('snGq').value || '').toLowerCase().split(/\s+/).filter(String), G = O.groups.filter(function(g){ return SND.groups.indexOf(g.key) > -1 || (q.length && q.every(function(w){ return g.label.toLowerCase().indexOf(w) > -1; })); }).slice(0, 40);
-    $('snG').innerHTML = G.map(function(g){ return '<button type="button" data-g="' + esc(g.key) + '" class="' + (SND.groups.indexOf(g.key) > -1 ? 'on' : '') + '">' + esc(g.label) + ' <i>' + g.n + '</i></button>'; }).join('') || '<span class="cx-s">' + (q.length ? 'No group matches.' : 'Type to find a group.') + '</span>'; }
-  if($('snGq')){ $('snGq').oninput = drawG; drawG(); $('snG').onclick = function(e){ var b = e.target.closest('[data-g]'); if(!b) return; var i = SND.groups.indexOf(b.dataset.g); if(i > -1) SND.groups.splice(i, 1); else SND.groups.push(b.dataset.g); drawG(); }; }
+  box.querySelectorAll('[data-sk]').forEach(function(b){ b.onclick = function(){ var L = SND[b.dataset.sk], v = b.dataset.sv, i = L.indexOf(v); if(i > -1) L.splice(i, 1); else L.push(v); b.classList.toggle('on'); if($('snG')) drawG(); }; });
+  function drawG(){                                               // 29 Nov 2026: the groups of the chosen programme(s) and year(s) show by themselves
+    var q = ($('snGq').value || '').toLowerCase().split(/\s+/).filter(String), any = SND.progs.length || SND.years.length;
+    function fits(g){ return (!SND.progs.length || (g.gp || []).some(function(p){ return SND.progs.indexOf(p) > -1; })) && (!SND.years.length || (g.gy || []).some(function(y){ return SND.years.indexOf(y) > -1; })); }
+    var G = O.groups.filter(function(g){ return SND.groups.indexOf(g.key) > -1 || (q.length ? q.every(function(w){ return g.label.toLowerCase().indexOf(w) > -1; }) : any && fits(g)); }).slice(0, 60);
+    $('snG').innerHTML = (any || SND.groups.length ? '<button type="button" data-g="" class="' + (SND.groups.length ? '' : 'on') + '">All groups</button>' : '') +
+      (G.map(function(g){ return '<button type="button" data-g="' + esc(g.key) + '" class="' + (SND.groups.indexOf(g.key) > -1 ? 'on' : '') + '">' + esc(g.label) + ' <i>' + g.n + '</i></button>'; }).join('') ||
+       '<span class="cx-s">' + (q.length ? 'No group matches.' : any ? 'No timetable groups for this choice.' : 'Choose a programme or a year to see its groups.') + '</span>'); }
+  if($('snGq')){ $('snGq').oninput = drawG; drawG(); $('snG').onclick = function(e){ var b = e.target.closest('[data-g]'); if(!b) return; if(!b.dataset.g){ SND.groups = []; drawG(); return; } var i = SND.groups.indexOf(b.dataset.g); if(i > -1) SND.groups.splice(i, 1); else SND.groups.push(b.dataset.g); drawG(); }; }
   if($('snP')){
     $('snP').oninput = async function(){ var q = this.value.trim().toLowerCase(); if(q.length < 2){ $('snPs').innerHTML = ''; return; } var L; try { L = await stuList(); } catch(e){ return; }
       $('snPs').innerHTML = L.filter(function(s){ return String(s[1]).toLowerCase().indexOf(q) > -1 || String(s[0]).indexOf(q) > -1; }).slice(0, 10).map(function(s){ return '<button type="button" data-pick="' + esc(s[0]) + '" data-pn="' + esc(s[1]) + '"><b>' + esc(s[1]) + '</b> · ' + esc(s[0]) + ' · ' + esc(s[2]) + '</button>'; }).join(''); };
@@ -4110,6 +4118,7 @@ async function prepName(k){                                       // the names i
   if(PREPN[k]) return PREPN[k]; var h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(BOOT.me.email + '|' + k)));
   return PREPN[k] = 'p' + Array.prototype.map.call(h, function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 40); }
 async function prepPut(k, v){
+  if(PREP.forgot) return;                                         // never write again after Forget this system
   var key = await prepKey(), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify({ t: Date.now(), d: v })));
   var db = await prepDb(), nm = await prepName(k); return new Promise(function(ok){ var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ iv: iv, ct: ct, u: PREPU }, nm); tx.oncomplete = function(){ ok(); }; tx.onerror = function(){ ok(); }; });
 }
@@ -4118,6 +4127,7 @@ async function prepGet(k){
     if(!row) return null; var key = await prepKey(), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: row.iv }, key, row.ct); return JSON.parse(new TextDecoder().decode(pt)); } catch(e){ return null; }
 }
 async function prepForget(){
+  PREP.forgot = true; PREP.on = false; clearTimeout(PREP.t1); clearInterval(PREP.t2); PREP.stop = true;
   try { var db = await prepDb(); await new Promise(function(ok){ var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'), r = st.openCursor(); r.onsuccess = function(){ var c = r.result; if(c){ if(c.value && c.value.u === PREPU) c.delete(); c.continue(); } }; tx.oncomplete = function(){ ok(); }; tx.onerror = function(){ ok(); }; }); } catch(e){}
   try { localStorage.removeItem(prepFlagKey()); } catch(e){}
   PREP.on = false; prepBtn();
@@ -4126,7 +4136,7 @@ function prepBtn(txt){
   var f = document.querySelector('.sfoot'); if(!f) return; var b = $('prepBtn');
   if(!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'prepBtn'; b.className = 'prep12'; f.insertBefore(b, $('signOutBtn')); b.onclick = prepMenu; }
   var st = null; try { st = JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){}
-  b.classList.toggle('on', !!st); b.innerHTML = txt || (st ? '⚡ System prepared<i>' + (st.n || 0) + ' records · ' + new Date(st.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</i>' : '⚡ Prepare this system<i>Load everything once, then it is instant</i>');
+  b.classList.toggle('on', !!st); b.innerHTML = txt || (st && st.busy ? '⚡ Not finished<i>Press to carry on</i>' : st ? '⚡ System prepared<i>' + (st.n || 0) + ' records · ' + new Date(st.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</i>' : '⚡ Prepare this system<i>Load everything once, then it is instant</i>');
 }
 function prepMenu(){
   var on = prepIsOn();
@@ -4137,7 +4147,8 @@ function prepMenu(){
   var fg = $('pfForget'); if(fg) fg.onclick = function(){ prepForget().then(function(){ o.remove(); toast('This computer no longer keeps a copy.'); }); };
 }
 async function prepRun(manual){
-  if(PREP.busy) return; PREP.busy = true;
+  if(PREP.busy) return; if(manual) PREP.forgot = false; else if(!prepIsOn() || PREP.forgot) return;
+  PREP.busy = true; PREP.stop = false; var run = PREP.run = (PREP.run || 0) + 1;
   try {
     var t0 = Date.now(); await prepKey();
     try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: 0, busy: 1 })); } catch(e){}
@@ -4149,13 +4160,16 @@ async function prepRun(manual){
       for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name; prepBtn('⏳ Preparing…<i>programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length + '</i>');
         try { var P = await apiFetch({ action: 'admProg', name: nm }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
     var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
-    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || Date.now() - h.t > 50 * 60000) stale.push(ids[k]); }
-    async function worker(){ while(stale.length){ var part = stale.splice(0, B);
-      try { var R = await apiPost('admBulk', { ids: part }); for(var id in R.recs) await prepPut('r:' + id, R.recs[id]); } catch(e){ if(isOut(e)) throw e; }
-      done += part.length; prepBtn('⏳ Preparing…<i>records ' + Math.min(done, ids.length) + ' of ' + ids.length + '</i>'); } }
-    await Promise.all([worker(), worker()]);
-    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ids.length })); } catch(e){}
-    prepBtn(); if(manual) toast('✓ This system is prepared (' + ids.length + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).');
+    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || Date.now() - h.t > 20 * 3600000) stale.push(ids[k]); }   // records: once a day (each one is still checked when opened)
+    var fresh = ids.length - stale.length, got = 0;
+    async function worker(){ while(stale.length && !PREP.stop && run === PREP.run){ var part = stale.splice(0, B);
+      try { var R = await apiPost('admBulk', { ids: part }); if(PREP.stop || run !== PREP.run) return; for(var id in R.recs){ await prepPut('r:' + id, R.recs[id]); got++; } } catch(e){ if(isOut(e)){ PREP.stop = true; throw e; } }
+      done += part.length; prepBtn('⏳ Preparing…<i>records ' + Math.min(fresh + done, ids.length) + ' of ' + ids.length + '</i>'); } }
+    await Promise.all([worker(), worker(), worker()]);
+    if(PREP.forgot || PREP.stop){ PREP.busy = false; prepBtn(); return; }
+    var ready = fresh + got, miss = ids.length - ready;
+    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ready })); } catch(e){}
+    prepBtn(); if(manual) toast(miss > 0 ? 'Prepared ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ This system is prepared (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
   } catch(e){ prepBtn(); if(!isOut(e)) toast('Preparing stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
   PREP.busy = false;
 }
@@ -4168,8 +4182,9 @@ async function prepLoad(){                                        // after sign-
     if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
     if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
   } catch(e){}
-  setTimeout(function(){ prepRun(false); }, 20000);
-  setInterval(function(){ if(!PREP.busy) prepRun(false); }, 60 * 60000);
+  clearTimeout(PREP.t1); clearInterval(PREP.t2);                    // one timer each, even after signing in again
+  PREP.t1 = setTimeout(function(){ prepRun(false); }, 20000);
+  PREP.t2 = setInterval(function(){ if(!PREP.busy) prepRun(false); }, 60 * 60000);
 }
 showBoot = (function(orig){ return function(d){ orig(d);
   crypto.subtle.digest('SHA-256', new TextEncoder().encode('cc|' + d.me.email)).then(function(h){ PREPU = Array.prototype.map.call(new Uint8Array(h), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); prepLoad(); }); }; })(showBoot);
@@ -4192,14 +4207,13 @@ var SRF = 'all', SRQ = '', SRHIDE = false;
 function srStatus(r){ var s = String(r[4] || '').toLowerCase(); return r[4] === 'New' ? 'new' : /break/.test(s) ? 'break' : /exclu/.test(s) ? 'excl' : /withdr/.test(s) ? 'wd' : 'cur'; }
 function srLayout(){
   var pg = $('pg-ars'); if(!pg || $('srWrap')) return;
-  var hr = pg.querySelector('.hrow'); hr.innerHTML = '<div><h2>Student Records</h2><p>Everything about one student on one page: contact, records and documents, marks and attendance · every record opened is recorded with your name</p></div><span class="sp"></span><div class="hbtns" style="margin-left:auto"><button class="btn" type="button" id="srHide">◧ Hide list</button><button class="btn" type="button" id="srExc">✚ Excuse for a University event</button><button class="btn p" type="button" id="srPrint">🖨 Print / Save PDF</button></div>';
+  var hr = pg.querySelector('.hrow'); hr.innerHTML = '<div><h2>Student Records</h2><p>Everything about one student on one page: contact, records and documents, marks and attendance · every record opened is recorded with your name</p></div><span class="sp"></span><div class="hbtns" style="margin-left:auto"><button class="btn" type="button" id="srHide">◧ Hide list</button><button class="btn p" type="button" id="srPrint">🖨 Print / Save PDF</button></div>';
   var srch = pg.querySelector('.ars-s'); if(srch) srch.style.display = 'none';
   var w = document.createElement('div'); w.id = 'srWrap'; w.className = 'sr12';
   w.innerHTML = '<div class="srl" id="srL"><div class="srh"><input id="srQ" placeholder="Name, BSU ID or programme" autocomplete="off"><div class="srf" id="srF"></div></div><div class="src" id="srC"></div><div class="srlist" id="srList"><div class="spempty">Loading the list…</div></div></div><div class="srr" id="srR"></div>';
   pg.appendChild(w); $('srR').appendChild($('arsOut'));
   $('srQ').oninput = function(){ SRQ = this.value.trim().toLowerCase(); srList(); };
   $('srHide').onclick = function(){ SRHIDE = !SRHIDE; w.classList.toggle('nol', SRHIDE); this.textContent = SRHIDE ? '◨ Show list' : '◧ Hide list'; };
-  $('srExc').onclick = function(){ excOpen(SREC ? [[SREC.id, SREC.name]] : []); };
   $('srPrint').onclick = function(){ var b = [].filter.call(document.querySelectorAll('#arsOut button'), function(x){ return /profile pdf|pdf/i.test(x.textContent); })[0]; if(b) b.click(); else window.print(); };
   $('srList').onclick = function(e){ var r = e.target.closest('[data-sr]'); if(!r) return; document.querySelectorAll('#srList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); openStudent(r.dataset.sr); };
 }
@@ -4222,13 +4236,18 @@ function srList(){
 go = (function(orig){ return function(p){ orig(p); if(p === 'ars'){ srLayout(); srLoad(); } }; })(go);
 
 // ---------------------------------------------------------------- Excuse for a University event
-function excOpen(pre){
-  var P = (pre || []).slice(), o = ov('<h3>Excuse for a University event</h3><p style="font-size:12.5px;color:#475569">Absent (A) marks on the chosen date(s) become Excused (E, counts 50%). Present and late stay as they are. Dates already held only (up to today). Every change is in the change log and the attendance record.</p>' +
+function excHost(host, html){
+  host.innerHTML = '<div class="card12 exc12">' + html + '</div>';
+  var o = { remove: function(){ excOpen([], host); } };
+  var x = host.querySelector('[data-x]'); if(x){ x.textContent = 'Clear'; x.removeAttribute('data-x'); x.onclick = function(){ excOpen([], host); }; }
+  return o;
+}
+function excOpen(pre, host){                                       // 29 Nov 2026: shown inside Classrooms › Excuse students
+  var P = (pre || []).slice(), o = excHost(host, '<h3>Excuse students for a University event</h3><p style="font-size:12.5px;color:#475569">Absent (A) marks on the chosen date(s) become Excused (E, counts 50%). Present and late stay as they are. Dates already held only (up to today). Every change is in the change log and the attendance record.</p>' +
     '<label class="f">Event</label><input id="exE" class="f" maxlength="150" placeholder="e.g. Inter-university football, Sharjah">' +
     '<div style="display:flex;gap:10px"><div style="flex:1"><label class="f">From</label><input id="exF" class="f" type="date"></div><div style="flex:1"><label class="f">To (same date for one day)</label><input id="exT" class="f" type="date"></div></div>' +
     '<label class="f">Students (type a name or BSU ID, or paste several BSU IDs)</label><input id="exQ" class="f" autocomplete="off"><div id="exS" class="sugg12"></div><div class="sn-ch" id="exC"></div>' +
     '<div id="exP"></div><p id="exErr" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn" id="exPv">Check</button> <button class="btn p" id="exGo" disabled>Excuse</button></div>');
-  o.querySelector('.abx').style.maxWidth = '680px';
   var td0 = new Date(), td = td0.getFullYear() + '-' + ('0' + (td0.getMonth() + 1)).slice(-2) + '-' + ('0' + td0.getDate()).slice(-2); $('exF').value = td; $('exT').value = td; $('exF').max = td; $('exT').max = td;
   function chips(){ $('exC').innerHTML = P.map(function(p){ return '<button type="button" class="on" data-unx="' + esc(p[0]) + '">' + esc(p[1]) + ' · ' + esc(p[0]) + ' ✕</button>'; }).join(''); $('exGo').disabled = true; $('exP').innerHTML = ''; }
   chips();
@@ -4287,10 +4306,10 @@ async function stOne(email){
       (S.hr && (S.ec1 || S.ec2) ? '<div class="g3" style="margin-top:8px"><div><label>Emergency (UAE)</label>' + esc(S.ec1 || '–') + ' ' + esc(S.ec1p || '') + '</div><div><label>Emergency (home)</label>' + esc(S.ec2 || '–') + ' ' + esc(S.ec2p || '') + '</div></div>' : '') + '</div>' +
     '<div class="bx12"><h6>Teaching this semester (from the timetable) · ' + T.classes + ' classes a week · ' + T.hours + ' hours · ' + T.mods + ' modules · ' + T.groups + ' groups</h6>' + (T.list.length ? '<table class="tbl"><tr><th>Module</th><th>Groups</th><th>Day</th><th>Time</th><th>Room</th></tr>' + T.list.map(function(x){ return '<tr><td><b>' + esc(x[0]) + '</b></td><td style="font-size:12px">' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="cx-s">No classes</div>') + '</div>' +
     (S.hr ? '<div class="bx12 rec"><h6>Record</h6><div class="g3"><div><label>Passport</label>' + esc(S.pp || '–') + ' <span class="apl ' + soon(S.ppExp) + '">' + dt(S.ppExp) + '</span></div><div><label>Emirates ID</label>' + esc(S.eid || '–') + ' <span class="apl ' + soon(S.eidExp) + '">' + dt(S.eidExp) + '</span></div><div><label>Work permit · contract</label><span class="apl ' + soon(S.wpExp) + '">' + dt(S.wpExp) + '</span> <span class="apl ' + soon(S.ctExp) + '">' + dt(S.ctExp) + '</span></div></div></div>' +
-      '<div class="bx12"><h6>Qualifications</h6><table class="tbl"><tr><th>Highest qualification</th><th>Subject</th><th>Equivalency</th></tr><tr><td>' + esc(S.qual || '–') + '</td><td>' + esc(S.subject || '–') + '</td><td>' + (S.equiv ? '<span class="apl ' + (/approv/i.test(S.equiv) ? 'ok' : 'mid') + '">' + esc(S.equiv) + '</span>' : '–') + '</td></tr></table></div>' +
-      '<div class="bx12"><h6>Documents · click a card to download it (each opening is recorded)</h6>' + (S.docsErr ? '<div class="warn12">' + esc(S.docsErr) + '</div>' : '') + (S.docs.length ? '<div class="dc12">' + S.docs.map(function(d){ return '<button type="button" class="dcard" data-sd="' + esc(d.id) + '"><b>' + esc(d.name) + '</b><small>Updated ' + esc(dmy(d.at)) + '</small><i>Open ›</i></button>'; }).join('') + '</div>' : '<div class="cx-s">No documents in the staff folder.</div>') + '</div>'
+      '<div class="bx12"><h6>Qualifications</h6><table class="tbl"><tr><th>Highest qualification</th><th>Subject</th><th>Equivalency</th></tr><tr><td>' + esc(S.qual || '–') + '</td><td>' + esc(S.subject || '–') + '</td><td>' + (S.equiv ? (S.equivDoc ? '<button type="button" class="apl ok" data-sd="equiv" style="cursor:pointer;border:0">' + esc(S.equiv) + ' · Open ›</button>' : '<span class="apl ' + (/approv|on file/i.test(S.equiv) ? 'ok' : 'mid') + '">' + esc(S.equiv) + '</span>') : '–') + '</td></tr></table></div>' +
+      '<div class="bx12"><h6>Documents · click a card to open it (each opening is recorded)</h6>' + (S.docsErr ? '<div class="warn12">' + esc(S.docsErr) + '</div>' : '') + (S.docs.length ? '<div class="dc12">' + S.docs.map(function(d){ return '<button type="button" class="dcard" data-sd="' + esc(d.id) + '"><b>' + esc(d.name) + '</b><small>Updated ' + esc(dmy(d.at)) + '</small><i>Open ›</i></button>'; }).join('') + '</div>' : '<div class="cx-s">No documents in the staff folder.</div>') + '</div>'
       : '<div class="inf12">Passport, Emirates ID, contract and documents are shown only to the people in KEY staff_records.</div>');
-  R.querySelectorAll('[data-sd]').forEach(function(b){ b.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admStaffDoc', email: email, f: b.dataset.sd }).then(b64file).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); }; });
+  R.querySelectorAll('[data-sd]').forEach(function(b){ b.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admStaffDoc', email: email, f: b.dataset.sd }).then(function(F){ docView(F, S.name || email); }).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); }; });
 }
 
 // ---------------------------------------------------------------- Alumni (as in the mock)
@@ -4324,7 +4343,7 @@ function alOne(id){
     '<div style="display:grid;grid-template-columns:2fr 1fr;gap:12px"><div class="bx12"><h6>Contact (from the ALUMNI tab)</h6><div class="g3"><div><label>Email</label>' + esc(r[8] || '–') + '</div><div><label>Phone</label>' + esc(r[7] || '–') + '</div><div><label>Graduated</label>' + esc(r[4] || '–') + '</div></div></div>' +
     '<div class="bx12 big"><h6>Degree class</h6><b>' + esc(r[5] || '–') + '</b><small>' + (r[6] ? 'Final average ' + esc(r[6]) + '%' : '') + '</small></div></div>' +
     '<div class="bx12"><h6>Documents</h6><div class="dc12">' + (r[9] ? '<button type="button" class="dcard" id="alTr"><b>Final transcript</b><small>' + (r[6] ? 'Average ' + esc(r[6]) + '%' : 'On file') + '</small><i>Open ›</i></button>' : '<div class="cx-s">No transcript on file.</div>') + '</div></div>';
-  var t = $('alTr'); if(t) t.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admAlumDoc', id: id }).then(b64file).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); };
+  var t = $('alTr'); if(t) t.onclick = function(){ toast('Opening…'); apiFetch({ action: 'admAlumDoc', id: id }).then(function(F){ docView(F, 'Final transcript'); }).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); };
 }
 
 // ---------------------------------------------------------------- Classrooms › Live: weekly report, attendance by week, lowest this week
@@ -4347,6 +4366,46 @@ drawClass = (function(orig){ return async function(fresh){
       w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(r.name) + '</title><style>@page{size:A4 landscape;margin:12mm}</style></head><body>' + r.html + '<script>setTimeout(function(){print()},600)<\/script></body></html>'); w.document.close(); })
       .catch(function(e){ bt.disabled = false; bt.textContent = '⬇ Weekly report'; if(!isOut(e)) toast(e.message || 'Could not make the report.', true); }); };
 }; })(drawClass);
+
+
+// ---------------------------------------------------------------- Document viewer (29 Nov 2026): opens in the page, Download is a button
+function docUrl(F){ var s = atob(F.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: F.type || 'application/octet-stream' })); }
+function docView(F, who){
+  var old = $('dv12'); if(old && old._close) old._close();
+  var t = String(F.type || '').toLowerCase().split(';')[0].trim(), url = docUrl(F);
+  var o = document.createElement('div'); o.id = 'dv12'; o.className = 'dv12';
+  var body = t === 'application/pdf' ? '<iframe title="Document" src="' + url + '"></iframe>' : /^image\/(png|jpeg|gif|webp)$/.test(t) ? '<div class="dvim"><img alt="" src="' + url + '"></div>' : '<div class="dvno">This kind of file cannot be shown here. Use Download.</div>';
+  o.innerHTML = '<div class="dvh"><b>' + esc(who || '') + '</b><span>' + esc(F.name || '') + '</span><span class="sp"></span><button type="button" class="btn" id="dvDl">⬇ Download</button><button type="button" class="btn" id="dvX">× Close</button></div><div class="dvb">' + body + '</div>';
+  document.body.appendChild(o);
+  function close(){ o.remove(); document.removeEventListener('keydown', key); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); }
+  function key(e){ if(e.key === 'Escape') close(); }
+  document.addEventListener('keydown', key); o._close = close;
+  $('dvX').onclick = close;
+  $('dvDl').onclick = function(){ var a = document.createElement('a'); a.href = url; a.download = F.name || 'document'; document.body.appendChild(a); a.click(); a.remove(); };
+}
+
+// ---------------------------------------------------------------- Student Records: documents (Records columns), as in the mock
+var SDSEQ = 0;
+function sdCards(R, docs){
+  var box = $('arsOut') && $('arsOut').querySelector('.cbx'); if(!box || !SREC || SREC.id !== R.id) return;
+  var old = $('sDocs'); if(old) old.remove();
+  var d = document.createElement('div'); d.className = 'bx'; d.id = 'sDocs';
+  function exp(v){ if(!v) return ''; var dt = new Date(v + 'T12:00:00'); if(isNaN(dt)) return esc(v); var days = Math.round((dt - new Date()) / 86400000);
+    return '<small class="' + (days < 0 ? 'r' : days < 60 ? 'a' : '') + '">' + (days < 0 ? 'Expired ' : 'Expires ') + dt.getDate() + ' ' + MON[dt.getMonth()] + ' ' + dt.getFullYear() + '</small>'; }
+  d.innerHTML = '<h6>Records and documents · click a card to open it (each opening is recorded)</h6>' + (docs === null ? '<div class="cx-s">Loading the documents…</div>' : !docs.length ? '<div class="cx-s">No documents found in the Records row.</div>' :
+    '<div class="dc12">' + docs.map(function(x){ return x.has ? '<button type="button" class="dcard" data-sdoc="' + esc(x.k) + '"><b>' + esc(x.lb) + '</b>' + (x.no ? '<small>' + esc(x.no) + '</small>' : '') + (exp(x.exp) || (x.no ? '' : '<small>On file</small>')) + '<i>Open ›</i></button>'
+      : '<div class="dcard none"><b>' + esc(x.lb) + '</b><small class="n">' + (x.note ? esc(x.note) : 'Not on file') + '</small></div>'; }).join('') + '</div>');
+  box.appendChild(d);
+}
+renderStudent = (function(orig){ return function(){
+  orig(); var R = SREC; if(!R) return;
+  if(R.docs){ sdCards(R, R.docs); return; }
+  var my = ++SDSEQ; sdCards(R, null);
+  apiFetch({ action: 'admStuDocs', id: R.id }).then(function(r){ if(my !== SDSEQ || !SREC || SREC.id !== R.id) return; R.docs = r.docs; sdCards(R, r.docs); })
+    .catch(function(e){ if(my !== SDSEQ || isOut(e)) return; var b = $('sDocs'); if(b) b.querySelector('.cx-s').textContent = e.message || 'Could not load the documents.'; });
+}; })(renderStudent);
+$('arsOut').addEventListener('click', function(e){ var b = e.target.closest('[data-sdoc]'); if(!b || !SREC) return; var R = SREC, lb = b.querySelector('b').textContent;
+  toast('Opening…'); apiFetch({ action: 'admStuDoc', id: R.id, k: b.dataset.sdoc }).then(function(F){ docView(F, R.name + ' · ' + lb); }).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not open.', true); }); });
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
