@@ -4011,11 +4011,29 @@ async function drawSend(){
     '<label class="ck" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="snPar" checked> Copy parents (CC on the student\'s own email)</label>' +
     '<label>Subject</label><input id="snS" class="f" maxlength="200" placeholder="Subject">' +
     '<label>Message</label><textarea id="snB" class="f" rows="9" maxlength="6000" placeholder="Dear {firstName},&#10;&#10;…"></textarea>' +
-    '<div class="sn-tok">You can use: <button type="button" data-tk="{firstName}">{firstName}</button><button type="button" data-tk="{name}">{name}</button><button type="button" data-tk="{programme}">{programme}</button><button type="button" data-tk="{year}">{year}</button> · a blank line starts a new paragraph · attachments: please paste a Drive link</div>' +
+    '<div class="sn-tok">You can use: <button type="button" data-tk="{firstName}">{firstName}</button><button type="button" data-tk="{name}">{name}</button><button type="button" data-tk="{programme}">{programme}</button><button type="button" data-tk="{year}">{year}</button> · a blank line starts a new paragraph</div>' +
+    '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="snFb">📎 Attach files</button><input type="file" id="snF" multiple accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png" hidden><span id="snFl" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="cx-s">up to 5 files, 5 MB together · PDF, Word, Excel, PowerPoint, JPG, PNG · each student gets them with the email</span></div>' +
     '<p id="snErr" class="warn12" hidden></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn p" type="button" id="snPv">Preview and send</button></div></div>';
   var keep = SND.draft || {}; if(keep.s) $('snS').value = keep.s; if(keep.b) $('snB').value = keep.b; if(keep.p === false) $('snPar').checked = false;
   function save(){ SND.draft = { s: $('snS').value, b: $('snB').value, p: $('snPar').checked }; }
   ['snS', 'snB'].forEach(function(i){ $(i).oninput = save; }); $('snPar').onchange = save;
+  // 30 Nov 2026: attached files (kept in this page only until sent; never stored in the browser)
+  SND.files = SND.files || [];
+  function drawF(){ $('snFl').innerHTML = SND.files.map(function(f, i){ return '<span class="apl mid" style="display:inline-flex;gap:6px;align-items:center">📄 ' + esc(f.name) + ' · ' + (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + ' <button type="button" data-fx="' + i + '" style="border:0;background:none;cursor:pointer;font-weight:700" title="Remove">×</button></span>'; }).join(''); }
+  drawF();
+  $('snFb').onclick = function(){ $('snF').click(); };
+  $('snFl').onclick = function(e){ var b = e.target.closest('[data-fx]'); if(!b) return; SND.files.splice(+b.dataset.fx, 1); SND.nonce = ''; drawF(); };
+  $('snF').onchange = function(){
+    var add = Array.prototype.slice.call(this.files || []); this.value = '';
+    var okExt = /\.(pdf|docx|xlsx|pptx|jpe?g|png)$/i, er = $('snErr'); er.hidden = true;
+    for(var i = 0; i < add.length; i++){
+      var f = add[i], tot = SND.files.reduce(function(t, x){ return t + x.size; }, 0) + f.size;
+      if(!okExt.test(f.name)){ er.textContent = f.name + ': only PDF, Word, Excel, PowerPoint, JPG and PNG files.'; er.hidden = false; continue; }
+      if(SND.files.length >= 5){ er.textContent = 'At most 5 files.'; er.hidden = false; break; }
+      if(tot > 5 * 1048576){ er.textContent = f.name + ' is too large: at most 5 MB together.'; er.hidden = false; continue; }
+      (function(f){ var it = { name: f.name, size: f.size, data: '' }; SND.files.push(it); SND.nonce = ''; drawF(); var rd = new FileReader(); rd.onload = function(){ var d = String(rd.result || ''); it.data = d.slice(d.indexOf(',') + 1); }; rd.onerror = function(){ SND.files = SND.files.filter(function(x){ return x !== it; }); drawF(); er.textContent = f.name + ' could not be read.'; er.hidden = false; }; rd.readAsDataURL(f); })(f);
+    }
+  };
   var lastF = $('snB'); $('snS').onfocus = function(){ lastF = $('snS'); }; $('snB').onfocus = function(){ lastF = $('snB'); };
   box.querySelector('.sn-tok').onclick = function(e){ var b = e.target.closest('[data-tk]'); if(!b) return; var el = lastF, a = el.selectionStart || el.value.length; el.value = el.value.slice(0, a) + b.dataset.tk + el.value.slice(el.selectionEnd || a); el.focus(); save(); };
   box.querySelectorAll('[data-sm]').forEach(function(b){ b.onclick = function(){ save(); SND.mode = b.dataset.sm; drawSend(); }; });
@@ -4039,11 +4057,13 @@ async function drawSend(){
 function sendBody(mode){
   if(mode === 'send' && !SND.nonce) SND.nonce = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
   return { nonce: mode === 'send' ? SND.nonce : '', mode: mode, cohort: SND.mode !== 'p', progs: SND.mode !== 'p' ? SND.progs : [], years: SND.mode !== 'p' ? SND.years : [], groups: SND.mode !== 'p' ? SND.groups : [],
-           ids: SND.mode !== 'c' ? SND.picked.map(function(p){ return p[0]; }) : [], parents: $('snPar').checked, subject: $('snS').value, body: $('snB').value };
+           ids: SND.mode !== 'c' ? SND.picked.map(function(p){ return p[0]; }) : [], parents: $('snPar').checked, subject: $('snS').value, body: $('snB').value,
+           files: (SND.files || []).map(function(f){ return mode === 'send' ? { name: f.name, size: f.size, data: f.data } : { name: f.name, size: f.size }; }) };
 }
 function sendPreview(){
   SND.nonce = '';                                    // a new preview = a new send
   var btn = $('snPv'), er = $('snErr'); er.hidden = true; btn.disabled = true; btn.textContent = 'Preparing the preview…';
+  if((SND.files || []).length !== ((SND.files || []).filter(function(f){ return f.data; }).length)){ btn.disabled = false; btn.textContent = 'Preview and send'; er.textContent = 'A file is still loading. Please wait a moment.'; er.hidden = false; return; }
   var B = sendBody('preview');
   apiPost('admSendPrep', B).then(function(P){
     btn.disabled = false; btn.textContent = 'Preview and send';
@@ -4052,7 +4072,7 @@ function sendPreview(){
       '<div class="snote">One email to each student' + (P.parents ? ', <b>' + P.parents + '</b> parent addresses in copy' : '') + ' · <b>' + P.recipients + '</b> recipients from your daily allowance · sent from <b>' + esc(BOOT.me.email) + '</b>.</div>' +
       '<label class="f">First email · to ' + esc(P.sample.to) + (P.sample.cc ? ' · copy ' + esc(P.sample.cc) : '') + '</label><div class="pvw" style="white-space:normal;max-height:320px"><div style="font-size:12.5px;margin-bottom:8px"><b>Subject:</b> ' + esc(P.sample.subject) + '</div><iframe id="snIf" sandbox="" style="width:100%;height:280px;border:1px solid #e2e8f0;background:#fff"></iframe></div>' +
       '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Who gets it (' + P.count + ')</summary><div style="max-height:160px;overflow:auto;font-size:12.5px;line-height:1.7">' + P.names.map(esc).join('<br>') + '</div></details>' +
-      (P.skipped.length ? '<div class="warn">Not sent (' + P.skipped.length + '): ' + P.skipped.map(esc).join('; ') + '</div>' : '') +
+      ((SND.files || []).length ? '<div class="snote">📎 Each email has ' + SND.files.length + ' attached file' + (SND.files.length === 1 ? '' : 's') + ': ' + SND.files.map(function(f){ return esc(f.name); }).join(', ') + '</div>' : '') + (P.skipped.length ? '<div class="warn">Not sent (' + P.skipped.length + '): ' + P.skipped.map(esc).join('; ') + '</div>' : '') +
       (S.ok ? '' : '<div class="warn">Please do your Email setup first (the button above Sign out). Then come back and press Send.</div>') +
       '<p id="snE2" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Back</button> <button class="btn p" id="snGo"' + (S.ok ? '' : ' disabled') + '>Send ' + P.count + ' email' + (P.count === 1 ? '' : 's') + '</button></div>');
     o.querySelector('.abx').style.maxWidth = '720px';
@@ -4063,7 +4083,7 @@ function sendPreview(){
       apiPost('admSendPrep', sendBody('send')).then(function(J){
         var u = J.url + (J.url.indexOf('?') > -1 ? '&' : '?') + 'job=' + encodeURIComponent(J.job) + '&key=' + encodeURIComponent(J.key);
         if(w && !w.closed){ try { w.opener = null; } catch(e){} w.location.href = u; } else w = null;
-        o.remove(); SND.draft = null; SND.nonce = ''; notifyProgress(J, w ? '' : u);
+        o.remove(); SND.draft = null; SND.nonce = ''; SND.files = []; notifyProgress(J, w ? '' : u);
       }).catch(function(e){ if(w) w.close(); if(isOut(e)) return; $('snE2').textContent = e.message || 'Could not prepare the emails.'; $('snE2').hidden = false; b2.disabled = false; b2.textContent = 'Try again'; });
     };
   }).catch(function(e){ btn.disabled = false; btn.textContent = 'Preview and send'; if(isOut(e)) return; er.textContent = e.message || 'Could not prepare the preview.'; er.hidden = false; });
