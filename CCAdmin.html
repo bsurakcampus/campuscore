@@ -2636,7 +2636,7 @@ function renderAcadCalendar(events){
       var moLabel = key.split(' ')[0];
       var yrLabel = key.split(' ')[1]||'';
       s += '<div class="acal-row">';
-      s += '<div class="acal-month '+semClass+'"><div class="acal-month-name">'+moLabel+'</div><div class="acal-month-year">'+yrLabel+'</div></div>';
+      s += '<div class="acal-month '+semClass+'"><div class="acal-month-name">'+esc(moLabel)+'</div><div class="acal-month-year">'+esc(yrLabel)+'</div></div>';
       s += '<div class="acal-events">';
       months[key].forEach(function(e){
         var t = (e.type||'break').toLowerCase();
@@ -4743,6 +4743,62 @@ showBoot = (function(orig){ return function(d){ orig(d);
       a.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' + esc(label); box.appendChild(a); }
     add('lkComp', 'Compliance', L.compliance); add('lkAct', 'Actions', L.actions);
   } catch(e){} }; })(showBoot);
+
+// ---------------------------------------------------------------- Calendars: admins add, edit and remove events (30 Nov)
+// Nothing is deleted on the sheet: Remove empties the event name and keeps it in Notes. Every change is logged.
+function calBtn(pg, cal){
+  var h = document.querySelector('#' + pg + ' .hrow'); if(!h || h.querySelector('[data-caled]')) return;
+  var sp = document.createElement('span'); sp.className = 'sp'; sp.style.flex = '1';
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'btn p'; b.dataset.caled = cal; b.textContent = '✎ Edit calendar';
+  b.style.cssText = 'background:#1e3a8a;color:#fff;border:0;padding:8px 14px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer';
+  h.style.display = 'flex'; h.style.alignItems = 'center'; h.appendChild(sp); h.appendChild(b);
+  b.onclick = function(){ calManage(cal); };
+}
+function calReload(cal){
+  if(cal === 'acad'){ try { _acadCalLoaded = false; } catch(e){} loadAcadCalendar(); } else loadTutorUCal();
+  try { loadNotices(); } catch(e){}
+}
+async function calManage(cal){
+  var o = ov('<h3>' + (cal === 'acad' ? 'Academic Calendar' : 'Annual Calendar') + '</h3><p class="as2">Loading…</p>'); o.querySelector('.abx').style.maxWidth = '900px';
+  var D; try { D = await apiFetch({ action: 'admCalList', cal: cal }); } catch(e){ if(isOut(e)) return o.remove(); o.querySelector('.as2').textContent = e.message || 'Could not load.'; return; }
+  var SEM = { 'Sem 1': 'Semester 1', 'Sem 2': 'Semester 2', '': 'General' };
+  function when(x){ return cal === 'acad' ? x.start + (x.end ? ' – ' + x.end : '') : dmy(x.start) + (x.end && x.end !== x.start ? ' – ' + dmy(x.end) : ''); }
+  function list(){
+    var L = D.list.slice(); if(cal === 'annual') L.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
+    var g = cal === 'acad' ? ['Sem 1', 'Sem 2', '', '*'] : [null];
+    o.querySelector('.abx').innerHTML = '<div style="display:flex;align-items:center;gap:10px"><h3>' + (cal === 'acad' ? 'Academic Calendar' : 'Annual Calendar') + '</h3><span style="flex:1"></span><button class="btn p" data-caladd="1">＋ Add event</button> <button class="btn" data-x>Close</button></div>' +
+      '<p class="as2">Changes show in all portals at once. Nothing is deleted: Remove hides the event and keeps its name in Notes. Every change is logged.</p>' +
+      g.map(function(s){ var M = L.filter(function(x){ return s === null || x.sem === s || (s === '*' && ['Sem 1', 'Sem 2', ''].indexOf(x.sem) < 0); }); if((s === '' || s === '*') && !M.length) return '';
+        return (s !== null ? '<div style="font-weight:700;color:#1e3a8a;margin:12px 0 4px">' + (s === '*' ? 'Other (semester not Sem 1 or Sem 2 on the sheet)' : SEM[s]) + '</div>' : '') + (M.length ? '<table style="width:100%;border-collapse:collapse;font-size:13px">' + M.map(function(x){
+          return '<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:6px 8px;white-space:nowrap;color:#1e3a8a;font-weight:600">' + esc(when(x)) + '</td><td style="padding:6px 8px">' + esc(x.event) + (x.notes ? '<div class="cx-s">' + esc(x.notes) + '</div>' : '') + '</td><td style="padding:6px 8px" class="cx-s">' + esc(x.type) + '</td><td style="padding:6px 8px;text-align:right;white-space:nowrap"><button class="btn" data-caledit="' + x.row + '">Edit</button> <button class="btn" data-calrm="' + x.row + '">Remove</button></td></tr>'; }).join('') + '</table>' : '<p class="cx-s">No events.</p>'); }).join('');
+    o.querySelector('[data-caladd]').onclick = function(){ form(); };
+    o.querySelectorAll('[data-caledit]').forEach(function(b){ b.onclick = function(){ form(D.list.filter(function(x){ return String(x.row) === b.dataset.caledit; })[0]); }; });
+    o.querySelectorAll('[data-calrm]').forEach(function(b){ b.onclick = function(){ var x = D.list.filter(function(y){ return String(y.row) === b.dataset.calrm; })[0];
+      if(b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; b.style.background = '#b91c1c'; b.style.color = '#fff'; return; }
+      b.disabled = true; apiPost('admCalRemove', { cal: cal, row: x.row, was: x.event }).then(function(){ toast('✓ Removed: ' + x.event); D.list = D.list.filter(function(y){ return y !== x; }); list(); calReload(cal); })
+        .catch(function(e){ b.disabled = false; if(isOut(e)) return; toast(e.message || 'Could not remove.', true); }); }; });
+  }
+  function form(x){
+    x = x || { sem: 'Sem 1', start: '', end: '', event: '', type: 'Event', notes: '' };
+    var acad = cal === 'acad';
+    o.querySelector('.abx').innerHTML = '<h3>' + (x.row ? 'Edit event' : 'Add event') + '</h3>' +
+      (acad ? '<label class="f">Semester</label><select id="ceS" class="f">' + (['Sem 1', 'Sem 2', ''].indexOf(x.sem) < 0 ? '<option value="' + esc(x.sem) + '" selected>' + esc(x.sem) + ' (as on the sheet)</option>' : '') + ['Sem 1', 'Sem 2', ''].map(function(s){ return '<option value="' + s + '"' + (x.sem === s ? ' selected' : '') + '>' + SEM[s] + '</option>'; }).join('') + '</select>' : '') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1"><label class="f">' + (acad ? 'Date (e.g. 24 Dec or 16-21 Nov)' : 'Start date') + '</label><input id="ceA" class="f" ' + (acad ? 'maxlength="40" placeholder="16-21 Nov"' : 'type="date"') + '></div>' +
+      '<div style="flex:1"><label class="f">' + (acad ? 'End date (optional, e.g. 4 Jan)' : 'End date (empty for one day)') + '</label><input id="ceB" class="f" ' + (acad ? 'maxlength="40"' : 'type="date"') + '></div></div>' +
+      '<label class="f">Event</label><input id="ceE" class="f" maxlength="120"><label class="f">Type (sets the colour)</label><select id="ceT" class="f">' + (x.type && D.types.indexOf(x.type) < 0 ? '<option value="' + esc(x.type) + '" selected>' + esc(x.type) + ' (as on the sheet)</option>' : '') + D.types.map(function(t){ return '<option' + (x.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+      '<label class="f">Notes (optional)</label><input id="ceN" class="f" maxlength="300"><p id="ceX" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" id="ceC">Back</button> <button class="btn p" id="ceG">Save</button></div>';
+    $('ceA').value = x.start; $('ceB').value = x.end && x.end !== x.start ? x.end : ''; $('ceE').value = x.event; $('ceN').value = x.notes;
+    $('ceC').onclick = list;
+    $('ceG').onclick = function(){ var bt = this; bt.disabled = true; $('ceX').hidden = true;
+      var body = { cal: cal, row: x.row || 0, was: x.row ? x.event : '', start: $('ceA').value, end: $('ceB').value, event: $('ceE').value, type: $('ceT').value, notes: $('ceN').value };
+      if(acad) body.sem = $('ceS').value;
+      apiPost('admCalSave', body).then(function(r){ toast(r && r.same ? 'Nothing changed' : '✓ Saved'); calReload(cal); return apiFetch({ action: 'admCalList', cal: cal }); }).then(function(d){ if(d) D = d; list(); })
+        .catch(function(e){ bt.disabled = false; if(isOut(e)) return; $('ceX').textContent = e.message || 'Could not save.'; $('ceX').hidden = false; }); };
+  }
+  list();
+}
+loadAcadCalendar = (function(orig){ return function(){ calBtn('pg-acal', 'acad'); return orig.apply(this, arguments); }; })(loadAcadCalendar);
+loadTutorUCal = (function(orig){ return function(){ calBtn('pg-ucal', 'annual'); return orig.apply(this, arguments); }; })(loadTutorUCal);
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
