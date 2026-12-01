@@ -1633,7 +1633,7 @@ function asmDraw(){
   function st(what, extra){ var l = asmLast(what); return l ? '✓ ' + esc(l.at) + (extra ? ' · ' + extra : '') : ''; }
   function u(cls, ic, label, kind, hint, status, off){ return '<div class="up"><label class="upb' + cls + (off ? ' dis' : '') + '" title="' + esc(off || hint) + '">' + ic + ' ' + label + (off ? '' : '<input type="file" accept="' + (kind === 'sub' || kind === 'resub' ? '.csv,.xls,.txt,.tsv" multiple' : '.xls,.csv,.txt,.tsv"') + ' hidden data-asmup="' + kind + '">') + '</label><span class="ust' + (status ? ' ok' : '') + '">' + (status || '○ Not uploaded yet') + '</span><span class="uphint">' + esc(off || hint) + '</span></div>'; }
   var noRe = !has ? 'After the marks are in' : !reRows.length ? 'Nobody needs a re-assessment' : '';
-  var h = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button><div><h2>' + esc(A.module) + '</h2><p>' + rows.length + ' students' + (A.noId.length ? ' · ' + A.noId.length + ' without a BSU ID (not in the Records yet)' : '') + '</p></div><span class="sp"></span>' +
+  var h = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button><div><h2>' + esc(A.module) + '</h2><p>' + rows.length + ' students' + (A.noId.length && BOOT && BOOT.me && BOOT.me.admin ? ' · ' + A.noId.length + ' without a BSU ID (not in the Records yet)' : '') + '</p></div><span class="sp"></span>' +
     (A.mode !== 'on' ? '<span class="asmtest" title="KEY assess_email is not on">TEST MODE · notices go only to the test address</span>' : '') + '</div>' +
     '<div class="ac"><div class="ach"><div><b>SA' + A.sa + ' · ' + esc(A.title) + '</b><small>Weight: ' + A.weight + '% · Max: 100 · Deadline: ' + fmtD(A.deadline) + '</small></div><span class="mst ' + M.k + ' lkd"><i>' + M.code + '</i>' + esc(M.short) + '</span></div><div class="acb">' +
     '<div class="gstats"><div class="g-en"><b>' + rows.length + '</b><span>Enrolled</span></div>' + ['A', 'B', 'C', 'D', 'F'].map(function(g){ return '<div class="g-' + g.toLowerCase() + '"><b>' + (has ? c[g] : '–') + '</b><span>' + g + ' ' + { A: '70+', B: '60-69', C: '50-59', D: '40-49', F: '0-39' }[g] + '</span></div>'; }).join('') +
@@ -1664,7 +1664,7 @@ function asmDraw(){
         return '<div class="band ' + b.c + '"><h6><span>' + b.t + '<small>' + b.s + '</small></span><b>' + L.length + '<em>(' + Math.round(L.length / tot * 100) + '%)</em></b></h6><table>' + L.map(function(x){ var g = x.grade === 'NS' ? 'NS' : asmGrade(x.mark);
           return '<tr' + (x.mark < 40 ? ' class="f"' : '') + '><td class="i">' + esc(x.id) + '</td><td class="n" title="' + esc(x.name) + '">' + esc(x.name) + '</td><td class="m">' + (x.first != null && x.reAt ? '<small style="color:var(--ink3)">' + x.first + ' → </small>' : '') + (g === 'NS' ? '0 <small>NS</small>' : x.mark) + '</td><td class="g" style="color:' + ASM_GC[g] + '">' + g + '</td></tr>'; }).join('') + '</table></div>'; }).join('') + '</div></div></div>';
   }
-  if(A.noId.length) h += '<div class="pnote">Not in the Records yet (no BSU ID), so nothing can be saved for them: ' + A.noId.map(function(x){ return esc(x.name); }).join(', ') + '.</div>';
+  if(A.noId.length && BOOT && BOOT.me && BOOT.me.admin) h += '<div class="pnote">Not in the Records yet (no BSU ID), so nothing can be saved for them: ' + A.noId.map(function(x){ return esc(x.name); }).join(', ') + '.</div>';
   $('asmMain').innerHTML = h;
 }
 // ---------------------------------------------------------------- reading the Ultra files
@@ -1878,19 +1878,19 @@ $('ntGo').onclick = function(){
   if(ASM.mode === 'on' && AS){ $('ntErr').textContent = 'Notices are sent by the tutor from their own portal and email account.'; return; }
   if(viaS && !S.ok){ $('ntOv').hidden = true; mailSetup(); return; }            // set up first, then send
   var b = this; b.disabled = true; b.textContent = viaS ? 'Preparing…' : 'Sending…'; $('ntErr').textContent = '';
-  var w = viaS ? window.open('', '_blank') : null;                                // opened now, so the browser does not block it
+  var w = viaS ? sndWin() : null;                                                 // 1 Dec 2026: a small window (not a new tab), opened now so the browser does not block it
   var cpL = copyList('ntCp');
   apiPost('tutAsmNotice', { runId: ASM.runId, sa: ASM.sa, kind: NK, copy: cpL })
     .then(function(d){ $('ntOv').hidden = true; copyRemember(cpL);
       if(d.sender){
         var u = d.url + (d.url.indexOf('?') > -1 ? '&' : '?') + 'job=' + encodeURIComponent(d.job) + '&key=' + encodeURIComponent(d.key);
-        if(w && !w.closed){ try { w.opener = null; } catch(e){} w.location.href = u; mailProgress(d, ''); } else mailProgress(d, u);
+        if(sndGo(w, u)) mailProgress(d, ''); else mailProgress(d, u);
         if(NK === 'closed') loadBoot(true); asmLoad(); return;
       }
-      if(w) w.close();
+      sndDone();
       toast('✓ ' + ASM_NL[NK][0] + ': ' + (d.test ? 'TEST · ' + d.sent + ' sample(s) to ' + d.testTo : d.sent + ' of ' + d.of + ' sent') + (d.noEmail.length ? ' · no email for ' + d.noEmail.join(', ') : '') + (d.failed.length ? ' · failed: ' + d.failed.join(', ') : ''));
       if(NK === 'closed') loadBoot(true); asmLoad(); })
-    .catch(function(x){ if(w) w.close(); b.disabled = false; b.textContent = 'Try again'; if(!isOut(x)) $('ntErr').textContent = x.message || 'Could not send. Please try again.'; });
+    .catch(function(x){ sndDone(); b.disabled = false; b.textContent = 'Try again'; if(!isOut(x)) $('ntErr').textContent = x.message || 'Could not send. Please try again.'; });
 };
 
 // ---------------------------------------------------------------- marking status (16 Nov 2026)
@@ -3200,7 +3200,7 @@ function mailSetup(){
 }
 function mailProgress(J, link){
   var o = mxOv('<h3>Sending · ' + J.count + ' emails</h3>' +
-    (link ? '<p style="color:#b91c1c">Your browser blocked the new tab. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>The CampusCore Sender opened in a new tab and is sending from your account. Keep that tab open until it says finished.</p>') +
+    (link ? '<p style="color:#b91c1c">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.') +
     '<div class="mx-bar"><i id="mxB"></i></div><p id="mxT">Waiting for the Sender…</p>' +
     (J.noEmail && J.noEmail.length ? '<p style="font-size:12px;color:#92400e">No email in Records for: ' + J.noEmail.map(esc).join(', ') + '</p>' : '') +
     '<div class="r"><button class="btn-o" type="button" data-mxx>Close</button></div>');
@@ -3209,10 +3209,18 @@ function mailProgress(J, link){
     apiFetch({ action: 'tutSndJob', job: J.job }).then(function(p){
       $('mxB').style.width = Math.round(100 * (p.sent + p.failed + (p.unsure || 0)) / (p.total || 1)) + '%';
       $('mxT').innerHTML = '<b>' + p.sent + ' of ' + p.total + '</b> sent' + (p.failed ? ', <span style="color:#b91c1c">' + p.failed + ' failed</span>' : '') + (p.done ? ' · <b style="color:#15803d">Finished.</b> A summary was emailed to you.' : '');
-      if(p.done) clearInterval(t);
+      if(p.done){ clearInterval(t); sndDone(); }
     }).catch(function(){});
   }, 3000);
 }
+// 1 Dec 2026: the Sender runs in one small window instead of a new tab, closed by the portal when the job is finished
+var SNDW = null;
+function sndWin(){ var W = 420, H = 380, L = Math.max(0, (screen.availWidth || 1280) - W - 40), T = 80, w = null;
+  try { w = window.open('', 'ccsender', 'popup=yes,width=' + W + ',height=' + H + ',left=' + L + ',top=' + T); } catch(e){}
+  try { if(w) w.document.write('<title>CampusCore Sender</title><p style="font:14px Arial;padding:20px">Preparing your emails…</p>'); } catch(e){}
+  return (SNDW = w); }
+function sndGo(w, u){ if(!w || w.closed) return false; try { w.location.href = u; } catch(e){ return false; } try { window.focus(); } catch(e){} return true; }
+function sndDone(){ try { if(SNDW && !SNDW.closed) SNDW.close(); } catch(e){} SNDW = null; }
 
 // ---------------------------------------------------------------- Explanations (25 Nov 2026, Programme Leaders)
 // Students below 70% overall file an explanation from their daily email. Nothing is decided without meeting the
