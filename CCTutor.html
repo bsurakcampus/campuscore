@@ -383,6 +383,13 @@ body{padding:0;margin:0;font-size:14px;overflow:hidden}
 
 .offh{color:#dc2626}
 .mdl .go-on{background:#16a34a;border-color:#16a34a;color:#fff;text-align:center}
+.ac-k{border:1px solid #E2E8F0;background:#F8FAFC;padding:9px 12px}.ac-k span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}.ac-k b{font-size:14px;color:var(--navy)}
+.ac-tab{border:1px solid #cbd5e1;background:#fff;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer}.ac-tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ac-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.ac-wk{padding:10px 11px;min-height:92px;cursor:pointer;position:relative;border:3px solid transparent}.ac-wk b{display:block;line-height:1.1;font-family:inherit}.ac-wk .d{font-size:12px;margin-top:5px}.ac-wk .n{font-size:11.5px;font-style:italic;margin-top:3px;opacity:.95}.ac-wk.sel{border-color:#F59E0B}
+.ac-now{position:absolute;top:7px;right:7px;background:#FCD34D;color:#78350F;font-size:11px;font-weight:700;padding:1px 7px}.ac-cnt{position:absolute;bottom:7px;right:8px;font-size:11px;background:rgba(255,255,255,.22);padding:0 6px}
+.ac-pan{border:1px solid #E2E8F0;background:#fff;padding:14px 16px;margin-bottom:16px}.ac-td{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #EEF2F6;font-size:14px;cursor:pointer}.ac-td .t{flex:1}.ac-td.done .t{text-decoration:line-through;color:var(--ink3)}.ac-td .w{font-size:11.5px;color:var(--ink3)}.ac-x{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:14px}
+.ac-tbl{border:1px solid #E2E8F0;font-size:13px}.ac-th,.ac-tr{display:grid;grid-template-columns:240px 1fr}.ac-th{background:var(--navy);color:#fff;font-weight:700}.ac-th span,.ac-tr span{padding:7px 12px}.ac-tr{border-top:1px solid #EEF2F6}.ac-tr span:first-child{font-family:Consolas,monospace;color:var(--navy)}.ac-tr i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+@media(max-width:1100px){.ac-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <style>
 /* tutor portal additions (on top of the classroom mock styles) */
@@ -1253,6 +1260,7 @@ body{overflow:hidden}
 <div class="nm-ov" id="ntOv" hidden><div class="nm-box">
   <h3 id="ntTitle">Send notice?</h3><div class="s" id="ntSub"></div>
   <div id="ntBody" style="font-size:13px;line-height:1.55"></div>
+  <div id="ntCpBox" style="margin-top:8px"></div>
   <div class="err" id="ntErr"></div>
   <div class="nm-row"><button class="btn-o" type="button" id="ntNo">Cancel</button><button class="btn-p" type="button" id="ntGo">Send</button></div>
 </div></div>
@@ -1370,7 +1378,7 @@ async function apiPost(action, body){
   if(isOut(last)) ended();
   throw last;
 }
-function clearSess(){ PASS = ''; try { localStorage.removeItem('tp_keep'); } catch(e){} try { sessionStorage.removeItem(SKEY); sessionStorage.removeItem('tp_as'); Object.keys(sessionStorage).forEach(function(k){ if(/^tp_[cr]_/.test(k)) sessionStorage.removeItem(k); }); } catch(e){} }
+function clearSess(){ PASS = ''; try { localStorage.removeItem('tp_keep'); } catch(e){} try { sessionStorage.removeItem(SKEY); sessionStorage.removeItem('tp_as'); Object.keys(sessionStorage).forEach(function(k){ if(/^tp_[cra]_/.test(k)) sessionStorage.removeItem(k); }); } catch(e){} }
 // 4 Nov 2026: speed. What this tab has already loaded (dashboard and every register) is kept in this tab only
 // (sessionStorage: gone when the browser closes or on sign-out), shown at once and refreshed quietly in the background.
 var MEM = {};
@@ -1546,10 +1554,22 @@ $('dashWrap').addEventListener('click', function(e){
 var _pf = 0, LASTEDIT = {}, INF = {}, _iseq = 0;
 // a register asked for before the last change (or while one is being saved) is not used: it would show the old mark
 function stale(runId, t0){ return EDITING > 0 || (LASTEDIT[runId] || 0) >= t0; }
+// 30 Nov 2026 (Saqib): everything is loaded after sign-in: each assessment page and the student list are kept ready too
+function prefetchMore(my){
+  var q = []; (BOOT.runs || []).forEach(function(r){ if(!r.runId) return; (r.assessments || []).forEach(function(a){ if(a.status !== 'Withdrawn' && a.sa) q.push([r.runId, Number(String(a.sa).replace(/\D/g, '')) || a.n]); }); });
+  (function next(i){
+    if(my !== _pf || SIGNED_OUT) return;
+    if(i >= q.length){ try { loadSList().catch(function(){}); } catch(e){} return; }
+    var k = cKey('a', q[i][0] + '_' + q[i][1]), h = cGet(k);
+    if(!q[i][1] || (h && Date.now() - h.t < 10 * 60 * 1000)){ next(i + 1); return; }
+    var t0 = Date.now(); apiFetch({ action: 'tutAsmGet', runId: q[i][0], sa: q[i][1] }).then(function(d){ var h2 = cGet(k); if(EDITING > 0 || (h2 && h2.t >= t0)) return; cPut(k, d); }).catch(function(){}).then(function(){ setTimeout(function(){ next(i + 1); }, 300); });
+  })(0);
+}
 function prefetchRuns(){
   var my = ++_pf, list = (BOOT.runs || []).filter(function(r){ return r.runId; });
   (function next(i){
-    if(my !== _pf || i >= list.length || SIGNED_OUT) return;
+    if(my !== _pf || SIGNED_OUT) return;
+    if(i >= list.length){ prefetchMore(my); return; }   // 30 Nov 2026: then the assessment pages and the student list
     var k = cKey('r', list[i].runId), h = cGet(k);
     if(h && Date.now() - h.t < 3 * 60 * 1000){ next(i + 1); return; }
     var t0 = Date.now();
@@ -1589,14 +1609,18 @@ function asmGrade(m){ return m == null ? 'NS' : m >= 70 ? 'A' : m >= 60 ? 'B' : 
 var ASM_GC = { A: '#16a34a', B: '#2563eb', C: '#d97706', D: '#ea580c', F: '#dc2626', NS: '#64748b' };
 function openAsm(i, n){
   var r = BOOT.runs[i]; if(!r || !r.runId) return;
-  ASMQ = { i: i, n: n, runId: r.runId };
+  ASMQ = { i: i, n: n, runId: r.runId }; ASM = null;
   go('asm');
   $('asmMain').innerHTML = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button><div><h2>' + esc(r.module) + ' · SA' + n + '</h2><p>Loading…</p></div></div><div class="empty-s">Reading the latest from CampusCore…</div>';
   asmLoad();
 }
 function asmLoad(){
   var q = ASMQ; if(!q) return;
-  apiFetch({ action: 'tutAsmGet', runId: q.runId, sa: q.n }).then(function(d){ if(ASMQ !== q || PAGE !== 'asm') return; ASM = d; asmDraw(); })
+  var ak = cKey('a', q.runId + '_' + q.n), ah = cGet(ak);
+  var shown = '';
+  if(ah && ah.d && !ASM){ ASM = Object.assign({}, ah.d, { _copy: 1 }); shown = JSON.stringify(ah.d); asmDraw(); }      // 30 Nov 2026: shown at once from the copy, then refreshed
+  apiFetch({ action: 'tutAsmGet', runId: q.runId, sa: q.n }).then(function(d){ cPut(ak, d); if(ASMQ !== q || PAGE !== 'asm') return; if(shown && JSON.stringify(d) === shown){ if(ASM) delete ASM._copy; return; }   // a refresh after a save always redraws (ASM was set, so no copy was shown)
+    ASM = d; asmDraw(); })
     .catch(function(e){ if(isOut(e)) return; $('asmMain').innerHTML = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button></div><div class="empty-s">' + esc(e.message) + ' <button class="btn-o" type="button" data-asmretry>Retry</button></div>'; });
 }
 function asmLast(what){ var L = (ASM.log || []).filter(function(x){ return x.what === what; }); return L.length ? L[0] : null; }
@@ -1607,7 +1631,7 @@ function asmDraw(){
   var notSub = rows.filter(function(r){ return r.mark == null && r.sub === 'NOT_SUBMITTED'; }), subd = rows.filter(function(r){ return r.sub === 'SUBMITTED'; });
   var reRows = rows.filter(function(r){ return r.re; }), reNot = rows.filter(function(r){ return r.sub === 'RE_NOT_SUBMITTED'; });
   function st(what, extra){ var l = asmLast(what); return l ? '✓ ' + esc(l.at) + (extra ? ' · ' + extra : '') : ''; }
-  function u(cls, ic, label, kind, hint, status, off){ return '<div class="up"><label class="upb' + cls + (off ? ' dis' : '') + '" title="' + esc(off || hint) + '">' + ic + ' ' + label + (off ? '' : '<input type="file" accept="' + (kind === 'sub' || kind === 'resub' ? '.csv' : '.xls,.csv,.txt,.tsv') + '" hidden data-asmup="' + kind + '">') + '</label><span class="ust' + (status ? ' ok' : '') + '">' + (status || '○ Not uploaded yet') + '</span><span class="uphint">' + esc(off || hint) + '</span></div>'; }
+  function u(cls, ic, label, kind, hint, status, off){ return '<div class="up"><label class="upb' + cls + (off ? ' dis' : '') + '" title="' + esc(off || hint) + '">' + ic + ' ' + label + (off ? '' : '<input type="file" accept="' + (kind === 'sub' || kind === 'resub' ? '.csv,.xls,.txt,.tsv" multiple' : '.xls,.csv,.txt,.tsv"') + ' hidden data-asmup="' + kind + '">') + '</label><span class="ust' + (status ? ' ok' : '') + '">' + (status || '○ Not uploaded yet') + '</span><span class="uphint">' + esc(off || hint) + '</span></div>'; }
   var noRe = !has ? 'After the marks are in' : !reRows.length ? 'Nobody needs a re-assessment' : '';
   var h = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button><div><h2>' + esc(A.module) + '</h2><p>' + rows.length + ' students' + (A.noId.length ? ' · ' + A.noId.length + ' without a BSU ID (not in the Records yet)' : '') + '</p></div><span class="sp"></span>' +
     (A.mode !== 'on' ? '<span class="asmtest" title="KEY assess_email is not on">TEST MODE · notices go only to the test address</span>' : '') + '</div>' +
@@ -1615,9 +1639,9 @@ function asmDraw(){
     '<div class="gstats"><div class="g-en"><b>' + rows.length + '</b><span>Enrolled</span></div>' + ['A', 'B', 'C', 'D', 'F'].map(function(g){ return '<div class="g-' + g.toLowerCase() + '"><b>' + (has ? c[g] : '–') + '</b><span>' + g + ' ' + { A: '70+', B: '60-69', C: '50-59', D: '40-49', F: '0-39' }[g] + '</span></div>'; }).join('') +
     '<div class="g-ns"><b>' + (has ? c.NS : (subd.length || notSub.length ? notSub.length : '–')) + '</b><span>Not sub</span></div><div class="g-av"><b>' + (nm ? (sum / nm).toFixed(1) : '–') + '</b><span>Avg mark</span></div></div>' +
     '<div class="ups">' +
-      u('', '📤', 'Upload Assessment Submission Report', 'sub', 'Ultra submission CSV · non-submitters listed', st('Submission report', subd.length + notSub.length ? subd.length + ' in · ' + notSub.length + ' not' : ''), has ? 'Marks are in: the submission report is no longer needed' : '') +
+      u('', '📤', 'Upload Submission Status (Ultra gradebook)', 'sub', 'Ultra gradebook (gc_ file), before marking · Needs Marking = submitted · matched by BSU ID', st('Submission report', subd.length + notSub.length ? subd.length + ' in · ' + notSub.length + ' not' : ''), has ? 'Marks are in: the submission report is no longer needed' : '') +
       u('', '📊', 'Upload Assessment Marks', 'marks', 'Ultra gradebook (gc_) · column G · blank = 0 not submitted · no emails', st('Marks')) +
-      u(' re', '🔄', 'Upload Re-Assessment Submission Report', 'resub', 'Only students below 40 or not submitted', st('Re-assessment submission report'), noRe) +
+      u(' re', '🔄', 'Upload Re-Assessment Submission Status (Ultra gradebook)', 'resub', 'Ultra gradebook (gc_ file) · only students below 40 or not submitted', st('Re-assessment submission report'), noRe) +
       u(' re', '📋', 'Upload Re-Assessment Marks', 'remarks', 'Capped at 40 · blank = 0 · no emails', st('Re-assessment marks'), noRe) + '</div>' +
     '<div class="pnote">Marks are never emailed from here: the Programme Leader sends the results. Every upload is checked before saving and recorded with your name.</div></div></div>';
   // notices
@@ -1666,34 +1690,68 @@ function asmReadFile(f){
     return new TextDecoder(enc).decode(buf).replace(/^﻿/, '');
   });
 }
-// a name in the file -> the students it can be (every word of the file name must be in the student's name)
-function asmWords(name){
-  var t = asmTokens(name), w = {};
-  for(var i = 0; i < t.length; i++){ w[t[i]] = 1; if(i + 1 < t.length) w[t[i] + t[i + 1]] = 1; if(i + 2 < t.length) w[t[i] + t[i + 1] + t[i + 2]] = 1; }
-  return w;
+// 1 Dec 2026: the submission report has names only. The gradebook from the same course has the same names with the Username (= BSU ID).
+// Name -> BSU ID from the gradebook; a name that is on two gradebook rows is not used (never a guess).
+function asmKey(first, last){ return String(first || '').trim().toUpperCase().replace(/\s+/g, ' ') + '|' + String(last || '').trim().toUpperCase().replace(/\s+/g, ' '); }
+function asmLoose(s){ return String(s || '').toUpperCase().replace(/[\s\-'’.,]+/g, ''); }   // review 1 Dec: only spaces, hyphens, apostrophes, dots and commas are ignored; letters of any script are kept
+function asmColOk(head, sa, re){ var h = String(head || '').trim(), n = Number(sa);   // review 1 Dec: the title must start with SA1 / Assessment 1 (or Re-Assessment 1 on the re pages); never Formative
+  if(/formative/i.test(h)) return false;
+  return new RegExp('^(SA|Summative Assessment|Assessment)\\s*' + n + '\\b', 'i').test(h) || (!!re && new RegExp('^(Re-?\\s*Assessment|Re-?\\s*SA|Resit)\\s*' + n + '\\b', 'i').test(h)); }   // 1 Dec 2026: Ultra titles say SA1 or Assessment 1
+// 1 Dec 2026: the gradebook alone, before marking. Needs Marking / Needs Grading / a mark = submitted; empty, N/A, - or In Progress = not submitted.
+function asmGbStatus(v, re){ v = String(v == null ? '' : v).trim(); if(/^needs (marking|grading)$/i.test(v)) return 'Y';
+  if(/^\d+(\.\d+)?$/.test(v)) return re || Number(v) === 0 ? '' : 'Y';   // review 1 Dec: a mark on the re page may be the first attempt, and 0 may mean nothing came in: never guessed
+  if(v === '' || /^(n\/a|-|–|in progress)$/i.test(v)) return 'N'; return ''; }
+function asmKind(T){ var H = (T[0] || []).map(asmNorm); return H.indexOf('USERNAME') > -1 && H.indexOf('FIRST NAME') > -1 && H.indexOf('LAST NAME') > -1 && H.indexOf('SUBMITTED') < 0 ? 'gb' : H.indexOf('SUBMITTED') > -1 && H.indexOf('FIRST NAME') > -1 ? 'sub' : ''; }
+function asmGbMap(T){
+  var H = T[0].map(asmNorm), fi = H.indexOf('FIRST NAME'), li = H.indexOf('LAST NAME'), ui = H.indexOf('USERNAME'), di = H.indexOf('STUDENT ID'), M = Object.create(null), L = Object.create(null);
+  function put(o, k, id){ if(!k || k === '|') return; if(o[k] === undefined) o[k] = id; else if(o[k] !== id) o[k] = null; }   // null = two different students with this name
+  T.slice(1).forEach(function(x){ var id = String(x[ui] || '').replace(/\D/g, '') || String(di > -1 ? x[di] || '' : '').replace(/\D/g, ''); if(!id) return;
+    put(M, asmKey(x[fi], x[li]), id); if(asmLoose(x[fi]) && asmLoose(x[li])) put(L, asmLoose(x[fi]) + '|' + asmLoose(x[li]), id); });
+  return function(first, last){ var k = asmKey(first, last), v = M[k]; if(v === undefined && asmLoose(first) && asmLoose(last)) v = L[asmLoose(first) + '|' + asmLoose(last)]; return v === undefined ? '' : v === null ? '?' : v; };
 }
-function asmMatch(first, last, rows){
-  var toks = asmTokens(first + ' ' + last); if(!toks.length) return [];
-  return rows.filter(function(r){ var w = r._w || (r._w = asmWords(r.name)); return toks.every(function(t){ return w[t]; }); });
-}
-function asmPrepare(kind, text, fname){
+function asmPrepare(kind, text, fname, gbText){
+  if(ASM && ASM._copy) throw new Error('Loading the latest marks from CampusCore. Please try again in a moment.');   // review 30 Nov: never from a saved copy
   var A = ASM, re = kind === 'resub' || kind === 'remarks', marks = kind === 'marks' || kind === 'remarks', T = asmCsv(text);
   if(T.length < 2) throw new Error('The file has no rows.');
   var H = T[0].map(function(x){ return asmNorm(x); }), byId = {}; A.rows.forEach(function(r){ byId[r.id] = r; });
   var pool = re ? A.rows.filter(function(r){ return r.re; }) : A.rows;
-  var P = { kind: kind, re: re, marks: marks, fname: fname, read: T.length - 1, match: {}, unm: [], outside: [], notNum: [], head: '' };
-  if(!marks){
+  var P = { kind: kind, re: re, marks: marks, fname: fname, read: T.length - 1, match: {}, notSaved: [], outside: [], notNum: [], head: '' };
+  if(!marks && asmKind(T) === 'gb'){
+    var gu = H.indexOf('USERNAME'), gfi = H.indexOf('FIRST NAME'), gli = H.indexOf('LAST NAME'), seen = {};
+    if(T[0].length < 7) throw new Error('This gradebook has no assessment column (column G). Download it again with the assessment column ticked.');
+    P.gbOnly = true; P.head = String(T[0][6] || '').trim(); P.colOk = asmColOk(P.head, A.sa, re); P.skip = 0;
+    T.slice(1).forEach(function(x){
+      var name = (String(x[gfi] || '') + ' ' + String(x[gli] || '')).trim(), id = String(x[gu] || '').replace(/\D/g, ''), raw = String(x[6] == null ? '' : x[6]).trim(), st = asmGbStatus(raw, re);
+      if(!name && !id){ P.skip++; return; }
+      if(!id){ P.notSaved.push({ file: name, id: '', why: 'No Username (BSU ID) in the gradebook' }); return; }
+      var r = byId[id];
+      if(!r){ P.notSaved.push({ file: name, id: id, why: 'Not on this module in CampusCore, or no BSU ID in the Records yet' }); return; }
+      if(seen[id]){ P.notSaved.push({ file: name, id: id, why: 'On more than one line in the file' }); delete P.match[id]; return; } seen[id] = 1;
+      if(!st){ P.notSaved.push({ file: name, id: id, why: /^\d/.test(raw) ? 'Ultra shows a mark (' + raw.slice(0, 10) + '), not Needs Marking: please check in Ultra' : 'Ultra shows "' + raw.slice(0, 40) + '": not understood, so not saved' }); return; }
+      if(re && !r.re){ P.outside.push(name); return; }
+      P.match[id] = { sub: st === 'Y', file: name, raw: raw };
+    });
+  } else if(!marks){
     var fi = H.indexOf('FIRST NAME'), li = H.indexOf('LAST NAME'), si = H.indexOf('SUBMITTED');
     if(fi < 0 || li < 0 || si < 0) throw new Error('This does not look like an Ultra submission report (it needs First Name, Last Name and Submitted).');
-    var hits = {}, tmp = [];
+    var ui2 = H.indexOf('USERNAME'), di2 = H.indexOf('STUDENT ID'), gb = null, hits = {}, tmp = []; P.skip = 0; P.notSaved = [];
+    if(ui2 < 0 && di2 < 0){
+      if(!gbText) throw new Error('Please upload the Ultra gradebook (gc_ file) instead: it has the BSU IDs. The submission report alone has names only.');
+      var G = asmCsv(gbText); if(asmKind(G) !== 'gb') throw new Error('The second file does not look like the Ultra gradebook (it needs Last Name, First Name and Username).');
+      gb = asmGbMap(G); P.gb = true;
+    }
     T.slice(1).forEach(function(x){
-      var file = (String(x[fi] || '') + ' ' + String(x[li] || '')).trim(), sub = /^y/i.test(String(x[si] || '').trim()), all = asmMatch(x[fi], x[li], A.rows);
-      if(all.length === 1){ var one = all[0];
-        if(re && !one.re){ P.outside.push(file); return; }                                       // passed: not part of the re-assessment
-        hits[one.id] = (hits[one.id] || 0) + 1; tmp.push({ id: one.id, file: file, sub: sub }); return; }
-      P.unm.push({ file: file, sub: sub, opts: (all.length ? all.filter(function(r){ return !re || r.re; }) : pool) });
+      var file = (String(x[fi] || '') + ' ' + String(x[li] || '')).trim(), sub = /^y/i.test(String(x[si] || '').trim());
+      var uid = gb ? gb(x[fi], x[li]) : String((ui2 > -1 ? x[ui2] : '') || (di2 > -1 ? x[di2] : '') || '').replace(/\D/g, '');
+      if(!file && !uid){ P.skip++; return; }
+      if(!uid){ P.notSaved.push({ file: file, id: '', why: 'Name not in the gradebook. Download both files again from the same assessment.' }); return; }
+      if(uid === '?'){ P.notSaved.push({ file: file, id: '', why: 'Two students in the gradebook have this name. Please enter it by hand in Ultra or ask the Academic Office.' }); return; }
+      var r = byId[uid];
+      if(!r){ P.notSaved.push({ file: file, id: uid, why: 'Not on this module in CampusCore, or no BSU ID in the Records yet' }); return; }
+      if(re && !r.re){ P.outside.push(file); return; }                                       // passed: not part of the re-assessment
+      hits[uid] = (hits[uid] || 0) + 1; tmp.push({ id: uid, file: file, sub: sub });
     });
-    tmp.forEach(function(t){ if(hits[t.id] > 1) P.unm.push({ file: t.file + ' (more than one row matched this student)', sub: t.sub, opts: pool }); else P.match[t.id] = { sub: t.sub, file: t.file }; });
+    tmp.forEach(function(t){ if(hits[t.id] > 1){ if(!P.match[t.id] && !P.notSaved.some(function(n){ return n.id === t.id; })) P.notSaved.push({ file: t.file, id: t.id, why: 'On more than one line in the file' }); } else P.match[t.id] = { sub: t.sub, file: t.file }; });
   } else {
     var ui = H.indexOf('USERNAME');
     if(ui < 0 || T[0].length < 7) throw new Error('This does not look like an Ultra gradebook (it needs Username and the mark in column G).');
@@ -1707,13 +1765,13 @@ function asmPrepare(kind, text, fname){
     });
     P.missing = []; P.kept = [];
     pool.forEach(function(r){ if(P.match[r.id]) return; if(r.mark != null && !P.re) P.kept.push(r); else P.missing.push(r); });   // a mark already saved is kept
-    P.colOk = new RegExp('\\bSA\\s*' + A.sa + '\\b', 'i').test(P.head);
+    P.colOk = asmColOk(P.head, A.sa, re);
   }
   return P;
 }
 function asmShowCheck(P){
   var A = ASM, byId = {}; A.rows.forEach(function(r){ byId[r.id] = r; });
-  var lbl = { sub: 'Assessment Submission Report', marks: 'Assessment Marks', resub: 'Re-Assessment Submission Report', remarks: 'Re-Assessment Marks' }[P.kind];
+  var lbl = { sub: 'Submission Status', marks: 'Assessment Marks', resub: 'Re-Assessment Submission Status', remarks: 'Re-Assessment Marks' }[P.kind];
   $('upTitle').textContent = 'Check before saving · ' + lbl;
   $('upSub').textContent = A.module + ' · SA' + A.sa + ' · ' + A.title + ' · file: ' + P.fname;
   var ids = Object.keys(P.match), h = '', chg = [], ns = 0;
@@ -1723,15 +1781,15 @@ function asmShowCheck(P){
     (P.missing || []).forEach(function(r){ ns++; });
   }
   var nsub = P.marks ? 0 : ids.filter(function(id){ return !P.match[id].sub; }).length;
-  var K = [['Rows read', P.read, ''], ['Matched', ids.length, ''], ['Not matched', P.unm.length, P.unm.length ? 'bad' : ''],
+  var K = [['Rows read', P.read, ''], ['Matched', ids.length, ''], ['Not saved', P.notSaved.length, P.notSaved.length ? 'bad' : ''],
            P.marks ? ['Blank or missing = 0 NS', ns, ''] : ['Not submitted', nsub, ''], P.marks ? ['Marks that change', chg.length, chg.length ? 'chg' : ''] : ['Not in this list', P.outside.length, '']];
   $('upK').innerHTML = K.map(function(x){ return '<div class="' + x[2] + '"><b>' + x[1] + '</b>' + x[0] + '</div>'; }).join('');
-  if(P.marks) h += '<div class="pnote" style="margin-top:0">Column G in the file: <b>' + esc(P.head || '(empty)') + '</b>' + (P.colOk ? '' : '<br><label style="color:#b91c1c;font-weight:700;font-style:normal"><input type="checkbox" id="upColOk"> Column G does not say SA' + A.sa + '. Tick only if it really holds the SA' + A.sa + ' marks out of 100.</label>') + '</div>';
-  if(P.unm.length) h += '<div class="uph">Not matched (' + P.unm.length + '): pick the student or leave it out</div><table class="upt"><tr><th>In the file</th><th>Submitted</th><th>Match to</th></tr>' + P.unm.map(function(x, j){ return '<tr><td>' + esc(x.file) + '</td><td>' + (x.sub ? 'Yes' : 'No') + '</td><td><select data-unm="' + j + '"><option value="">Leave out (not saved)</option>' + x.opts.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + ' (' + esc(o.id) + ')</option>'; }).join('') + '</select></td></tr>'; }).join('') + '</table>';
+  if(P.marks || P.gbOnly) h += '<div class="pnote" style="margin-top:0">Column G in the file: <b>' + esc(P.head || '(empty)') + '</b>' + (P.colOk ? '' : '<br><label style="color:#b91c1c;font-weight:700;font-style:normal"><input type="checkbox" id="upColOk"> Column G does not say SA' + A.sa + '. Tick only if it really is SA' + A.sa + (P.marks ? ' (marks out of 100)' : '') + '.</label>') + '</div>';
+  if(P.skip) h += '<div class="pnote" style="margin-top:0">' + P.skip + ' empty line' + (P.skip === 1 ? '' : 's') + ' in the file (no name, no ID) skipped.</div>';
+  if(P.notSaved.length) h += '<div class="uph">Not saved (' + P.notSaved.length + ')</div><table class="upt"><tr><th>In the file</th><th>BSU ID</th><th>Why</th></tr>' + P.notSaved.map(function(x){ return '<tr><td>' + esc(x.file) + '</td><td style="font-family:var(--mono)">' + esc(x.id || '–') + '</td><td>' + esc(x.why) + '</td></tr>'; }).join('') + '</table>';
   if(!P.marks){
     var miss = (P.re ? A.rows.filter(function(r){ return r.re; }) : A.rows).filter(function(r){ return !P.match[r.id]; });
-    P.miss = miss;
-    if(miss.length) h += '<div class="uph">In the module but not in the file (' + miss.length + ')</div><table class="upt">' + miss.map(function(r, j){ return '<tr><td>' + esc(r.name) + ' <small style="color:var(--ink3)">' + esc(r.id) + '</small></td><td><label style="font-size:12px"><input type="checkbox" data-miss="' + j + '"> count as not submitted</label></td></tr>'; }).join('') + '</table>';
+    if(miss.length) h += '<div class="uph">In CampusCore but not in the Ultra file (' + miss.length + '): nothing saved for them</div><div style="font-size:12.5px;color:var(--ink2)">' + miss.map(function(r){ return esc(r.name) + ' <small style="color:var(--ink3)">' + esc(r.id) + '</small>'; }).join(', ') + '</div>';
     var nl = ids.filter(function(id){ return !P.match[id].sub; }).map(function(id){ return esc(byId[id].name); });
     if(nl.length) h += '<div class="uph">Not submitted (' + nl.length + ')</div><div style="font-size:12.5px;color:var(--ink2)">' + nl.join(', ') + '</div>';
   } else {
@@ -1743,28 +1801,33 @@ function asmShowCheck(P){
   if(P.outside.length) h += '<div class="uph">Not ' + (P.re ? 're-assessment students' : 'in this module') + ' (' + P.outside.length + '): left out</div><div style="font-size:12px;color:var(--ink3)">' + P.outside.map(esc).join(', ') + '</div>';
   $('upBody').innerHTML = h;
   $('upInfo').innerHTML = P.marks ? (P.re ? 'Only students below 40 or not submitted. A mark is <b>capped at 40</b>; blank = <b>0, not submitted</b>. The first mark is kept. <b>No emails.</b>' : 'Marks from column G, matched by Username (BSU ID). Blank or missing = <b>0, not submitted</b>. <b>No emails</b>: the Programme Leader sends the results.')
-                                  : (P.re ? 'Saved for students below 40 or not submitted only. <b>No emails yet</b>: you send the notices after saving.' : 'Submitted / not submitted is saved for each matched student. <b>No emails yet</b>: you send the notices after saving.');
+                                  : (P.gbOnly ? 'From the gradebook, by BSU ID: <b>Needs Marking</b> (or a mark) = submitted; empty, N/A or In Progress = not submitted. ' : P.gb ? 'Names matched to the BSU ID through the gradebook. ' : '') + (P.re ? 'Saved for students below 40 or not submitted only. <b>No emails yet</b>: you send the notices after saving.' : 'Submitted / not submitted is saved for each matched student. <b>No emails yet</b>: you send the notices after saving.');
   UP = P; asmCount(); $('upErr').textContent = ''; $('upOv').hidden = false;
 }
 function asmRowsToSave(){
   var P = UP, out = {}, rows = [];
   Object.keys(P.match).forEach(function(id){ out[id] = P.marks ? { mark: P.match[id].mark } : { sub: P.match[id].sub }; });
-  document.querySelectorAll('#upBody select[data-unm]').forEach(function(s){ var x = P.unm[+s.dataset.unm]; if(s.value && !out[s.value]) out[s.value] = P.marks ? { mark: null } : { sub: x.sub }; });
-  if(!P.marks) document.querySelectorAll('#upBody input[data-miss]').forEach(function(c){ if(c.checked){ var r = P.miss[+c.dataset.miss]; if(!out[r.id]) out[r.id] = { sub: false }; } });
   if(P.marks) (P.missing || []).forEach(function(r){ if(!out[r.id]) out[r.id] = { mark: null }; });   // never for a mark already saved (P.kept)
   Object.keys(out).forEach(function(id){ rows.push(Object.assign({ id: id }, out[id])); });
   return rows;
 }
 function asmCount(){
-  var n = asmRowsToSave().length, P = UP, block = P.marks && (P.notNum.length || (!P.colOk && !($('upColOk') && $('upColOk').checked)));
-  $('upSave').textContent = block ? (P.notNum.length ? 'Cannot save: not all marks are numbers' : 'Tick the column G box first') : 'Save ' + n + (P.marks ? ' mark' : ' student') + (n === 1 ? '' : 's');
+  var n = asmRowsToSave().length, P = UP, block = (P.marks && P.notNum.length) || ((P.marks || P.gbOnly) && !P.colOk && !($('upColOk') && $('upColOk').checked));
+  $('upSave').textContent = block ? (P.marks && P.notNum.length ? 'Cannot save: not all marks are numbers' : 'Tick the column G box first') : 'Save ' + n + (P.marks ? ' mark' : ' student') + (n === 1 ? '' : 's');
   $('upSave').disabled = !!block || !n;
 }
 document.addEventListener('change', function(e){
   var f = e.target.closest('input[data-asmup]');
-  if(f && f.files.length){ var kind = f.dataset.asmup, file = f.files[0]; f.value = '';
-    if(file.size > 3 * 1024 * 1024){ toast('This file is too large for an Ultra export.', true); return; }
-    asmReadFile(file).then(function(t){ asmShowCheck(asmPrepare(kind, t, file.name)); }).catch(function(x){ toast(x.message || 'The file could not be read.', true); });
+  if(f && f.files.length){ var kind = f.dataset.asmup, files = Array.prototype.slice.call(f.files); f.value = '';
+    if(files.length > 2){ toast('Please choose at most 2 files: the submission report and the gradebook.', true); return; }
+    if(files.some(function(x){ return x.size > 3 * 1024 * 1024; })){ toast('This file is too large for an Ultra export.', true); return; }
+    Promise.all(files.map(asmReadFile)).then(function(ts){
+      if(kind === 'marks' || kind === 'remarks'){ if(files.length > 1) throw new Error('For marks choose only the gradebook (gc_ file).'); asmShowCheck(asmPrepare(kind, ts[0], files[0].name)); return; }
+      var sub = null, gb = null;
+      ts.forEach(function(t, i){ var k = asmKind(asmCsv(t)); if(k === 'sub' && !sub) sub = { t: t, n: files[i].name }; else if(k === 'gb' && !gb) gb = { t: t, n: files[i].name }; else throw new Error('"' + files[i].name + '" is not an Ultra submission report or gradebook (or the same kind was chosen twice).'); });
+      if(!sub){ asmShowCheck(asmPrepare(kind, gb.t, gb.n)); return; }   // 1 Dec 2026: the gradebook alone
+      asmShowCheck(asmPrepare(kind, sub.t, sub.n + (gb ? ' + ' + gb.n : ''), gb && gb.t));
+    }).catch(function(x){ toast(x.message || 'The file could not be read.', true); });
     return; }
   if(e.target.closest('#upBody select, #upBody input')) asmCount();
 });
@@ -1778,6 +1841,17 @@ $('upSave').onclick = function(){
       cDrop(cKey('r', ASM.runId)); if(P.marks) loadBoot(true); asmLoad(); })
     .catch(function(x){ b.disabled = false; asmCount(); if(!isOut(x)) $('upErr').textContent = x.message || 'Could not save. Please try again.'; });
 };
+// ---------------------------------------------------------------- 30 Nov 2026: "Also send one copy to" (colleagues, @bathspa.ae, up to 5)
+function copyField(id){ return '<label class="f" for="' + id + '" style="display:block;margin-top:8px">Also send one copy to <span style="font-weight:400;text-transform:none;letter-spacing:0">(colleagues, @bathspa.ae only, up to 5 · they get one email with the list of students)</span></label><input class="f" id="' + id + '" style="display:block;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;font-size:13px;margin-top:4px" placeholder="e.g. name@bathspa.ae" autocomplete="off"><div id="' + id + 'Q" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px"></div>'; }
+function copyRecent(){ try { return JSON.parse(localStorage.getItem('cc_copy_recent') || '[]').filter(function(e){ return /^[a-z0-9._%+\-]+@bathspa\.ae$/.test(e); }).slice(0, 8); } catch(e){ return []; } }
+function copyWire(id){
+  var q = document.getElementById(id + 'Q'), inp = document.getElementById(id); if(!q || !inp) return;
+  function draw(){ var cur = copyList(id); q.innerHTML = copyRecent().filter(function(e){ return cur.indexOf(e) < 0; }).map(function(e){ return '<button type="button" style="border:1px solid #cbd5e1;background:#fff;padding:3px 9px;font-size:12px;cursor:pointer" data-cq="' + esc(e) + '">+ ' + esc(e) + '</button>'; }).join(''); }
+  q.onclick = function(e){ var b = e.target.closest('[data-cq]'); if(!b) return; var L = copyList(id); if(L.length >= 5) return; L.push(b.dataset.cq); inp.value = L.join(', '); draw(); };
+  inp.oninput = draw; draw();
+}
+function copyList(id){ var el = document.getElementById(id); if(!el) return []; var L = []; String(el.value || '').toLowerCase().split(/[\s,;]+/).forEach(function(e){ if(e && L.indexOf(e) < 0) L.push(e); }); return L; }
+function copyRemember(L){ try { var R = L.concat(copyRecent().filter(function(e){ return L.indexOf(e) < 0; })).slice(0, 8); localStorage.setItem('cc_copy_recent', JSON.stringify(R)); } catch(e){} }
 // ---------------------------------------------------------------- notices
 var NK = null;
 var ASM_NL = { '2day': ['2-Day Extension Notice', 'They are told they may submit within the next two days. You can send it again later.'],
@@ -1788,12 +1862,14 @@ $('asmMain').addEventListener('click', function(e){
   if(e.target.closest('[data-asmback]')){ go('dash'); return; }
   if(e.target.closest('[data-asmretry]')){ asmLoad(); return; }
   var b = e.target.closest('[data-asmnotice]'); if(!b || !ASM) return;
+  if(ASM._copy){ toast('Loading the latest from CampusCore. Please try again in a moment.'); return; }
   var k = b.dataset.asmnotice, re = /^re/.test(k), list = ASM.rows.filter(function(r){ return re ? r.sub === 'RE_NOT_SUBMITTED' : (r.mark == null && r.sub === 'NOT_SUBMITTED'); });
   NK = k;
   $('ntTitle').textContent = 'Send the ' + ASM_NL[k][0] + '?';
   $('ntSub').textContent = ASM.module + ' · SA' + ASM.sa + ' · ' + ASM.title;
   $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied: ' + list.map(function(r){ return esc(r.name); }).join(', ') + '.</p><p>' + esc(ASM_NL[k][1]) + '</p>' +
     (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>your own email</b> (' + esc(BOOT.me.email) + '), so replies come to you. A new tab opens to send them.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
+  $('ntCpBox').innerHTML = ASM.mode === 'on' && BOOT.me.sender && BOOT.me.sender.url ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
   $('ntErr').textContent = ''; $('ntGo').disabled = false; $('ntGo').textContent = 'Send to ' + list.length; $('ntOv').hidden = false;
 });
 $('ntNo').onclick = function(){ $('ntOv').hidden = true; };
@@ -1803,8 +1879,9 @@ $('ntGo').onclick = function(){
   if(viaS && !S.ok){ $('ntOv').hidden = true; mailSetup(); return; }            // set up first, then send
   var b = this; b.disabled = true; b.textContent = viaS ? 'Preparing…' : 'Sending…'; $('ntErr').textContent = '';
   var w = viaS ? window.open('', '_blank') : null;                                // opened now, so the browser does not block it
-  apiPost('tutAsmNotice', { runId: ASM.runId, sa: ASM.sa, kind: NK })
-    .then(function(d){ $('ntOv').hidden = true;
+  var cpL = copyList('ntCp');
+  apiPost('tutAsmNotice', { runId: ASM.runId, sa: ASM.sa, kind: NK, copy: cpL })
+    .then(function(d){ $('ntOv').hidden = true; copyRemember(cpL);
       if(d.sender){
         var u = d.url + (d.url.indexOf('?') > -1 ? '&' : '?') + 'job=' + encodeURIComponent(d.job) + '&key=' + encodeURIComponent(d.key);
         if(w && !w.closed){ try { w.opener = null; } catch(e){} w.location.href = u; mailProgress(d, ''); } else mailProgress(d, u);
@@ -2338,6 +2415,132 @@ function loadAcadCalendar(){
   }).catch(function(err){
     if(container) container.innerHTML='<div style="padding:40px;text-align:center;color:var(--red);font-size:13px;">⚠️ Could not load calendar: '+err.message+'</div>';
   });
+}
+
+// ---------------------------------------------------------------- 1 Dec 2026 (Saqib): Academic Calendar like the Academic Office PDF
+// Week tiles (Monday to Sunday, weekend groups included), this week highlighted, one shared to-do list per week for every
+// tutor and admin, Download PDF. Weeks come from ACAD_WEEKS (uploaded by an admin); without them the old list is shown.
+var ACAL = { act: { get: 'tutAcal', add: 'tutTodoAdd', set: 'tutTodoSet' }, admin: false, data: null, events: [], sem: '', sel: '' };
+var ACAL_COL = { teaching: '#1667A5', 'short': '#4399CD', 'break': '#1E7B3A', 'final': '#B91C1C', results: '#20304D', 'no classes': '#CBD5E1' };
+var ACAL_NAME = { teaching: 'Teaching week', 'short': 'Short week', 'break': 'Break', 'final': 'Final assessments', results: 'Results', 'no classes': 'No classes' };
+function acD(iso){ return new Date(iso + 'T12:00:00Z'); }
+function acFmt(iso, y){ var d = acD(iso), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; return d.getUTCDate() + ' ' + m + (y ? ' ' + d.getUTCFullYear() : ''); }
+function acAddD(iso, n){ var d = acD(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function acRange(w){ return w.mon === w.sun ? acFmt(w.mon, true) : acFmt(w.mon) + ' – ' + acFmt(w.sun); }
+function acKey(w){ return w.mon; }
+function acNow(){ var D = ACAL.data, t = (D && D.today) || new Date().toISOString().slice(0, 10); return (D.weeks || []).filter(function(w){ return w.type !== 'results' && w.mon <= t && t <= w.sun; })[0] || null; }
+function acSemName(s){ return s === 'Sem 1' ? 'Fall semester' : s === 'Sem 2' ? 'Spring semester' : 'Other dates'; }
+function acSpan(s){ var L = (ACAL.data.weeks || []).filter(function(w){ return w.sem === s && ['teaching', 'short', 'final'].indexOf(w.type) > -1; }); return L.length ? acFmt(L[0].mon, true) + ' – ' + acFmt(L[L.length - 1].sun, true) : '–'; }
+function acTeach(s){ return (ACAL.data.weeks || []).filter(function(w){ return w.sem === s && (w.type === 'teaching' || w.type === 'short'); }).length; }
+
+loadAcadCalendar = function(){
+  if(_acadCalLoaded) return;
+  var box = $('acad-cal-container');
+  Promise.all([apiFetch({ action: 'getAcadCalendar' }).catch(function(){ return []; }), apiFetch({ action: ACAL.act.get }).catch(function(e){ if(isOut(e)) throw e; return { weeks: [] }; })])
+    .then(function(R){ _acadCalLoaded = true; ACAL.events = Array.isArray(R[0]) ? R[0] : []; ACAL.data = R[1] || { weeks: [] };
+      if(!(ACAL.data.weeks || []).length){ renderAcadCalendar(ACAL.events); acalTools(false); return; }
+      var n = acNow(); if(!ACAL.sem) ACAL.sem = n ? n.sem || 'Sem 1' : 'Sem 1'; if(!ACAL.sel) ACAL.sel = n ? acKey(n) : '';
+      acalDraw(); acalTools(true); })
+    .catch(function(e){ if(isOut(e)) return; if(box) box.innerHTML = '<div style="padding:40px;text-align:center;color:var(--red);font-size:13px;">Could not load the calendar: ' + esc(e.message) + '</div>'; });
+};
+// buttons in the page heading (Download PDF for everyone; the Admin Portal adds Upload)
+function acalTools(on){
+  var h = document.querySelector('#pg-acal .hrow'); if(!h) return;
+  var t = h.querySelector('.ac-tools'); if(!t){ t = document.createElement('div'); t.className = 'ac-tools'; t.style.cssText = 'display:flex;gap:8px;margin-left:auto;align-items:center'; h.style.display = 'flex'; h.style.alignItems = 'center'; h.appendChild(t); }
+  t.innerHTML = (on ? '<button type="button" class="btn-o" id="acPdf">⤓ Download PDF</button>' : '') + (typeof acalAdminTools === 'function' ? acalAdminTools() : '');
+  if($('acPdf')) $('acPdf').onclick = acalPdf;
+  if(typeof acalAdminWire === 'function') acalAdminWire();
+}
+function acalStrip(W, now){
+  if(!W.length) return '';
+  var f = W[0].mon, y = Number(f.slice(0, 4)) - (Number(f.slice(5, 7)) < 8 ? 1 : 0), s = y + '-09-01';
+  while(acD(s).getUTCDay() !== 1) s = acAddD(s, 1);
+  var cells = '', months = '', last = -1;
+  for(var i = 0; i < 52; i++){
+    var m0 = acAddD(s, i * 7), m6 = acAddD(m0, 6), w = W.filter(function(x){ return x.mon <= m6 && x.sun >= m0 && x.type !== 'results'; })[0], r = W.filter(function(x){ return x.type === 'results' && x.mon >= m0 && x.mon <= m6; })[0];
+    var col = w ? ACAL_COL[w.type] : '#E9EEF4', lab = w && /^\d+$/.test(w.label) ? w.label : '', mon = acD(m0).getUTCMonth();
+    var isNow = now && now.mon <= m6 && now.sun >= m0;
+    cells += '<div title="' + esc(w ? (w.label + ' · ' + acRange(w)) : 'No classes · ' + acFmt(m0)) + '" style="height:26px;border-radius:2px;background:' + col + ';color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;position:relative;' + (isNow ? 'outline:2px solid #F59E0B;outline-offset:1px;' : '') + '">' + esc(lab) + (r ? '<span style="position:absolute;bottom:-12px;color:#20304D;font-size:10px">▲</span>' : '') + '</div>';
+    months += '<div style="font-size:10px;color:var(--ink3)">' + (mon !== last ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mon] : '') + '</div>'; last = mon;
+  }
+  return '<div style="display:grid;grid-template-columns:repeat(52,minmax(0,1fr));gap:2px">' + months + '</div><div style="display:grid;grid-template-columns:repeat(52,minmax(0,1fr));gap:2px;margin:2px 0 16px">' + cells + '</div>';
+}
+function acalDraw(){
+  var box = $('acad-cal-container'), D = ACAL.data, W = D.weeks || [], now = acNow();
+  var todo = {}; (D.todos || []).forEach(function(t){ (todo[t.wk] = todo[t.wk] || []).push(t); });
+  var legend = Object.keys(ACAL_COL).map(function(k){ return '<span style="display:inline-flex;gap:5px;align-items:center;margin-right:12px"><i style="width:11px;height:11px;border-radius:2px;background:' + ACAL_COL[k] + ';display:inline-block"></i>' + ACAL_NAME[k] + '</span>'; }).join('');
+  var h = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px">' +
+    '<div class="ac-k"><span>Fall semester</span><b>' + acSpan('Sem 1') + '</b></div><div class="ac-k"><span>Spring semester</span><b>' + acSpan('Sem 2') + '</b></div>' +
+    '<div class="ac-k" style="background:#FEF3C7;border-color:#FCD34D"><span style="color:#92400E">This week</span><b style="color:#78350F">' + (now ? esc((/^\d+$/.test(now.label) ? 'Week ' + now.label : now.label)) + ' · ' + acFmt(now.mon) + ' – ' + acFmt(now.sun) : 'No teaching week') + '</b></div></div>' +
+    '<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px">Year at a glance</div>' + acalStrip(W, now) +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' + ['Sem 1', 'Sem 2'].map(function(s){ return '<button type="button" class="ac-tab' + (ACAL.sem === s ? ' on' : '') + '" data-acsem="' + s + '">' + acSemName(s) + '</button>'; }).join('') +
+    '<span style="font-size:12px;color:var(--ink2);margin-left:8px">' + acTeach(ACAL.sem) + ' teaching weeks · weeks run Monday to Sunday (weekend groups included)</span></div>' +
+    '<div class="ac-grid">' + W.filter(function(w){ return w.sem === ACAL.sem; }).map(function(w){
+      var k = acKey(w), open = (todo[k] || []).filter(function(t){ return !t.done; }).length, isNow = now && now.mon === w.mon, num = /^\d+$/.test(w.label);
+      return '<div class="ac-wk' + (ACAL.sel === k ? ' sel' : '') + '" data-acwk="' + esc(k) + '" style="background:' + ACAL_COL[w.type] + ';color:' + (w.type === 'no classes' ? '#20304D' : '#fff') + '">' +
+        '<b style="font-size:' + (num ? 24 : 15) + 'px">' + esc(w.label) + '</b><div class="d">' + esc(acRange(w)) + '</div>' + (w.note ? '<div class="n">' + esc(w.note) + '</div>' : '') +
+        (isNow ? '<span class="ac-now">This week</span>' : '') + (open ? '<span class="ac-cnt">☑ ' + open + '</span>' : '') + '</div>'; }).join('') + '</div>' +
+    '<div style="font-size:12px;color:var(--ink2);margin:8px 0 14px">' + legend + '</div><div id="acPanel"></div>' + acalTable();
+  box.innerHTML = h; acalPanel();
+}
+function acalTable(){
+  var L = (ACAL.events || []).filter(function(e){ return ACAL.sem === 'Sem 1' ? e.semester === 'Sem 1' : ACAL.sem === 'Sem 2' ? e.semester === 'Sem 2' : true; });
+  if(!L.length) return '';
+  var dot = function(t){ t = String(t || '').toLowerCase(); return t === 'holiday' || t === 'break' ? '#1E7B3A' : t === 'assessment' || t === 'deadline' ? '#B91C1C' : t === 'milestone' ? '#20304D' : '#94A3B8'; };
+  return '<div class="ac-tbl"><div class="ac-th"><span>Date</span><span>Activity</span></div>' + L.map(function(e){ return '<div class="ac-tr"><span>' + esc(e.startDate || e.date || '') + '</span><span><i style="background:' + dot(e.type) + '"></i>' + esc(e.event) + '</span></div>'; }).join('') + '</div>';
+}
+function acalPanel(){
+  var p = $('acPanel'); if(!p) return;
+  var D = ACAL.data, w = (D.weeks || []).filter(function(x){ return acKey(x) === ACAL.sel; })[0];
+  if(!w){ p.innerHTML = '<div class="ac-pan" style="color:var(--ink2);font-size:13px">Choose a week to see its to-do list.</div>'; return; }
+  var L = (D.todos || []).filter(function(t){ return t.wk === acKey(w); }), me = (BOOT && BOOT.me && BOOT.me.email || '').toLowerCase(), now = acNow();
+  p.innerHTML = '<div class="ac-pan"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:16px">' + esc(/^\d+$/.test(w.label) ? 'Week ' + w.label : w.label) + ' · ' + esc(w.mon === w.sun ? acFmt(w.mon, true) : 'Mon ' + acFmt(w.mon) + ' – ' + (acD(w.sun).getUTCDay() === 0 ? 'Sun ' : '') + acFmt(w.sun, true)) + '</b>' +
+    (now && now.mon === w.mon ? '<span class="ac-now" style="position:static">This week</span>' : '') + '<span style="font-size:12px;color:var(--ink2)">' + ACAL_NAME[w.type] + '</span></div>' +
+    (w.note ? '<div style="font-size:13px;color:var(--ink2);margin:4px 0 8px">📅 ' + esc(w.note) + '</div>' : '') +
+    '<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:10px 0 2px">To do this week · shared with all tutors and admins</div>' +
+    (L.length ? L.map(function(t){ return '<label class="ac-td' + (t.done ? ' done' : '') + '"><input type="checkbox" data-actd="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="t">' + esc(t.text) + '</span><span class="w">' + esc(t.byName) + (t.done && t.doneBy ? ' · done by ' + esc(t.doneBy) : '') + '</span>' +
+      (t.by.toLowerCase() === me || ACAL.admin || (BOOT && BOOT.me && BOOT.me.admin) ? '<button type="button" class="ac-x" data-acrm="' + esc(t.id) + '" title="Remove">×</button>' : '') + '</label>'; }).join('') : '<div style="font-size:13px;color:var(--ink3);padding:6px 0">Nothing yet for this week.</div>') +
+    '<div style="display:flex;gap:8px;margin-top:10px"><input id="acNew" maxlength="300" placeholder="Add a to-do for this week" style="flex:1;padding:8px 10px;border:1px solid var(--line,#cbd5e1);font-size:13px"><button type="button" class="btn-p" id="acAdd">Add</button></div><div id="acErr" class="err" style="margin-top:4px"></div></div>';
+  $('acAdd').onclick = function(){ var v = $('acNew').value.trim(), b = this; if(!v){ $('acErr').textContent = 'Write the to-do first.'; return; }
+    b.disabled = true; apiPost(ACAL.act.add, { wk: acKey(w), text: v }).then(function(r){ ACAL.data = r.data; acalDraw(); toast('✓ Added'); })
+      .catch(function(e){ b.disabled = false; if(isOut(e)) return; $('acErr').textContent = e.message || 'Could not add it.'; }); };
+  $('acNew').onkeydown = function(e){ if(e.key === 'Enter') $('acAdd').click(); };
+  $('acNew').oninput = function(){ $('acErr').textContent = ''; };
+}
+document.addEventListener('click', function(e){
+  if(!$('pg-acal') || !$('pg-acal').contains(e.target)) return;
+  var s = e.target.closest('[data-acsem]'); if(s){ ACAL.sem = s.dataset.acsem; acalDraw(); return; }
+  var r = e.target.closest('[data-acrm]'); if(r){ e.preventDefault(); if(r.dataset.sure !== '1'){ r.dataset.sure = '1'; r.textContent = 'Remove?'; return; }
+    apiPost(ACAL.act.set, { id: r.dataset.acrm, mode: 'remove' }).then(function(x){ ACAL.data = x.data; acalDraw(); }).catch(function(x){ if(!isOut(x)) toast(x.message || 'Could not remove it.', true); }); return; }
+  var w = e.target.closest('[data-acwk]'); if(w){ ACAL.sel = w.dataset.acwk; acalDraw(); var p = $('acPanel'); if(p) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+});
+document.addEventListener('change', function(e){
+  var c = e.target.closest && e.target.closest('[data-actd]'); if(!c) return;
+  c.disabled = true; apiPost(ACAL.act.set, { id: c.dataset.actd, mode: c.checked ? 'done' : 'undo' }).then(function(x){ ACAL.data = x.data; acalDraw(); })
+    .catch(function(x){ c.disabled = false; c.checked = !c.checked; if(!isOut(x)) toast(x.message || 'Could not save.', true); });
+});
+// Download PDF: the same layout as the Academic Office PDF, opened for printing (choose "Save as PDF")
+function acalPdf(){
+  var D = ACAL.data, W = D.weeks || [], now = acNow(), logo = new URL('bsu-logo.png', location.href).href;
+  var tiles = function(s){ return '<div class="g">' + W.filter(function(w){ return w.sem === s; }).map(function(w){ var num = /^\d+$/.test(w.label);
+    return '<div class="t" style="background:' + ACAL_COL[w.type] + ';color:' + (w.type === 'no classes' ? '#20304D' : '#fff') + '"><b style="font-size:' + (num ? 20 : 12.5) + 'px">' + esc(w.label) + '</b><div>' + esc(acRange(w)) + '</div>' + (w.note ? '<i>' + esc(w.note) + '</i>' : '') + '</div>'; }).join('') + '</div>'; };
+  var table = function(s){ var L = (ACAL.events || []).filter(function(e){ return e.semester === s; }); return L.length ? '<table><tr><th>Date</th><th>Activity</th></tr>' + L.map(function(e){ return '<tr><td>' + esc(e.startDate || e.date || '') + '</td><td>' + esc(e.event) + '</td></tr>'; }).join('') + '</table>' : ''; };
+  var strip = acalStrip(W, null).replace(/var\(--ink3\)/g, '#777');
+  var head = function(t){ return '<div class="h"><span>01</span> / ' + t + '</div>'; };
+  var html = '<!doctype html><html><head><meta charset="utf-8"><title>Academic_Calendar_' + (W[0] ? W[0].mon.slice(0, 4) : '') + '</title><style>@page{size:A4;margin:14mm 14mm 16mm}body{font-family:Calibri,Arial,sans-serif;color:#1F2933;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.top{display:flex;gap:18px;align-items:center;margin-bottom:12px}.top img{height:84px}.top .r{border-left:2px solid #20304D;padding-left:16px}.lab{font:700 9px Consolas,monospace;letter-spacing:.08em;color:#1667A5}.ti{font:700 26px Bahnschrift,Arial;color:#20304D;margin:2px 0}.sub{color:#1667A5;font-size:14px}' +
+    '.k{display:grid;grid-template-columns:repeat(4,1fr);background:#F2F5F8;padding:8px 10px;gap:10px;margin:10px 0}.k span{display:block;font:9px Consolas,monospace;color:#777;text-transform:uppercase}.k b{color:#20304D;font-size:12px}' +
+    '.h{font:700 15px Bahnschrift,Arial;color:#20304D;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid #20304D;padding-bottom:4px;margin:16px 0 8px}.h span{color:#1667A5;font-family:Consolas,monospace}' +
+    '.g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.t{padding:6px 7px;min-height:58px;font-size:10px;break-inside:avoid}.t b{display:block;font-family:Bahnschrift,Arial}.t i{display:block;font-size:9.5px;margin-top:2px}' +
+    'table{width:100%;border-collapse:collapse;margin-top:12px;font-size:11px}th{background:#20304D;color:#fff;text-align:left;padding:5px 8px}td{padding:4px 8px;border-bottom:1px solid #C9D3DD}td:first-child{font-family:Consolas,monospace;width:38%}.pb{break-before:page}.f{margin-top:18px;font-size:9px;color:#20304D;border-top:1px solid #C9D3DD;padding-top:3px}</style></head><body>' +
+    '<div class="top"><img src="' + logo + '"><div class="r"><div class="lab">BATH SPA UNIVERSITY – RAK CAMPUS · ACADEMIC OFFICE</div><div class="ti">Academic Calendar</div><div class="sub">' + (W[0] ? W[0].mon.slice(0, 4) + '-' + (Number(W[0].mon.slice(0, 4)) + 1) : '') + ' · Undergraduate</div></div></div>' +
+    '<div class="k"><div><span>Calendar</span><b>Undergraduate</b></div><div><span>Fall semester</span><b>' + acSpan('Sem 1') + '</b></div><div><span>Spring semester</span><b>' + acSpan('Sem 2') + '</b></div><div><span>Weeks</span><b>Monday to Sunday</b></div></div>' +
+    head('Year at a glance').replace('01', '01') + strip + '<div style="font-size:10px;margin-top:6px">' + Object.keys(ACAL_COL).map(function(k){ return '<span style="margin-right:12px"><i style="display:inline-block;width:9px;height:9px;background:' + ACAL_COL[k] + '"></i> ' + ACAL_NAME[k] + '</span>'; }).join('') + '</div>' +
+    '<div class="pb"></div>' + head('Fall semester').replace('01', '02') + '<div style="font-size:12px;margin-bottom:6px"><b>' + acSpan('Sem 1') + '</b> · ' + acTeach('Sem 1') + ' teaching weeks</div>' + tiles('Sem 1') + table('Sem 1') +
+    '<div class="pb"></div>' + head('Spring semester').replace('01', '03') + '<div style="font-size:12px;margin-bottom:6px"><b>' + acSpan('Sem 2') + '</b> · ' + acTeach('Sem 2') + ' teaching weeks</div>' + tiles('Sem 2') + table('Sem 2') +
+    '<div class="f">Bath Spa University – RAK Campus · Academic Office</div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+  var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to download the PDF.', true); return; }
+  w.document.open(); w.document.write(html); w.document.close();
 }
 
 function renderAcadCalendar(events){
@@ -3029,7 +3232,7 @@ function cxEx(){
   h += '<table class="xp-t"><tr><th>Student</th><th>Overall</th><th>Dates</th><th>Absences</th><th>Filed</th><th>' + (XPV.f === 'w' ? 'Meet by' : 'Decision') + '</th></tr>' + S.map(function(x){
     var BN = { G: 'On track', A: 'Amber', R: 'Red', F: 'Formal' }[x.band] || '';
     return '<tr class="xr' + (XPV.open === x.id ? ' on' : '') + '" data-xo="' + esc(x.id) + '"><td><b>' + esc(x.name) + '</b> · ' + esc(x.bsu) + (x.test ? ' <span class="cx-s">TEST</span>' : '') + (x.nth >= 3 ? ' <span class="xp-b F">· 3rd this semester</span>' : '') + '</td>' +
-      '<td><span class="xp-b ' + esc(x.band) + '">' + (x.pct == null ? '–' : x.pct + '%') + ' ' + BN + '</span></td><td>' + esc(x.from === x.to ? x.fromTxt : x.fromTxt + ' – ' + x.toTxt) + (x.advance ? '<br><span class="cx-s">in advance</span>' : '') + '</td>' +
+      '<td><span class="xp-b ' + esc(x.band) + '">' + (x.pct == null ? '–' : x.pct + '%') + ' ' + BN + '</span></td><td>' + esc(x.datesTxt || (x.from === x.to ? x.fromTxt : x.fromTxt + ' – ' + x.toTxt)) + (x.advance ? '<br><span class="cx-s">in advance</span>' : '') + '</td>' +
       '<td>' + (x.advance && !x.abs.length ? '–' : x.abs.length) + '</td><td>' + esc(x.filed) + '</td><td>' + (XPV.f === 'w' ? esc(x.meetBy) + (x.daysLeft != null ? ' · <i class="cx-s">' + x.daysLeft + ' days left</i>' : '') : esc(xpDecTxt(x))) + '</td></tr>' +
       (XPV.open === x.id ? '<tr><td colspan="6" style="padding:0">' + xpDetail(x) + '</td></tr>' : '');
   }).join('') + '</table>';
@@ -3039,7 +3242,7 @@ function xpDecTxt(x){ return x.status === 'Closed, did not attend' ? 'Closed: no
 function xpDetail(x){
   var open = xpIs(x, 'w'), h = '<div class="xp-d"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>' + esc(x.name) + '</b> · ' + esc(x.bsu) + ' · ' + esc(x.prog) +
     '<br><span class="cx-s">Filed ' + esc(x.filed) + ' by ' + esc(/^Programme Leader/.test(x.by) ? 'you' : 'the student') + (x.pct != null ? ' · overall ' + x.pct + '% then' : '') + (x.pctAfter != null && !open ? ' · ' + x.pctAfter + '% after' : '') + '</span></div>' +
-    (x.doc ? '<button type="button" class="btn-o" data-xdoc="' + esc(x.id) + '">📎 ' + esc(x.doc) + '</button>' : '') + '</div><q>' + esc(x.text) + '</q>';
+    '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (x.docs || (x.doc ? [x.doc] : [])).map(function(n, k){ return '<button type="button" class="btn-o" data-xdoc="' + esc(x.id) + '" data-k="' + k + '">📎 ' + esc(n === 'yes' ? 'Document ' + (k + 1) : n) + '</button>'; }).join('') + '</div></div><q>' + esc(x.text) + '</q>';
   if(!open){
     return h + '<div class="xp-step">Outcome</div><div>' + esc(xpDecTxt(x)) + (x.met ? ' · met on ' + esc(x.met) : '') + (x.decidedBy ? ' · ' + esc(x.decidedBy) : '') + '</div>' + (x.notes ? '<q>' + esc(x.notes) + '</q>' : '') +
       (x.abs.length ? '<table class="xp-t" style="margin-top:8px"><tr><th>Date</th><th>Module</th><th>Now</th></tr>' + x.abs.map(function(a){ var e = (x.excused || []).indexOf(a.sid) > -1; return '<tr><td>' + esc(a.d) + '</td><td>' + esc(a.module) + '</td><td>' + (e ? '<b style="color:#7c3aed">E</b> excused' : '<b style="color:#dc2626">A</b> not excused') + '</td></tr>'; }).join('') + '</table>' : '') + '</div>';
@@ -3054,11 +3257,28 @@ function xpDetail(x){
        '<div class="cx-s" style="margin-top:6px">The buttons unlock once step 1 is filled in. Excused = 50%. The student and parent are emailed, and it goes into the Complete Attendance Record.</div><div id="xe_' + esc(x.id) + '"></div></div>';
   return h;
 }
+// 1 Dec 2026: the documents chosen in the start form, read for sending (at most 2, PDF/JPG/PNG, 5 MB each)
+function xsDocs(){
+  var el = $('xsD'), F = el && el.files ? [].slice.call(el.files) : [];
+  if(F.length > 2) return Promise.reject(new Error('At most 2 documents.'));
+  for(var i = 0; i < F.length; i++){ if(!/\.(pdf|jpe?g|png)$/i.test(F[i].name)) return Promise.reject(new Error(F[i].name + ': only PDF, JPG or PNG.')); if(F[i].size > 5 * 1048576) return Promise.reject(new Error(F[i].name + ' is larger than 5 MB.')); }
+  return Promise.all(F.map(function(f){ return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ var d = String(r.result || ''); ok({ type: /\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : 'image/jpeg', b64: d.slice(d.indexOf(',') + 1) }); }; r.onerror = function(){ no(new Error(f.name + ' could not be read.')); }; r.readAsDataURL(f); }); }));
+}
+// 1 Dec 2026 (Saqib): single extra dates next to the From-To range (e.g. 2-3 Nov and 17 Nov)
+function xsDays(){ return [].map.call(document.querySelectorAll('#xsX input[type=date]'), function(i){ return i.value; }).filter(String); }
+document.addEventListener('click', function(e){
+  var a = e.target.closest('[data-xsadd]'); if(a){ var box = $('xsX'); if(!box || box.querySelectorAll('input').length >= 10) return;
+    var d = document.createElement('div'); d.style.cssText = 'display:flex;gap:8px;align-items:center;margin:0 0 6px;max-width:320px';
+    d.innerHTML = '<input type="date" style="flex:1"><button type="button" class="btn-o" data-xsrm="1" title="Remove this date" style="padding:4px 10px">×</button>'; box.appendChild(d); d.querySelector('input').focus(); return; }
+  var r = e.target.closest('[data-xsrm]'); if(r){ r.parentNode.remove(); return; }
+});
 function xpStartForm(){
   return '<div class="xp-d"><div class="xp-step" style="margin-top:0">Start an explanation for a student</div><div class="cx-s">For a student who comes to you in person, or tells you in advance about a planned absence. The same rules apply: meet, then decide.</div>' +
     '<div class="xp-g"><div><label>BSU ID</label><input type="text" id="xsB" maxlength="8" inputmode="numeric"></div><div><label>Explanation (required)</label><input type="text" id="xsT" maxlength="1500" placeholder="What the student told you"></div></div>' +
     '<div class="xp-g"><div><label>From</label><input type="date" id="xsF"></div><div><label>To (same date for one day)</label><input type="date" id="xsU"></div></div>' +
+    '<div id="xsX"></div><div style="margin:2px 0 8px"><button type="button" class="btn-o" data-xsadd="1" style="font-size:12.5px;padding:5px 10px">+ Add another date</button> <span class="cx-s">for single days outside the range, e.g. 17 Nov (up to 10)</span></div>' +
     '<label style="text-transform:none;font-weight:600;font-size:13px"><input type="checkbox" id="xsA"> Planned absence, told in advance (decided after the dates have passed)</label>' +
+    '<div style="margin:8px 0 2px"><label>Documents (optional, up to 2 · PDF, JPG or PNG, 5 MB each)</label><input type="file" id="xsD" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>' +
     '<div class="xp-btns"><button type="button" data-xsgo="1" style="background:var(--navy)">Start</button><button type="button" data-xstart="0" style="background:#94a3b8">Cancel</button></div><div id="xsE"></div></div>';
 }
 function xpLock(id){
@@ -3072,7 +3292,7 @@ document.addEventListener('click', function(e){
   var f = e.target.closest('[data-xf]'); if(f){ XPV.f = f.dataset.xf; XPV.open = ''; cxDraw(); return; }
   var st = e.target.closest('[data-xstart]'); if(st){ XPV.start = st.dataset.xstart === '1'; cxDraw(); return; }
   var o = e.target.closest('tr[data-xo]'); if(o){ XPV.open = XPV.open === o.dataset.xo ? '' : o.dataset.xo; cxDraw(); return; }
-  var dc = e.target.closest('[data-xdoc]'); if(dc){ toast('Opening…'); apiFetch({ action: 'tutXDoc', id: dc.dataset.xdoc }).then(function(f){ var s = atob(f.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  var dc = e.target.closest('[data-xdoc]'); if(dc){ toast('Opening…'); apiFetch({ action: 'tutXDoc', id: dc.dataset.xdoc, k: dc.dataset.k || 0 }).then(function(f){ var s = atob(f.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
       var url = URL.createObjectURL(new Blob([u], { type: f.type })), l = document.createElement('a'); l.href = url; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); })
       .catch(function(x){ if(!isOut(x)) toast(x.message || 'Could not open the document.', true); }); return; }
   var d = e.target.closest('[data-xd]'); if(d && !d.disabled){
@@ -3085,7 +3305,7 @@ document.addEventListener('click', function(e){
     return; }
   var sg = e.target.closest('[data-xsgo]'); if(sg){
     sg.disabled = true;
-    apiPost('tutXStart', { bsu: $('xsB').value, text: $('xsT').value, from: $('xsF').value, to: $('xsU').value || $('xsF').value, advance: $('xsA').checked }).then(function(r){
+    xsDocs().then(function(docs){ return apiPost('tutXStart', { bsu: $('xsB').value, text: $('xsT').value, from: $('xsF').value, to: $('xsU').value || $('xsF').value, days: xsDays(), advance: $('xsA').checked, docs: docs }); }).then(function(r){
       CX.xp.list.unshift(r.item); CX.xp.waiting = (CX.xp.waiting || 0) + 1; XPV.start = false; XPV.f = 'w'; XPV.open = r.item.id; toast('✓ ' + r.message); cxBadgeDraw(); cxDraw();
     }).catch(function(x){ if(isOut(x)) return; sg.disabled = false; $('xsE').innerHTML = '<div class="xp-err">' + esc(x.message || 'Could not start it.') + '</div>'; });
     return; }
