@@ -1064,7 +1064,7 @@ body{overflow:hidden}
 .as[data-asm]{cursor:pointer!important}.as[data-asm]:hover .n{text-decoration:underline}
 .upb.dis{opacity:.45;cursor:not-allowed}
 .asmtest{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:11px;font-weight:800;padding:4px 10px}
-.nslist{margin:8px 0 12px;padding:0;list-style:none;columns:2 300px;column-gap:28px;border-top:1px solid #e2e8f0}.nslist li{break-inside:avoid;display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid #e2e8f0;font-size:13.5px;color:#0f172a}.nslist li i{font-style:normal;color:#94a3b8;font-size:12px;min-width:22px;text-align:right}.nslist li b{font-weight:600;flex:1}.nslist li small{color:#64748b;font-family:var(--mono);font-size:12px}
+.nslist{margin:8px 0 12px;padding:0;list-style:none;columns:2 300px;column-gap:28px;border-top:1px solid #e2e8f0}.nslist li{break-inside:avoid;display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid #e2e8f0;font-size:13.5px;color:#0f172a}.nslist li i{font-style:normal;color:#94a3b8;font-size:12px;min-width:22px;text-align:right}.nslist li b{font-weight:600;flex:1}.nslist li small{color:#64748b;font-family:var(--mono);font-size:12px}.nslist li em{font-style:normal;font-size:11.5px;padding:2px 8px;background:#f1f5f9;color:#334155;white-space:nowrap}.nslist li em.no{background:#fef2f2;color:#b91c1c}.nslist li em.ok{background:#f0fdf4;color:#15803d}.nshd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;font-size:11.5px;color:#64748b}
 .nsbtns{display:flex;gap:8px;flex-wrap:wrap}.btn-p.red{background:#dc2626;border-color:#dc2626}
 .nshist{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px;font-size:11.5px;color:var(--ink2)}.nshist div{padding:2px 0}
 .empty-s{background:#fff;border:1px dashed var(--line2);padding:24px;text-align:center;color:var(--ink2)}
@@ -1632,6 +1632,23 @@ function asmLoad(){
     ASM = d; asmDraw(); })
     .catch(function(e){ if(isOut(e)) return; $('asmMain').innerHTML = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button></div><div class="empty-s">' + esc(e.message) + ' <button class="btn-o" type="button" data-asmretry>Retry</button></div>'; });
 }
+// 1 Dec 2026: ULTRA / Minerva access beside each non-submitter, and the list as a PDF
+function uaCls(v){ v = String(v || '').trim(); return /^clear\.?$/i.test(v) ? 'ok' : 'no'; }   // column N holds "Clear." or "Pls see Accounts!", shown as written
+function nsPdf(re){
+  var A = ASM; if(!A) return;
+  var L = A.rows.filter(function(r){ return re ? r.sub === 'RE_NOT_SUBMITTED' : (r.mark == null ? r.sub === 'NOT_SUBMITTED' : r.grade === 'NS' && !/^RE_/.test(r.sub)); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  var logo = new URL('bsu-logo.png', location.href).href, today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(('Non_submitters_' + A.module + '_SA' + A.sa).replace(/[^A-Za-z0-9]+/g, '_')) + '</title><style>@page{size:A4;margin:14mm}body{font-family:Calibri,Arial,sans-serif;color:#1F2933;margin:0}' +
+    '.top{display:flex;gap:16px;align-items:center;margin-bottom:12px}.top img{height:70px}.r{border-left:2px solid #20304D;padding-left:14px}.lab{font:700 9px Consolas,monospace;letter-spacing:.08em;color:#1667A5}.ti{font:700 22px Bahnschrift,Arial;color:#20304D}.sub{color:#1667A5;font-size:13px}' +
+    '.k{display:grid;grid-template-columns:repeat(4,1fr);background:#F2F5F8;padding:8px 10px;gap:10px;margin:10px 0 14px}.k span{display:block;font:9px Consolas,monospace;color:#777;text-transform:uppercase}.k b{color:#20304D;font-size:12px}' +
+    'table{width:100%;border-collapse:collapse;font-size:12px}th{background:#20304D;color:#fff;text-align:left;padding:6px 8px;font-size:10.5px;letter-spacing:.04em}td{padding:6px 8px;border-bottom:1px solid #C9D3DD}td.n{color:#94a3b8;width:28px;text-align:right}td.i{font-family:Consolas,monospace}.f{margin-top:18px;font-size:10px;color:#777;border-top:1px solid #C9D3DD;padding-top:6px}</style></head><body>' +
+    '<div class="top"><img src="' + logo + '"><div class="r"><div class="lab">BATH SPA UNIVERSITY – RAK CAMPUS · CONFIDENTIAL</div><div class="ti">' + (re ? 'Re-assessment non-submitters' : 'Non-submitters') + '</div><div class="sub">' + esc(A.module) + ' · SA' + A.sa + ' · ' + esc(A.title) + '</div></div></div>' +
+    '<div class="k"><div><span>Deadline</span><b>' + esc(fmtD(A.deadline)) + '</b></div><div><span>Enrolled</span><b>' + A.rows.length + '</b></div><div><span>Not submitted</span><b>' + L.length + '</b></div><div><span>Printed</span><b>' + esc(today) + '</b></div></div>' +
+    '<table><tr><th></th><th>NAME</th><th>BSU ID</th><th>ULTRA ACCESS</th></tr>' + L.map(function(r, j){ return '<tr><td class="n">' + (j + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td class="i">' + esc(r.id) + '</td><td>' + esc(r.ua || 'Not in the Accounts file') + '</td></tr>'; }).join('') + '</table>' +
+    '<div class="f">From the saved submission status in CampusCore. Confidential: for staff use only.</div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+  var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to download the PDF.', true); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
 function asmLast(what){ var L = (ASM.log || []).filter(function(x){ return x.what === what; }); return L.length ? L[0] : null; }
 function asmDraw(){
   var A = ASM, rows = A.rows, c = { A: 0, B: 0, C: 0, D: 0, F: 0, NS: 0 }, sum = 0, nm = 0, marked = rows.filter(function(r){ return r.mark != null; });
@@ -1654,15 +1671,20 @@ function asmDraw(){
       u(' re', '📋', 'Upload Re-Assessment Marks', 'remarks', 'Capped at 40 · blank = 0 · no emails', st('Re-assessment marks'), noRe) + '</div>' +
     '<div class="pnote">Marks are never emailed from here: the Programme Leader sends the results. Every upload is checked before saving and recorded with your name.</div></div></div>';
   // notices
-  function notices(re, list, kinds){
-    var label = re ? 'Re-assessment non-submitters' : 'Non-submitters', sent = (A.log || []).filter(function(x){ return kinds.some(function(k){ return x.what === k[2]; }); });
-    return '<div class="ac"><div class="acb"><div class="gbt"><b>' + (re ? '🔄 ' : '✉️ ') + label + ' · ' + list.length + '</b><span style="font-size:12px;color:var(--ink2)">From the saved ' + (re ? 're-assessment ' : '') + 'submission report · each gets the notice, parent copied</span></div>' +
-      (list.length ? '<ol class="nslist">' + list.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(r, j){ return '<li><i>' + (j + 1) + '</i><b>' + esc(r.name) + '</b><small>' + esc(r.id) + '</small></li>'; }).join('') + '</ol>' +
-        '<div class="nsbtns">' + kinds.map(function(k){ return '<button type="button" class="' + k[3] + '" data-asmnotice="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' : '<div class="pnote">Nobody: everyone in the report submitted.</div>') +
+  function notices(re, list, kinds, closedAt){
+    var NAMES = re ? ['Re-Assessment 2-Day Extension Notice', 'Re-Assessment Closed Notice'] : ['2-Day Extension Notice', 'Assessment Closed Notice'];
+    var label = closedAt ? (re ? 'Did not submit the re-assessment' : 'Did not submit') : re ? 'Re-assessment non-submitters' : 'Non-submitters', sent = (A.log || []).filter(function(x){ return NAMES.indexOf(x.what) > -1; });
+    if(closedAt) kinds = [];      // 1 Dec 2026: once closed, the list stays here to read and print (with the notices already sent); no more notices
+    return '<div class="ac"><div class="acb"><div class="gbt"><b>' + (re ? '🔄 ' : '✉️ ') + label + ' · ' + list.length + '</b><span style="font-size:12px;color:var(--ink2)">' + (closedAt ? '🔒 ' + esc(closedAt) : 'From the saved ' + (re ? 're-assessment ' : '') + 'submission report · each gets the notice, parent copied') + '</span></div>' +
+      (list.length ? '<div class="nshd"><span>Name · BSU ID · Ultra access</span><button type="button" class="btn-o" style="padding:4px 12px;font-size:12px" data-nspdf="' + (re ? 're' : 'n') + '">⬇ PDF</button></div><ol class="nslist">' + list.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(r, j){ return '<li><i>' + (j + 1) + '</i><b>' + esc(r.name) + '</b><small>' + esc(r.id) + '</small><em class="' + uaCls(r.ua) + '">' + esc(r.ua || 'Not in the Accounts file') + '</em></li>'; }).join('') + '</ol>' +
+        (kinds.length ? '<div class="nsbtns">' : '<div>') + kinds.map(function(k){ return '<button type="button" class="' + k[3] + '" data-asmnotice="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' : '<div class="pnote">Nobody: everyone in the report submitted.</div>') +
       (sent.length ? '<div class="nshist">' + sent.map(function(x){ return '<div>' + esc(x.at) + ' · <b>' + esc(x.what) + '</b> · ' + x.count + ' student' + (x.count === 1 ? '' : 's') + ' · ' + esc(x.by) + (/TEST/.test(x.details) ? ' · <i>test</i>' : '') + '</div>'; }).join('') + '</div>' : '') + '</div></div>';
   }
-  if(!has && (notSub.length || subd.length)) h += notices(false, notSub, [['2day', '✉ Send 2-Day Extension Notice', '2-Day Extension Notice', 'btn-o'], ['closed', '🔒 Close the assessment · send Closed Notice', 'Assessment Closed Notice', 'btn-p red']]);
-  if(rows.some(function(r){ return /^RE_/.test(r.sub); })) h += notices(true, reNot, [['re2day', '✉ Send Re-Assessment 2-Day Extension Notice', 'Re-Assessment 2-Day Extension Notice', 'btn-o'], ['reclosed', '🔒 Close the re-assessment · send Closed Notice', 'Re-Assessment Closed Notice', 'btn-p red']]);
+  var clN = asmLast('Assessment Closed Notice'), clR = asmLast('Re-Assessment Closed Notice');
+  var closedAt = has ? 'Marks are in · ' + rows.filter(function(r){ return r.grade === 'NS'; }).length + ' saved as 0, not submitted' : (clN || /^(m|md|r)$/.test(M.k)) ? 'Assessment closed' + (clN ? ' on ' + clN.at : '') : '';
+  if(has){ var nsL = rows.filter(function(r){ return r.grade === 'NS' && !/^RE_/.test(r.sub); }); if(nsL.length) h += notices(false, nsL, [], closedAt); }   // after the marks: who did not submit stays visible
+  else if(notSub.length || subd.length) h += notices(false, notSub, [['2day', '✉ Send 2-Day Extension Notice', '2-Day Extension Notice', 'btn-o'], ['closed', '🔒 Close the assessment · send Closed Notice', 'Assessment Closed Notice', 'btn-p red']], closedAt);
+  if(rows.some(function(r){ return /^RE_/.test(r.sub); })) h += notices(true, reNot, [['re2day', '✉ Send Re-Assessment 2-Day Extension Notice', 'Re-Assessment 2-Day Extension Notice', 'btn-o'], ['reclosed', '🔒 Close the re-assessment · send Closed Notice', 'Re-Assessment Closed Notice', 'btn-p red']], clR ? 'Re-assessment closed on ' + clR.at : '');
   // gradebook in three bands
   if(has){
     var R = marked.slice().sort(function(a, b){ return b.mark - a.mark || (a.name < b.name ? -1 : 1); }), tot = R.length, fails = R.filter(function(r){ return r.re; });
@@ -1877,6 +1899,7 @@ var ASM_NL = { '2day': ['2-Day Extension Notice', 'They are told they may submit
 $('asmMain').addEventListener('click', function(e){
   if(e.target.closest('[data-asmback]')){ go('dash'); return; }
   if(e.target.closest('[data-asmretry]')){ asmLoad(); return; }
+  var pd = e.target.closest('[data-nspdf]'); if(pd){ nsPdf(pd.dataset.nspdf === 're'); return; }
   var b = e.target.closest('[data-asmnotice]'); if(!b || !ASM) return;
   if(ASM._copy){ toast('Loading the latest from CampusCore. Please try again in a moment.'); return; }
   var k = b.dataset.asmnotice, re = /^re/.test(k), list = ASM.rows.filter(function(r){ return re ? r.sub === 'RE_NOT_SUBMITTED' : (r.mark == null && r.sub === 'NOT_SUBMITTED'); });
