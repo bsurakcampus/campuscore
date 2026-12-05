@@ -1397,6 +1397,19 @@ body{overflow:hidden}
 .lk12{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#1667A5;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:.3px}
 .lk12:hover{background:#20304D}
 #srPrint,#stPrint{background:#DCEBF7!important;color:#20304D!important;border:1px solid #1667A5!important;font-weight:700}
+/* 3 Dec 2026: programme page, module grid by year, register year rows, weekly timetable */
+.yh13{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px}.yh13 b{font:700 15px "Chakra Petch",sans-serif;color:#0f1f3d;letter-spacing:.3px}.yh13 small{color:#64748b;font-size:12px}
+.mg13{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mg13 .mod{margin:0}
+.mg13 .mod-h{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px}.mg13 .mod-h .hc{margin:0;text-align:left}
+.mg13 .subs{display:grid;grid-template-columns:1fr;gap:6px}.mg13 .sub{width:auto!important;min-width:0!important;max-width:none!important}
+.mg13 .as .n{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
+.tu13{display:block;font-size:11.5px;color:#334155;margin-top:2px;font-weight:600}
+tr.yr13 td{background:#eef2f7;font:700 12px "Chakra Petch",sans-serif;color:#0f1f3d;letter-spacing:.4px;padding:7px 12px}
+.ttb13{display:flex;gap:6px;align-items:center;margin:10px 0}.gt13{border:1px solid #cbd5e1;background:#fff;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}.gt13.on{background:#0f1f3d;color:#fff;border-color:#0f1f3d}
+.tt13{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}.tt13 th{background:#0f1f3d;color:#fff;font-size:12px;padding:8px;text-align:left}.tt13 th.t,.tt13 td.t{width:84px}
+.tt13 td{border:1px solid #e2e8f0;vertical-align:top;height:60px;padding:4px}.tt13 td.t{font:700 11px monospace;color:#475569;background:#f8fafc}
+.tb13{border-left:4px solid #2563eb;background:#eff6ff;padding:5px 7px;font-size:11.5px;margin-bottom:4px;line-height:1.35}.tb13.we{border-color:#d97706;background:#fffbeb}.tb13 b{display:block;font-size:12px;color:#0f1f3d}.tb13 span{color:#475569}
+@media (max-width:1250px){.mg13{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -3695,7 +3708,7 @@ function findBox(inp, sug){
   box.onclick = function(e){ var b = e.target.closest('[data-id]'); if(b) openRec(b.dataset.id); };
 }
 // ---------------------------------------------------------------- Programmes (25 Nov 2026, as in Admin mock v11)
-var PGC = ['#1e40af', '#065f46', '#6b21a8', '#9a3412', '#0e7490', '#9d174d', '#3f6212', '#7c2d12', '#1e3a8a', '#4c1d95'], PGCUR = null, PGT = 'stu';
+var PGC = ['#1e40af', '#065f46', '#6b21a8', '#9a3412', '#0e7490', '#9d174d', '#3f6212', '#7c2d12', '#1e3a8a', '#4c1d95'], PGCUR = null, PGT = 'mod';
 function pcl(v){ return v == null ? 'gr' : v < 70 ? 'lo' : v < 85 ? 'md' : 'hi'; }
 function pct(v){ return v == null ? '<span class="pc11 gr">–</span>' : '<span class="pc11 ' + pcl(v) + '">' + v + '%</span>'; }
 async function drawProgs(fresh){
@@ -4048,7 +4061,10 @@ var XPA = { f: 'w', open: '', start: false, prog: '' };
 drawProg = function(){
   var D = CACHE.pg[PGCUR], box = $('pg-progs'), h = '';
   var REGS = []; D.modules.forEach(function(m){ (m.regs || []).forEach(function(g){ REGS.push({ m: m, g: g }); }); });   // 2 Dec 2026: one register per module and tutor
-  var tabs = [['stu', 'Students', D.students.length], ['reg', 'Attendance register', REGS.length], ['risk', 'Need action', (D.risk || []).length], ['grp', 'Groups & timetable', D.groups.length], ['mod', 'Modules & assessments', D.modules.length], ['xp', 'Explanations', D.xwait || 0]];
+  // 3 Dec 2026 (Saqib): Modules & assessments first, register and timetable by year
+  REGS.sort(function(a, b){ return (pgYearKey(a.m) - pgYearKey(b.m)) || (a.m.module < b.m.module ? -1 : a.m.module > b.m.module ? 1 : 0) || (a.g.tutor < b.g.tutor ? -1 : 1); });
+  if(PGT === 'grp') PGT = 'tt';
+  var tabs = [['mod', 'Modules & assessments', D.modules.length], ['stu', 'Students', D.students.length], ['reg', 'Attendance register', REGS.length], ['risk', 'Need action', (D.risk || []).length], ['tt', 'Timetable', (D.groups || []).length], ['xp', 'Explanations', D.xwait || 0]];
   if(PGT === 'stu'){
     // 2 Dec 2026 (Saqib): Campus registration · Ultra registration (Records) · Attendance · money · Ultra access (receivable file) last
     h = '<table class="tbl"><tr><th>Student</th><th>BSU ID</th><th>Year · group</th><th>Campus registration</th><th title="Records: Ultra Registration">Ultra registration</th><th class="n">Attendance</th>' + (D.money ? '<th class="n">Current due</th><th class="n">Outstanding</th>' : '') + '<th title="From the receivable file">Ultra access</th></tr>' + D.students.map(function(s){
@@ -4068,15 +4084,12 @@ drawProg = function(){
     var noRegs = D.modules.length && !D.modules.some(function(m){ return m.regs; });
     h = '<div class="inf12"><b>Attendance register</b> · the same register the tutor sees: choose a module, then a group (Weekday, Weekend) or All. Click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
       (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? '<table class="tbl"><tr><th>Module</th><th>Tutor</th><th>Groups</th><th class="n">Students</th><th class="n">Attn</th><th></th></tr>' + REGS.map(function(x, i){
-        return '<tr class="ck" data-reg="' + i + '"><td><b>' + esc(x.m.module) + '</b></td><td>' + esc(x.g.tutor) + '</td><td style="font-size:12px">' + esc(x.g.groups) + '</td><td class="n">' + x.m.n + '</td><td class="n">' + pct(x.m.att) + '</td><td><span class="apl ok">Open register →</span></td></tr>'; }).join('') + '</table>' : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
-  } else if(PGT === 'grp'){
-    h = D.groups.length ? '<table class="tbl"><tr><th>Group</th><th class="n">Students</th><th class="n">Modules</th><th>Days and times</th><th>Rooms</th><th class="n">Attendance</th></tr>' + D.groups.map(function(g){
-      return '<tr><td><b>' + esc(g[0]) + '</b></td><td class="n">' + g[1] + '</td><td class="n">' + g[2] + '</td><td>' + esc(g[3] || '–') + '</td><td>' + esc(g[4] || '–') + '</td><td class="n">' + pct(g[5]) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">No timetable groups found for this programme.</div>';
+        var yk = pgYearKey(x.m), hd = (i === 0 || pgYearKey(REGS[i - 1].m) !== yk) ? '<tr class="yr13"><td colspan="6">' + esc(pgYearName(yk)) + '</td></tr>' : '';
+        return hd + '<tr class="ck" data-reg="' + i + '"><td><b>' + esc(x.m.module) + '</b></td><td>' + esc(x.g.tutor) + '</td><td style="font-size:12px">' + esc(x.g.groups) + '</td><td class="n">' + x.m.n + '</td><td class="n">' + pct(x.m.att) + '</td><td><span class="apl ok">Open register →</span></td></tr>'; }).join('') + '</table>' : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
+  } else if(PGT === 'tt'){
+    h = pgTimetable(D);
   } else if(PGT === 'mod'){
-    h = D.modules.length ? '<table class="tbl"><tr><th>Module</th><th>Year</th><th>Tutor</th><th>Groups</th><th class="n">Students</th><th class="n">Attn</th><th>Assessments (in date order)</th><th>Weights</th></tr>' + D.modules.map(function(m){
-      var A = m.asm.map(function(a){ return '<div class="as11"><b>' + esc(a.sa) + ' ' + a.weight + '%</b> ' + esc(a.title) + ' · ' + esc(dmy(a.deadline)) + ' <span class="st11">' + esc(a.st || '') + '</span></div>'; }).join('') || '–';
-      var W = m.wsum === 100 ? '<span class="apl ok">100% set</span>' : m.wsum ? '<span class="apl mid">' + m.wsum + '% set</span>' : '<span class="apl no">None yet</span>';
-      return '<tr><td><b>' + esc(m.module) + '</b></td><td>' + esc(m.years || '–') + '</td><td>' + esc(m.tutors) + '</td><td style="font-size:12px">' + esc(m.groups) + '</td><td class="n">' + m.n + '</td><td class="n">' + pct(m.att) + '</td><td style="font-size:12px">' + A + '</td><td>' + W + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">No modules on the timetable for this programme.</div>';
+    h = pgModules(D);
   } else {
     h = '<div class="axp" id="pgXp"><div class="spempty">Loading the explanations…</div></div>';
   }
@@ -4087,6 +4100,7 @@ drawProg = function(){
   box.querySelectorAll('[data-pt]').forEach(function(b){ b.onclick = function(){ PGT = b.dataset.pt; XPA.open = ''; XPA.f = 'w'; drawProg(); }; });
   box.querySelectorAll('tr[data-id]').forEach(function(tr){ tr.onclick = function(){ openRec(tr.dataset.id); }; });
   box.querySelectorAll('tr[data-reg]').forEach(function(tr){ tr.onclick = function(){ var x = REGS[+tr.dataset.reg]; regOpen(D.name, x.m.module, x.g); }; });
+  pgWire(box, D);
   var cv = $('rkCsv'); if(cv) cv.onclick = function(){ csvDownload('Students at risk - ' + D.name + '.csv', [['BSU ID', 'Name', 'Year and group', 'Overall %', 'Band', 'Explanation', 'Student phone', 'Parent phone', 'Student email', 'Parent email']].concat((D.risk || []).map(function(r){ return [r[0], r[1], r[2], r[3], BANDN[r[4]], r[5], r[6], r[7], r[8], r[9]]; }))); };
   if(PGT === 'xp'){ XPA.prog = D.name; xpLoad('pgXp'); }
 };
@@ -5260,6 +5274,81 @@ admMap = (function(orig){ return function(p){ var q = orig(p); return q.action =
 apiPost = (function(orig){ return function(a, b){ return a === 'tutAttEdit' ? orig('admAttEdit', Object.assign({}, b, { t: REGT })) : orig(a, b); }; })(apiPost);
 go = (function(orig){ return function(p){ orig(p); if(p === 'mod'){ $('main').classList.add('modmode'); document.querySelectorAll('.snav .nav[data-k]').forEach(function(b){ b.classList.toggle('on', b.dataset.k === 'progs'); }); } }; })(go);
 $('modBack').onclick = function(){ PGT = 'reg'; go('progs'); if(REGP) openProg(REGP); };
+
+// ---------------------------------------------------------------- 3 Dec 2026 (Saqib): programme page, Modules & assessments and Timetable
+function pgYearKey(m){ var y = String(m.years || ''), n = (y.match(/(\d)/) || [])[1]; if(n != null) return +n; return /F/.test(y) || (m.regs || []).some(function(g){ return /^F /.test(g.groups || ''); }) ? 0 : 9; }
+function pgYearName(k){ return k === 0 ? 'FOUNDATION' : k === 9 ? 'OTHER' : 'YEAR ' + k; }
+var PGRUNS = [], PGTTY = '';
+// The tutors' own module card, one per module and tutor, three to a row, grouped by year
+function pgModules(D){
+  if(!D.modules.length) return '<div class="empty">No modules found for this programme.</div>';
+  if(!D.modules.some(function(m){ return m.regs && m.regs.length && m.regs[0].cls; })) return '<div class="empty">Please press ↻ Refresh to load the module cards.</div>';
+  PGRUNS = [];
+  var by = {};
+  D.modules.forEach(function(m){ (m.regs && m.regs.length ? m.regs : [null]).forEach(function(g){ var k = pgYearKey(m); (by[k] = by[k] || []).push({ m: m, g: g }); }); });
+  var h = '<div class="inf12"><b>Modules & assessments</b> · the module cards the tutors see, one per module and tutor. Click a module or a group to open its register. Assessment cards open in the Tutor Portal for now: adding and changing them from here comes next.</div>';
+  Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k){
+    var L = by[k].sort(function(a, b){ return a.m.module < b.m.module ? -1 : a.m.module > b.m.module ? 1 : 0; });
+    h += '<div class="yh13"><b>' + pgYearName(k) + '</b><small>' + L.length + ' module card' + (L.length === 1 ? '' : 's') + '</small></div><div class="mg13">' + L.map(function(x){
+      var g = x.g, i = PGRUNS.length;
+      if(!g){ PGRUNS.push(null); return '<div class="mod"><div class="mod-h c0"><div><a class="mn">' + esc(x.m.module) + '</a><span class="hs">' + esc(x.m.groups || '') + '</span></div></div><div class="asl"><div class="spempty" style="padding:10px;font-size:12px">Not set up for this semester yet (no module run).</div></div></div>'; }
+      var gs = []; (g.cls || []).forEach(function(c){ c.groups.forEach(function(q){ if(gs.indexOf(q) < 0) gs.push(q); }); });
+      var run = { module: x.m.module, runId: g.runId, groups: gs, students: (g.cls || []).reduce(function(t, c){ return t + (c.count || 0); }, 0), classes: g.cls, assessments: g.asm || [], weightSet: g.ws || 0, _g: g, _m: x.m };
+      PGRUNS.push(run);
+      var c = modCard(run, i);
+      return c.replace('<span class="hs">', '<span class="tu13">👤 ' + esc(g.tutor) + '</span><span class="hs">');
+    }).join('') + '</div>';
+  });
+  return '<div id="pgMods">' + h + '</div>';
+}
+// Weekly timetable, Monday to Sunday, from the timetable sheet
+function pgTimeMin(t){ var m = String(t || '').match(/(\d{1,2})[:.](\d{2})/); if(!m) return 9999; var hh = +m[1]; if(hh < 8) hh += 12; return hh * 60 + (+m[2]); }
+function pgTimetable(D){
+  var T = D.tt;
+  if(!T) return '<div class="empty">Please press ↻ Refresh to load the timetable.</div>';
+  if(!T.length) return '<div class="empty">No classes on the timetable for this programme.</div>';
+  var days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], yrs = {};
+  T.forEach(function(x){ String(x.y || '').split(',').forEach(function(y){ if(y) yrs[y] = 1; }); });
+  var YL = Object.keys(yrs).sort(function(a, b){ return (a === 'F' ? 0 : +a.slice(1)) - (b === 'F' ? 0 : +b.slice(1)); });
+  if(PGTTY && !yrs[PGTTY]) PGTTY = '';
+  var L = T.filter(function(x){ return !PGTTY || String(x.y).split(',').indexOf(PGTTY) > -1; });
+  var dayOf = function(d){ var k = String(d).slice(0, 3).toLowerCase(); for(var i = 0; i < 7; i++) if(days[i].slice(0, 3).toLowerCase() === k) return days[i]; return ''; };
+  var times = {}; L.forEach(function(x){ times[x.t] = 1; });
+  var TL = Object.keys(times).sort(function(a, b){ return pgTimeMin(a) - pgTimeMin(b); });
+  var cell = {}; L.forEach(function(x){ var k = dayOf(x.d) + '|' + x.t; (cell[k] = cell[k] || []).push(x); });
+  var used = days.filter(function(d){ return TL.some(function(t){ return cell[d + '|' + t]; }); });
+  var bar = '<div class="ttb13"><button type="button" class="gt13' + (!PGTTY ? ' on' : '') + '" data-tty="">All years</button>' + YL.map(function(y){ return '<button type="button" class="gt13' + (PGTTY === y ? ' on' : '') + '" data-tty="' + y + '">' + (y === 'F' ? 'Foundation' : 'Year ' + y.slice(1)) + '</button>'; }).join('') +
+    '<span style="flex:1"></span><button type="button" class="btn" id="ttPdf">⬇ Download timetable (PDF)</button></div>';
+  var grid = '<table class="tt13"><tr><th class="t">Time</th>' + days.map(function(d){ return '<th>' + d + '</th>'; }).join('') + '</tr>' + TL.map(function(t){
+    return '<tr><td class="t">' + esc(t) + '</td>' + days.map(function(d){ return '<td>' + (cell[d + '|' + t] || []).sort(function(a, b){ return a.g < b.g ? -1 : 1; }).map(function(x){
+      return '<div class="tb13' + (/weekend/i.test(x.g) ? ' we' : '') + '"><b>' + esc(x.m) + '</b><span>' + esc(x.g) + (x.tu ? ' · ' + esc(x.tu) : '') + (x.r ? '<br>' + esc(x.r) : '') + '</span></div>'; }).join('') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  PGTT = { name: D.name, year: PGTTY, grid: grid };
+  return bar + grid + '<p class="inf11">Blue = weekday groups · amber = weekend groups. From the timetable sheet. ' + (used.length < 7 ? 'No classes on ' + days.filter(function(d){ return used.indexOf(d) < 0; }).join(', ') + '.' : '') + '</p>';
+}
+var PGTT = null;
+function pgTtPdf(){
+  if(!PGTT) return;
+  var logo = new URL('bsu-logo.png', location.href).href, today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(('Timetable_' + PGTT.name + (PGTT.year ? '_' + PGTT.year : '')).replace(/[^A-Za-z0-9]+/g, '_')) + '</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,sans-serif;color:#1f2937;margin:0}' +
+    '.top{display:flex;gap:14px;align-items:center;margin-bottom:10px}.top img{height:56px}.top b{display:block;font-size:17px;color:#20304D}.top small{color:#666;font-size:11px}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#20304D;color:#fff;font-size:10px;padding:5px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border:1px solid #d6dde6;vertical-align:top;padding:3px;font-size:9px}td.t,th.t{width:62px;font-weight:700}' +
+    '.tb13{border-left:3px solid #2563eb;background:#eff6ff;padding:3px 5px;margin-bottom:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tb13.we{border-color:#d97706;background:#fffbeb}.tb13 b{display:block;font-size:9.5px;color:#20304D}.tb13 span{color:#475569}</style></head><body>' +
+    '<div class="top"><img src="' + logo + '"><div><b>' + esc(PGTT.name) + ' · Timetable' + (PGTT.year ? ' · ' + (PGTT.year === 'F' ? 'Foundation' : 'Year ' + PGTT.year.slice(1)) : '') + '</b><small>Monday to Sunday · ' + esc(today) + '</small></div></div>' + PGTT.grid +
+    '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+  var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to download the PDF.', true); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+function pgWire(box, D){
+  box.querySelectorAll('[data-tty]').forEach(function(b){ b.onclick = function(){ PGTTY = b.dataset.tty; drawProg(); }; });
+  var tp = $('ttPdf'); if(tp) tp.onclick = pgTtPdf;
+  var pm = $('pgMods'); if(!pm) return;
+  pm.addEventListener('click', function(e){
+    if(e.target.closest('[data-asm],[data-add],[data-ed],[data-del],[data-st]')){ e.preventDefault(); e.stopPropagation(); toast('Assessment cards are changed in the Tutor Portal for now. Doing it from here is the next step.'); return; }
+    var r = e.target.closest('[data-run]'); if(!r) return;
+    var run = PGRUNS[+r.dataset.run]; if(!run) return;
+    regOpen(D.name, run.module, run._g);
+  });
+}
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
