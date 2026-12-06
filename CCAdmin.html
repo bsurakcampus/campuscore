@@ -1398,18 +1398,31 @@ body{overflow:hidden}
 .lk12:hover{background:#20304D}
 #srPrint,#stPrint{background:#DCEBF7!important;color:#20304D!important;border:1px solid #1667A5!important;font-weight:700}
 /* 3 Dec 2026: programme page, module grid by year, register year rows, weekly timetable */
-.yh13{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px}.yh13 b{font:700 15px "Chakra Petch",sans-serif;color:#0f1f3d;letter-spacing:.3px}.yh13 small{color:#64748b;font-size:12px}
+.yh13{display:flex;align-items:baseline;gap:12px;margin:20px 0 10px;background:#1d4ed8;border-left:6px solid #0f1f3d;padding:9px 14px}.yh13 b{font:700 15px "Chakra Petch",sans-serif;color:#fff;letter-spacing:.8px}.yh13 small{color:#dbeafe;font-size:12px}
 .mg13{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mg13 .mod{margin:0}
 .mg13 .mod-h{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px}.mg13 .mod-h .hc{margin:0;text-align:left}
 .mg13 .subs{display:grid;grid-template-columns:1fr;gap:6px}.mg13 .sub{width:auto!important;min-width:0!important;max-width:none!important}
 .mg13 .as .n{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
 .tu13{display:block;font-size:11.5px;color:#334155;margin-top:2px;font-weight:600}
-tr.yr13 td{background:#eef2f7;font:700 12px "Chakra Petch",sans-serif;color:#0f1f3d;letter-spacing:.4px;padding:7px 12px}
+tr.yr13 td{background:#1d4ed8;font:700 13px "Chakra Petch",sans-serif;color:#fff;letter-spacing:.8px;padding:9px 14px;border-left:6px solid #0f1f3d}   /* 5 Dec 2026: a strong blue year ribbon */
 .ttb13{display:flex;gap:6px;align-items:center;margin:10px 0}.gt13{border:1px solid #cbd5e1;background:#fff;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}.gt13.on{background:#0f1f3d;color:#fff;border-color:#0f1f3d}
 .tt13{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}.tt13 th{background:#0f1f3d;color:#fff;font-size:12px;padding:8px;text-align:left}.tt13 th.t,.tt13 td.t{width:84px}
 .tt13 td{border:1px solid #e2e8f0;vertical-align:top;height:60px;padding:4px}.tt13 td.t{font:700 11px monospace;color:#475569;background:#f8fafc}
 .tb13{border-left:4px solid #2563eb;background:#eff6ff;padding:5px 7px;font-size:11.5px;margin-bottom:4px;line-height:1.35}.tb13.we{border-color:#d97706;background:#fffbeb}.tb13 b{display:block;font-size:12px;color:#0f1f3d}.tb13 span{color:#475569}
 @media (max-width:1250px){.mg13{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 7 Dec 2026 (Saqib): programmes three to a row; module and register cards; left-aligned tables; staff week */
+.adm .pg11{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pcx12 .bd12{white-space:nowrap}
+#pg-progs .tbl th,#pg-progs .tbl td,#pg-progs .tbl th.n,#pg-progs .tbl td.n{text-align:left!important}
+.tu13{display:block;font-size:12px;font-weight:600;opacity:.95;margin-top:4px}
+.wt14{font-size:11.5px;color:#64748b;font-weight:700;padding:6px 4px 2px}.wt14.ok{color:#15803d}
+.rgl14{display:grid;grid-template-columns:1fr;gap:6px;padding:10px}
+.rg14{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 12px;background:#fff;border:1px solid #dbe3ee;border-top:3px solid #2563eb;font-size:12px;color:#334155}
+.rg14.we{border-top-color:#d97706}.rg14:hover{box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.rg14 b{grid-column:1;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#1d4ed8}.rg14.we b{color:#b45309}
+.rg14 b i{font-style:normal;font-size:9.5px;border:1px solid currentColor;padding:0 4px;margin-left:4px}
+.rg14 span{grid-column:1}.rg14 em{grid-column:2;grid-row:1/4;align-self:center;font-style:normal;font-weight:700;color:#15803d;white-space:nowrap}
+.st14{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 12px}.st14 div{background:#eff6ff;border-left:4px solid #1d4ed8;padding:8px 12px;font-size:12px;color:#334155}.st14 b{display:block;font-size:22px;color:#1e3a8a}
 </style>
 </head>
 <body>
@@ -4053,10 +4066,18 @@ drawProgs = (function(orig){ return async function(fresh){
   document.querySelectorAll('#pg-progs .pg11 .pc').forEach(function(c){
     var p = CACHE.pgs.progs.filter(function(x){ return x.name === c.dataset.pn; })[0]; if(!p || c.querySelector('.pcx12')) return;
     var b = p.bands || {}, lo = c.querySelector('.pgb div:last-child'); if(lo) lo.innerHTML = '<b class="r">' + p.lo + '</b>need action';
-    var d = document.createElement('div'); d.className = 'pcx12'; d.innerHTML = '<span class="bd12 A">' + (b.A || 0) + '</span><span class="bd12 R">' + (b.R || 0) + '</span><span class="bd12 F">' + (b.F || 0) + '</span><span>Explanations waiting <b>' + (p.xwait || 0) + '</b></span>'; c.appendChild(d);
+    var d = document.createElement('div'); d.className = 'pcx12'; d.innerHTML = '<span class="bd12 A" title="60-69% overall">Amber ' + (b.A || 0) + '</span><span class="bd12 R" title="50-59% overall">Red ' + (b.R || 0) + '</span><span class="bd12 F" title="below 50% overall">Formal ' + (b.F || 0) + '</span><span>Explanations waiting <b>' + (p.xwait || 0) + '</b></span>'; c.appendChild(d);
   });
-  var pp = document.querySelector('#pg-progs .hrow p'); if(pp) pp.textContent = 'All programmes this semester · click one to open it · need action = below 70% overall (amber, red, formal)';
+  pgOrder();
+  var pp = document.querySelector('#pg-progs .hrow p'); if(pp) pp.textContent = 'Undergraduate programmes this semester · click one to open it · need action = below 70% overall: amber 60-69%, red 50-59%, formal below 50%';
 }; })(drawProgs);
+// 7 Dec 2026 (Saqib): Business first, then Creative Computing, Cyber Security, Creative Media, then Psychology; three to a row.
+// Postgraduate and IFY programmes are not shown for now (no attendance data yet).
+function pgRank(n){ n = String(n || ''); if(/\b(MBA|MSc|MA|IFY)\b/.test(n) || /master|foundation year/i.test(n)) return -1;
+  return /accounting/i.test(n) ? 1 : /marketing/i.test(n) ? 2 : /hrm|human/i.test(n) ? 3 : /business/i.test(n) ? 4 : /computing/i.test(n) ? 5 : /cyber/i.test(n) ? 6 : /media/i.test(n) ? 7 : /psych/i.test(n) ? 8 : 9; }
+function pgOrder(){ var g = document.querySelector('#pg-progs .pg11'); if(!g) return;
+  Array.prototype.slice.call(g.querySelectorAll('.pc')).map(function(c){ return [pgRank(c.dataset.pn), c]; }).sort(function(a, b){ return a[0] - b[0]; })
+    .forEach(function(x){ if(x[0] < 0) x[1].remove(); else g.appendChild(x[1]); }); }
 var XPA = { f: 'w', open: '', start: false, prog: '' };
 drawProg = function(){
   var D = CACHE.pg[PGCUR], box = $('pg-progs'), h = '';
@@ -4064,7 +4085,7 @@ drawProg = function(){
   // 3 Dec 2026 (Saqib): Modules & assessments first, register and timetable by year
   REGS.sort(function(a, b){ return (pgYearKey(a.m) - pgYearKey(b.m)) || (a.m.module < b.m.module ? -1 : a.m.module > b.m.module ? 1 : 0) || (a.g.tutor < b.g.tutor ? -1 : 1); });
   if(PGT === 'grp') PGT = 'tt';
-  var tabs = [['mod', 'Modules & assessments', D.modules.length], ['stu', 'Students', D.students.length], ['reg', 'Attendance register', REGS.length], ['risk', 'Need action', (D.risk || []).length], ['tt', 'Timetable', (D.groups || []).length], ['xp', 'Explanations', D.xwait || 0]];
+  var tabs = [['mod', 'Modules & assessments', pgModGroups(D).length], ['stu', 'Students', D.students.length], ['reg', 'Attendance register', pgModGroups(D).filter(function(x){ return x.regs.length; }).length], ['risk', 'Need action', (D.risk || []).length], ['tt', 'Timetable', (D.groups || []).length], ['xp', 'Explanations', D.xwait || 0]];
   if(PGT === 'stu'){
     // 2 Dec 2026 (Saqib): Campus registration · Ultra registration (Records) · Attendance · money · Ultra access (receivable file) last
     h = '<table class="tbl"><tr><th>Student</th><th>BSU ID</th><th>Year · group</th><th>Campus registration</th><th title="Records: Ultra Registration">Ultra registration</th><th class="n">Attendance</th>' + (D.money ? '<th class="n">Current due</th><th class="n">Outstanding</th>' : '') + '<th title="From the receivable file">Ultra access</th></tr>' + D.students.map(function(s){
@@ -4082,10 +4103,8 @@ drawProg = function(){
         return '<tr class="ck" data-id="' + esc(r[0]) + '"><td><b>' + esc(r[1]) + '</b><br><small style="color:var(--ink2)">' + esc(r[0]) + '</small></td><td>' + esc(r[2] || '–') + '</td><td class="n">' + bandPill(r[3]) + '</td><td style="font-size:12.5px">' + esc(r[5]) + '</td><td style="white-space:nowrap">' + esc(r[6] || '–') + '</td><td style="white-space:nowrap">' + esc(r[7] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">Nobody below 70% overall in this programme.</div>');
   } else if(PGT === 'reg'){
     var noRegs = D.modules.length && !D.modules.some(function(m){ return m.regs; });
-    h = '<div class="inf12"><b>Attendance register</b> · the same register the tutor sees: choose a module, then a group (Weekday, Weekend) or All. Click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
-      (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? '<table class="tbl"><tr><th>Module</th><th>Tutor</th><th>Groups</th><th class="n">Students</th><th class="n">Attn</th><th></th></tr>' + REGS.map(function(x, i){
-        var yk = pgYearKey(x.m), hd = (i === 0 || pgYearKey(REGS[i - 1].m) !== yk) ? '<tr class="yr13"><td colspan="6">' + esc(pgYearName(yk)) + '</td></tr>' : '';
-        return hd + '<tr class="ck" data-reg="' + i + '"><td><b>' + esc(x.m.module) + '</b></td><td>' + esc(x.g.tutor) + '</td><td style="font-size:12px">' + esc(x.g.groups) + '</td><td class="n">' + x.m.n + '</td><td class="n">' + pct(x.m.att) + '</td><td><span class="apl ok">Open register →</span></td></tr>'; }).join('') + '</table>' : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
+    h = '<div class="inf12"><b>Attendance register</b> · one card per module. Click a group to open its register (the same register the tutor sees). Click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
+      (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? pgRegCards(D, REGS) : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
   } else if(PGT === 'tt'){
     h = pgTimetable(D);
   } else if(PGT === 'mod'){
@@ -4099,7 +4118,7 @@ drawProg = function(){
   $('pgR1').onclick = function(){ openProg(D.name, true); };
   box.querySelectorAll('[data-pt]').forEach(function(b){ b.onclick = function(){ PGT = b.dataset.pt; XPA.open = ''; XPA.f = 'w'; drawProg(); }; });
   box.querySelectorAll('tr[data-id]').forEach(function(tr){ tr.onclick = function(){ openRec(tr.dataset.id); }; });
-  box.querySelectorAll('tr[data-reg]').forEach(function(tr){ tr.onclick = function(){ var x = REGS[+tr.dataset.reg]; regOpen(D.name, x.m.module, x.g); }; });
+  box.querySelectorAll('[data-reg]').forEach(function(tr){ tr.onclick = function(){ var x = REGS[+tr.dataset.reg]; regOpen(D.name, x.m.module, x.g); }; });
   pgWire(box, D);
   var cv = $('rkCsv'); if(cv) cv.onclick = function(){ csvDownload('Students at risk - ' + D.name + '.csv', [['BSU ID', 'Name', 'Year and group', 'Overall %', 'Band', 'Explanation', 'Student phone', 'Parent phone', 'Student email', 'Parent email']].concat((D.risk || []).map(function(r){ return [r[0], r[1], r[2], r[3], BANDN[r[4]], r[5], r[6], r[7], r[8], r[9]]; }))); };
   if(PGT === 'xp'){ XPA.prog = D.name; xpLoad('pgXp'); }
@@ -4529,7 +4548,7 @@ function prepBtn(txt){
 }
 function prepMenu(){
   var on = prepIsOn();
-  var o = ov('<h3>Prepare this system</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It keeps itself up to date every hour while the portal is open.</p>' +
+  var o = ov('<h3>The copy on this computer</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It keeps itself up to date every hour while the portal is open.</p>' +
     '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>It starts <b>by itself</b> the first time you sign in on a computer. On a shared computer, press <b>Forget this system</b> before you leave (it is then not prepared again there by itself).</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. Documents (passports, certificates) are not stored, they always open through CampusCore.</li><li>The first time takes about 10 to 20 minutes. You can keep working.</li></ul>' +
     '<div style="text-align:right;margin-top:10px">' + (on ? '<button class="btn" id="pfForget">Forget this system</button> ' : '') + '<button class="btn" data-x>Close</button> <button class="btn p" id="pfGo">' + (on ? 'Update now' : 'Prepare this system') + '</button></div>');
   $('pfGo').onclick = function(){ try { localStorage.removeItem(prepFlagKey() + '_no'); } catch(e){} o.remove(); prepRun(true); };
@@ -4701,7 +4720,7 @@ async function stOne(email){
       '<div class="chs">' + chip(S.ctStatus || 'Active', 'ok') + chip([S.nat, S.gender].filter(String).join(' · ')) + (S.dob ? chip('DOB ' + dt(S.dob)) : '') + (S.ctStart ? chip('Contract ' + dt(S.ctStart) + ' to ' + dt(S.ctExp)) : '') + (S.wpExp ? chip('Visa to ' + dt(S.wpExp)) : '') + (S.qual ? chip([S.qual, S.subject].filter(String).join(' · ')) : '') + '</div></div></div>' +
     '<div class="bx12"><h6>Contact</h6><div class="g3"><div><label>Work email</label>' + esc(S.email) + '</div><div><label>Phone</label>' + esc(S.phone || '–') + '</div>' + (S.hr ? '<div><label>Personal email</label>' + esc(S.pemail || '–') + '</div>' : '') + '</div>' +
       (S.hr && (S.ec1 || S.ec2) ? '<div class="g3" style="margin-top:8px"><div><label>Emergency (UAE)</label>' + esc(S.ec1 || '–') + ' ' + esc(S.ec1p || '') + '</div><div><label>Emergency (home)</label>' + esc(S.ec2 || '–') + ' ' + esc(S.ec2p || '') + '</div></div>' : '') + '</div>' +
-    '<div class="bx12"><h6>Teaching this semester (from the timetable) · ' + T.classes + ' classes a week · ' + T.hours + ' hours · ' + T.mods + ' modules · ' + T.groups + ' groups</h6>' + (T.list.length ? '<table class="tbl"><tr><th>Module</th><th>Groups</th><th>Day</th><th>Time</th><th>Room</th></tr>' + T.list.map(function(x){ return '<tr><td><b>' + esc(x[0]) + '</b></td><td style="font-size:12px">' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td><td>' + esc(x[4] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="cx-s">No classes</div>') + '</div>' +
+    '<div class="bx12"><h6>Teaching this semester (from the timetable)</h6><div class="st14"><div><b>' + T.classes + '</b>classes a week</div><div><b>' + T.hours + '</b>hours a week</div><div><b>' + T.mods + '</b>module' + (T.mods === 1 ? '' : 's') + '</div><div><b>' + T.groups + '</b>group' + (T.groups === 1 ? '' : 's') + '</div></div>' + (T.list.length ? stWeek(T.list) : '<div class="cx-s">No classes</div>') + '</div>' +
     (S.hr ? '<div class="bx12 rec"><h6>Record</h6><div class="g3"><div><label>Passport</label>' + esc(S.pp || '–') + ' <span class="apl ' + soon(S.ppExp) + '">' + dt(S.ppExp) + '</span></div><div><label>Emirates ID</label>' + esc(S.eid || '–') + ' <span class="apl ' + soon(S.eidExp) + '">' + dt(S.eidExp) + '</span></div><div><label>Work permit · contract</label><span class="apl ' + soon(S.wpExp) + '">' + dt(S.wpExp) + '</span> <span class="apl ' + soon(S.ctExp) + '">' + dt(S.ctExp) + '</span></div></div></div>' +
       '<div class="bx12"><h6>Documents · click a card to open it (each opening is recorded)</h6>' + (S.docsErr ? '<div class="warn12">' + esc(S.docsErr) + '</div>' : '') + (S.docs.length || S.equivDoc ? '<div class="dc12">' + (S.equivDoc ? '<button type="button" class="dcard" data-sd="equiv"><b>Equivalency certificate</b><small>' + esc(S.qual || 'On file') + '</small><i>Open ›</i></button>' : '') + S.docs.map(function(d){ return '<button type="button" class="dcard" data-sd="' + esc(d.id) + '"><b>' + esc(d.name) + '</b><small>Updated ' + esc(dmy(d.at)) + '</small><i>Open ›</i></button>'; }).join('') + '</div>' : '<div class="cx-s">No documents in the staff folder.</div>') + '</div>'
       : '<div class="inf12">Passport, Emirates ID, contract and documents are shown only to the people in KEY staff_records.</div>');
@@ -5279,27 +5298,55 @@ $('modBack').onclick = function(){ PGT = 'reg'; go('progs'); if(REGP) openProg(R
 function pgYearKey(m){ var y = String(m.years || ''), n = (y.match(/(\d)/) || [])[1]; if(n != null) return +n; return /F/.test(y) || (m.regs || []).some(function(g){ return /^F /.test(g.groups || ''); }) ? 0 : 9; }
 function pgYearName(k){ return k === 0 ? 'FOUNDATION' : k === 9 ? 'OTHER' : 'YEAR ' + k; }
 var PGRUNS = [], PGTTY = '';
-// The tutors' own module card, one per module and tutor, three to a row, grouped by year
+// 7 Dec 2026 (Saqib): one card per module of the programme (whoever teaches it), three to a row by year. Modules & assessments
+// shows only the assessments the tutors added; Attendance register shows small group cards to open each register.
+function pgModGroups(D){                                          // [{key, year, module, tutors[], regs[{m,g}], n, att}]
+  var by = {}, L = [];
+  D.modules.forEach(function(m){ var yk = pgYearKey(m), k = yk + '|' + String(m.module).trim().toLowerCase();
+    var x = by[k]; if(!x){ x = by[k] = { year: yk, module: m.module, tutors: [], regs: [], n: 0, att: m.att, ms: [] }; L.push(x); }
+    x.ms.push(m); x.n = Math.max(x.n, m.n || 0);
+    (m.regs || []).forEach(function(g){ x.regs.push({ m: m, g: g }); if(g.tutor && x.tutors.indexOf(g.tutor) < 0) x.tutors.push(g.tutor); }); });
+  L.forEach(function(x){ var t = 0, c = 0; x.regs.forEach(function(r){ (r.g.cls || []).forEach(function(k){ if(k.avg != null && k.count){ t += k.avg * k.count; c += k.count; } }); }); if(c) x.att = Math.round(t / c); });
+  return L.sort(function(a, b){ return (a.year - b.year) || (a.module < b.module ? -1 : a.module > b.module ? 1 : 0); });
+}
+var PGMC = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'];
+function pgCardHead(x, i, sub){
+  return '<div class="mod-h ' + (typeof MODC !== 'undefined' ? MODC[i % MODC.length] : PGMC[i % 6]) + '"><div><a class="mn">' + esc(x.module) + '</a>' +
+    (x.tutors.length ? '<span class="tu13">👤 ' + x.tutors.map(esc).join(' · ') + '</span>' : '') + '</div><div class="hc"><b>' + x.n + '</b>students' + (sub || '') + '</div></div>';
+}
+function pgByYear(L, card){
+  var h = '', yrs = []; L.forEach(function(x){ if(yrs.indexOf(x.year) < 0) yrs.push(x.year); });
+  yrs.forEach(function(k){ var Y = L.filter(function(x){ return x.year === k; });
+    h += '<div class="yh13"><b>' + pgYearName(k) + '</b><small>' + Y.length + ' module' + (Y.length === 1 ? '' : 's') + '</small></div><div class="mg13">' + Y.map(card).join('') + '</div>'; });
+  return h;
+}
 function pgModules(D){
   if(!D.modules.length) return '<div class="empty">No modules found for this programme.</div>';
   if(!D.modules.some(function(m){ return m.regs && m.regs.length && m.regs[0].cls; })) return '<div class="empty">Please press ↻ Refresh to load the module cards.</div>';
-  PGRUNS = [];
-  var by = {};
-  D.modules.forEach(function(m){ (m.regs && m.regs.length ? m.regs : [null]).forEach(function(g){ var k = pgYearKey(m); (by[k] = by[k] || []).push({ m: m, g: g }); }); });
-  var h = '<div class="inf12"><b>Modules & assessments</b> · the module cards the tutors see, one per module and tutor. Click a module or a group to open its register. Assessment cards open in the Tutor Portal for now: adding and changing them from here comes next.</div>';
-  Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).forEach(function(k){
-    var L = by[k].sort(function(a, b){ return a.m.module < b.m.module ? -1 : a.m.module > b.m.module ? 1 : 0; });
-    h += '<div class="yh13"><b>' + pgYearName(k) + '</b><small>' + L.length + ' module card' + (L.length === 1 ? '' : 's') + '</small></div><div class="mg13">' + L.map(function(x){
-      var g = x.g, i = PGRUNS.length;
-      if(!g){ PGRUNS.push(null); return '<div class="mod"><div class="mod-h c0"><div><a class="mn">' + esc(x.m.module) + '</a><span class="hs">' + esc(x.m.groups || '') + '</span></div></div><div class="asl"><div class="spempty" style="padding:10px;font-size:12px">Not set up for this semester yet (no module run).</div></div></div>'; }
-      var gs = []; (g.cls || []).forEach(function(c){ c.groups.forEach(function(q){ if(gs.indexOf(q) < 0) gs.push(q); }); });
-      var run = { module: x.m.module, runId: g.runId, groups: gs, students: (g.cls || []).reduce(function(t, c){ return t + (c.count || 0); }, 0), classes: g.cls, assessments: g.asm || [], weightSet: g.ws || 0, _g: g, _m: x.m };
-      PGRUNS.push(run);
-      var c = modCard(run, i);
-      return c.replace('<span class="hs">', '<span class="tu13">👤 ' + esc(g.tutor) + '</span><span class="hs">');
-    }).join('') + '</div>';
-  });
-  return '<div id="pgMods">' + h + '</div>';
+  var L = pgModGroups(D), n = 0;
+  var h = '<div class="inf12"><b>Modules & assessments</b> · one card per module, with the assessments the tutors have added. To open a register, use the Attendance register tab.</div>';
+  return '<div id="pgMods">' + h + pgByYear(L, function(x){
+    var A = [], seen = {}, ws = 0;
+    x.regs.forEach(function(r){ ws = Math.max(ws, r.g.ws || 0); (r.g.asm || []).forEach(function(a){ if(a.status === 'Withdrawn') return; var k = a.sa + '|' + a.title; if(!seen[k]){ seen[k] = 1; A.push(a); } }); });
+    A.sort(function(a, b){ return String(a.sa).localeCompare(String(b.sa)); });
+    var body = !x.regs.length ? '<div class="spempty" style="padding:10px;font-size:12px">Not set up for this semester yet (no module run).</div>' :
+      (A.length ? A.map(function(a){ var M = typeof mstOf === 'function' ? mstOf(a.mstNow) : { k: '', code: '', short: a.status || '' };
+        return '<div class="as" data-asm14="1"><span class="c">' + esc(a.sa) + ' · ' + a.weight + '%</span><span class="n" title="' + esc(a.title) + '">' + esc(a.title) + '</span><span class="d">due ' + fmtD(a.deadline) + '</span><span class="mst ' + M.k + ' lkd"><i>' + M.code + '</i>' + M.short + '</span></div>'; }).join('')
+        : '<div class="spempty" style="padding:10px;font-size:12px">No assessment added by the tutor yet.</div>') +
+      '<div class="wt14' + (ws === 100 ? ' ok' : '') + '">' + (ws === 100 ? '✓ 100% set up' : ws + '% of 100% set') + '</div>';
+    return '<div class="mod">' + pgCardHead(x, n++) + '<div class="asl">' + body + '</div></div>';
+  }) + '</div>';
+}
+function pgRegCards(D, REGS){
+  var L = pgModGroups(D), n = 0;
+  return '<div id="pgRegs">' + pgByYear(L, function(x){
+    var mini = []; x.regs.forEach(function(r){ var ix = -1; REGS.forEach(function(y, q){ if(y.g === r.g) ix = q; });
+      (r.g.cls && r.g.cls.length ? r.g.cls : [{ groups: String(r.g.groups || '').split(/,\s*/), count: null, avg: null }]).forEach(function(c){
+        var gl = typeof grpLabel === 'function' && /\|/.test(c.groups[0]) ? grpLabel(c.groups) : c.groups.map(function(q){ return String(q).replace(/^(F|Y\d)\s+/, ''); }).join(' + ');
+        mini.push([/weekend/i.test(gl) ? 1 : 0, gl, '<button type="button" class="rg14' + (/weekend/i.test(gl) ? ' we' : '') + '" data-reg="' + ix + '"><b>' + esc(gl) + (c.groups.length > 1 ? ' <i>COMBINED</i>' : '') + '</b><span>👤 ' + esc(r.g.tutor || '–') + '</span><span>' + (c.count == null ? '' : c.count + ' students · ') + (c.avg == null ? '–' : c.avg + '%') + ' avg</span><em>Open register ›</em></button>']); }); });
+    mini.sort(function(a, b){ return (a[0] - b[0]) || (a[1] < b[1] ? -1 : 1); });
+    return '<div class="mod">' + pgCardHead(x, n++, ' · ' + (x.att == null ? '–' : x.att + '%') + ' attendance') + '<div class="rgl14">' + (mini.length ? mini.map(function(q){ return q[2]; }).join('') : '<div class="spempty" style="padding:10px;font-size:12px">No register yet (no module run).</div>') + '</div></div>';
+  }) + '</div>';
 }
 // Weekly timetable, Monday to Sunday, from the timetable sheet
 function pgTimeMin(t){ var m = String(t || '').match(/(\d{1,2})[:.](\d{2})/); if(!m) return 9999; var hh = +m[1]; if(hh < 8) hh += 12; return hh * 60 + (+m[2]); }
@@ -5335,20 +5382,45 @@ function pgTtPdf(){
     '.tb13{border-left:3px solid #2563eb;background:#eff6ff;padding:3px 5px;margin-bottom:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tb13.we{border-color:#d97706;background:#fffbeb}.tb13 b{display:block;font-size:9.5px;color:#20304D}.tb13 span{color:#475569}</style></head><body>' +
     '<div class="top"><img src="' + logo + '"><div><b>' + esc(PGTT.name) + ' · Timetable' + (PGTT.year ? ' · ' + (PGTT.year === 'F' ? 'Foundation' : 'Year ' + PGTT.year.slice(1)) : '') + '</b><small>Monday to Sunday · ' + esc(today) + '</small></div></div>' + PGTT.grid +
     '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
-  var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to download the PDF.', true); return; }
-  w.document.open(); w.document.write(html); w.document.close();
+  html = html.replace(/<script>[\s\S]*?<\/script>/, '');                   // 7 Dec 2026: no pop-up (it was blocked): print from a hidden frame
+  var old = $('ttFrame'); if(old) old.remove();
+  var f = document.createElement('iframe'); f.id = 'ttFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(html); d.close();
+  toast('Opening the print window: choose “Save as PDF”.');
+  var go2 = function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ toast('Could not open the print window: ' + (e.message || e), true); } };
+  var im = d.querySelector('img'); if(im && !im.complete){ im.onload = im.onerror = function(){ setTimeout(go2, 100); }; } else setTimeout(go2, 300);
 }
 function pgWire(box, D){
   box.querySelectorAll('[data-tty]').forEach(function(b){ b.onclick = function(){ PGTTY = b.dataset.tty; drawProg(); }; });
   var tp = $('ttPdf'); if(tp) tp.onclick = pgTtPdf;
   var pm = $('pgMods'); if(!pm) return;
-  pm.addEventListener('click', function(e){
-    if(e.target.closest('[data-asm],[data-add],[data-ed],[data-del],[data-st]')){ e.preventDefault(); e.stopPropagation(); toast('Assessment cards are changed in the Tutor Portal for now. Doing it from here is the next step.'); return; }
-    var r = e.target.closest('[data-run]'); if(!r) return;
-    var run = PGRUNS[+r.dataset.run]; if(!run) return;
-    regOpen(D.name, run.module, run._g);
-  });
+  pm.addEventListener('click', function(e){ if(e.target.closest('[data-asm14]')) toast('Assessments are added and changed by the tutor in the Tutor Portal for now.'); });
 }
+
+// 7 Dec 2026 (Saqib): a tutor's week as a Monday to Sunday timetable, not a list
+function stWeek(list){
+  var days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], cell = {}, times = {};
+  var dayOf = function(d){ var k = String(d).slice(0, 3).toLowerCase(); for(var i = 0; i < 7; i++) if(days[i].slice(0, 3).toLowerCase() === k) return days[i]; return ''; };
+  list.forEach(function(x){ var d = dayOf(x[2]), k = d + '|' + x[3]; times[x[3]] = 1; (cell[k] = cell[k] || []).push(x); });
+  var TL = Object.keys(times).sort(function(a, b){ return pgTimeMin(a) - pgTimeMin(b); });
+  return '<table class="tt13"><tr><th class="t">Time</th>' + days.map(function(d){ return '<th>' + d + '</th>'; }).join('') + '</tr>' + TL.map(function(t){
+    return '<tr><td class="t">' + esc(t) + '</td>' + days.map(function(d){ return '<td>' + (cell[d + '|' + t] || []).map(function(x){
+      return '<div class="tb13' + (/weekend/i.test(x[1]) ? ' we' : '') + '"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + (x[4] ? '<br>Room ' + esc(x[4]) : '') + '</span></div>'; }).join('') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+}
+// 7 Dec 2026 (Saqib): Accounts — choosing a pill changes the list, but the page must not jump
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#aBands button, #aBands [data-b], #aBands span')) return;
+  var l = $('aList'); if(!l) return; var h = l.offsetHeight; l.style.minHeight = Math.max(h, parseInt(l.style.minHeight) || 0) + 'px';
+}, true);
+// 7 Dec 2026 (Saqib): no "Prepare" button. The copy on this computer is made and kept up to date by itself; the box only says how fresh it is.
+prepBtn = (function(orig){ return function(txt){
+  orig(txt); var b = $('prepBtn'); if(!b) return;
+  var st = null; try { st = JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){}
+  var when = function(t){ return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  b.innerHTML = (txt || (st && st.busy)) ? '↻ Up to date<i>refreshing quietly in the background</i>' : st ? '✓ Up to date<i>' + when(st.at) + '</i>' : '↻ Getting ready<i>first time on this computer only</i>';
+  b.title = 'This computer keeps an encrypted copy so pages open at once. Click for options (for example on a shared computer).';
+}; })(prepBtn);
+go = (function(orig){ return function(p){ orig(p); try { prepBtn(); } catch(e){} }; })(go);
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
