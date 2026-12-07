@@ -1973,8 +1973,9 @@ $('wdYes').onclick = function(){
 };
 
 // ---------------------------------------------------------------- module page (register; attendance can be changed, as in the Classroom)
-var RUN = null, RI = -1, GSEL = '', SORT = { k: 'pct', d: 1 }, SEL = '', EDITING = 0;
+var RUN = null, RI = -1, GSEL = '', SORT = { k: 'pct', d: 1 }, SEL = '', EDITING = 0; var ORD = { sig: '', keys: [] }, ORDF = false;   // 7 Dec 2026: order kept while marks are changed
 function openRun(i, g){
+  ORDF = false;   // 7 Dec 2026: sorted afresh each time a module is opened
   var r = BOOT.runs[i]; if(!r || !r.runId) return;
   RI = i; GSEL = g || ''; GPRE = null; $('modSearch').value = ''; $('modClr').hidden = true;
   $('modTitle').textContent = r.module; $('modSub').textContent = progLine(r.groups);
@@ -2038,6 +2039,11 @@ function renderMod(){
   });
   function val(r, k){ return k === 'n' ? r.s.name : k === 'pct' ? (r.pct == null ? 999 : r.pct) : k === 'P' ? r.P : k === 'L' ? r.L : k === 'A' ? r.A : k === 'acc' ? (r.acc ? 1 : 0) : 0; }
   rows.sort(function(a, b){ var x = val(a, SORT.k), y = val(b, SORT.k); return (x < y ? -1 : x > y ? 1 : 0) * SORT.d; });
+  // 7 Dec 2026 (Saqib): changing a mark must not move the student. While marks are being changed the order stays as it
+  // was; it is sorted again only when the module is opened again or a column heading / group is chosen.
+  var osig = RUN.runId + '|' + SORT.k + SORT.d + '|' + GSEL + '|' + Q, rk2 = function(r){ return r.s.key + '|' + r.g; };
+  if(ORDF && ORD.sig === osig){ var pos2 = {}; ORD.keys.forEach(function(k, i){ pos2[k] = i; }); rows.sort(function(a, b){ var x = rk2(a) in pos2 ? pos2[rk2(a)] : 1e9, y = rk2(b) in pos2 ? pos2[rk2(b)] : 1e9; return x - y; }); }
+  else { ORD = { sig: osig, keys: rows.map(rk2) }; ORDF = false; }
   var act = d.assessments.filter(function(a){ return a.status !== 'Withdrawn'; }), one = act.length === 1;
   var saTh = act.map(function(a, k){ return '<th class="' + (one ? 'r2' : (k === 0 ? 'r1' : 'r2')) + '">' + esc(a.sa) + '<small style="display:block;font-size:9px;opacity:.7">' + a.weight + '%</small></th>'; }).join('');
   $('tbl').classList.toggle('one', one); $('tbl').classList.toggle('nosa', !act.length);
@@ -2086,7 +2092,7 @@ $('modBody').addEventListener('click', function(e){
   var was = getM();
   if(was === 'E'){ toast('This mark was excused by the Programme Leader after a request. It cannot be changed here.', true); return; }   // 14 Nov 2026
   var nw = NEXTM[was] || 'P', my = ++_iseq;
-  INF[cell] = my; EDITING++; LASTEDIT[run.runId] = Date.now();
+  INF[cell] = my; EDITING++; LASTEDIT[run.runId] = Date.now(); ORDF = true;
   setM(nw); renderMod();
   apiPost('tutAttEdit', { runId: run.runId, sessionId: sess.id, key: k, group: c.dataset.g, status: nw })
     .then(function(){ cPut(rk, run); try { delete MEM[cKey('c')]; sessionStorage.removeItem(cKey('c')); } catch(x){} })

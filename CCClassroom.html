@@ -1747,6 +1747,11 @@ function rosterOf(c){
   // lowest attendance in this module first, so the students at risk are seen first; no history yet goes last
   var pc = function(s){ var v = B.pct && B.pct[c.key + '||' + s.key]; return v == null ? 1000 : Number(v); };
   c.groups.forEach(function(g){ (B.rosters[g] || []).slice().sort(function(a, b){ return ((a.moved ? 1 : 0) - (b.moved ? 1 : 0)) || (pc(a) - pc(b)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); }).forEach(function(s){ rows.push({ s: s, group: g }); }); });
+  // 7 Dec 2026 (Saqib): marking a student must not move them. The order is fixed when the class is opened and kept
+  // while marks are given and saved; it is sorted again the next time the class is opened.
+  var rk = function(r){ return r.s.key + '|' + r.group; }, O = ROSORD[c.key];
+  if(O){ rows.sort(function(a, b){ var x = rk(a) in O ? O[rk(a)] : 1e9, y = rk(b) in O ? O[rk(b)] : 1e9; return x - y; }); }
+  else { O = ROSORD[c.key] = {}; rows.forEach(function(r, i){ O[rk(r)] = i; }); }
   return rows;
 }
 function draftKey(sid){ return 'cc_draft_' + sid; }
@@ -1756,8 +1761,10 @@ function loadDraft(sid){ try { return JSON.parse(sessionStorage.getItem(draftKey
 var LIVE_VIEW = null;
 // marks not yet sent go out before the screen switches to another class or session
 function flushSave(){ if(VIEW && VIEW.dirty && CUR){ try { save(false, false); } catch(e){} } }
+var ROSORD = {};
 function openAtt(i){
   flushSave();
+  try { delete ROSORD[CLASSES[i].key]; } catch(e){}
   CUR = CLASSES[i]; CUR.idx = i;
   if($('attSearch')) $('attSearch').value = '';
   $('backBtn').textContent = CUR.cover ? '← Cover a Class' : '← Dashboard';
