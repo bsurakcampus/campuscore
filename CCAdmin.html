@@ -1430,6 +1430,19 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 .mh14 b{font:700 19px "Chakra Petch",sans-serif}.mh14 span{font-size:12.5px;opacity:.92}
 .mh14:hover{filter:brightness(1.08)}.mh14[disabled]{cursor:default;opacity:.85}
 .rgc14 .mh14{padding:16px 14px}
+/* 7 Dec 2026 round 3: two-line card head, same height everywhere; one register per module */
+.mh14{height:62px;display:flex!important;flex-direction:column;justify-content:center}
+.mh14 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh14 b i{font:500 13px Inter,sans-serif;opacity:.92;font-style:normal}
+.mh14 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgc14 .mh14{padding:10px 14px}
+.rh15{display:flex;gap:14px;align-items:center;margin-bottom:10px}.rh15 h3{margin:0;font-size:20px}.rh15 p{margin:2px 0 0;color:#64748b;font-size:12.5px}
+.gt15{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gt15 button{border:1px solid #cbd5e1;border-top:3px solid #2563eb;background:#fff;padding:7px 12px;text-align:left;cursor:pointer;min-width:120px;font:inherit}
+.gt15 button.we{border-top-color:#d97706}.gt15 button b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:#1d4ed8}.gt15 button.we b{color:#b45309}
+.gt15 button small{color:#64748b;font-size:11.5px}.gt15 button.on{background:#1d4ed8;border-color:#1d4ed8}.gt15 button.on b,.gt15 button.on small{color:#fff}
+.rg15 td,.rg15 th{text-align:left!important}.mk15{white-space:normal;max-width:360px}
+.mk15 i{display:inline-block;width:15px;text-align:center;font:700 11px monospace;margin:0 1px 1px 0;font-style:normal}.mk15 .P{color:#15803d;background:#dcfce7}.mk15 .A{color:#b91c1c;background:#fee2e2}.mk15 .L,.mk15 .E{color:#b45309;background:#fef3c7}
+.rg15 b.G{color:#15803d}.rg15 b.A{color:#b45309}.rg15 b.R{color:#dc2626}.rg15 b.F{color:#7f1d1d}
 </style>
 </head>
 <body>
@@ -4110,8 +4123,8 @@ drawProg = function(){
         return '<tr class="ck" data-id="' + esc(r[0]) + '"><td><b>' + esc(r[1]) + '</b><br><small style="color:var(--ink2)">' + esc(r[0]) + '</small></td><td>' + esc(r[2] || '–') + '</td><td class="n">' + bandPill(r[3]) + '</td><td style="font-size:12.5px">' + esc(r[5]) + '</td><td style="white-space:nowrap">' + esc(r[6] || '–') + '</td><td style="white-space:nowrap">' + esc(r[7] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">Nobody below 70% overall in this programme.</div>');
   } else if(PGT === 'reg'){
     var noRegs = D.modules.length && !D.modules.some(function(m){ return m.regs; });
-    h = '<div class="inf12"><b>Attendance register</b> · one card per module. Click it to open the register the tutor sees, with the groups on top. Click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
-      (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? pgRegCards(D) : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
+    h = '<div class="inf12"><b>Attendance register</b> · one card per module. Click it to see every student of the module in one list, with their group (Weekday first, then Weekend) and the groups on top. To correct a mark, choose the group and open its register; click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
+      (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? (PGREG ? '<div id="pgReg1"><div class="spempty">Opening the register…</div></div>' : pgRegCards(D)) : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
   } else if(PGT === 'tt'){
     h = pgTimetable(D);
   } else if(PGT === 'mod'){
@@ -4123,7 +4136,7 @@ drawProg = function(){
     '<div class="ptb11">' + tabs.map(function(t){ return '<button type="button" data-pt="' + t[0] + '" class="' + (PGT === t[0] ? 'on' : '') + (t[0] === 'risk' || t[0] === 'xp' ? ' pl12' : '') + '">' + t[1] + ' · ' + t[2] + '</button>'; }).join('') + '</div>' + h;
   $('pgBack').onclick = function(){ drawProgs(); };
   $('pgR1').onclick = function(){ openProg(D.name, true); };
-  box.querySelectorAll('[data-pt]').forEach(function(b){ b.onclick = function(){ PGT = b.dataset.pt; XPA.open = ''; XPA.f = 'w'; drawProg(); }; });
+  box.querySelectorAll('[data-pt]').forEach(function(b){ b.onclick = function(){ PGT = b.dataset.pt; PGREG = ''; XPA.open = ''; XPA.f = 'w'; drawProg(); }; });
   box.querySelectorAll('tr[data-id]').forEach(function(tr){ tr.onclick = function(){ openRec(tr.dataset.id); }; });
   pgWire(box, D);
   var cv = $('rkCsv'); if(cv) cv.onclick = function(){ csvDownload('Students at risk - ' + D.name + '.csv', [['BSU ID', 'Name', 'Year and group', 'Overall %', 'Band', 'Explanation', 'Student phone', 'Parent phone', 'Student email', 'Parent email']].concat((D.risk || []).map(function(r){ return [r[0], r[1], r[2], r[3], BANDN[r[4]], r[5], r[6], r[7], r[8], r[9]]; }))); };
@@ -4584,7 +4597,7 @@ async function prepRun(manual){
     if(PREP.forgot || PREP.stop){ PREP.busy = false; prepBtn(); return; }
     var ready = fresh + got, miss = ids.length - ready;
     try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ready })); } catch(e){}
-    prepBtn(); if(manual) toast(miss > 0 ? 'Prepared ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ This system is prepared (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
+    prepBtn(); if(manual) toast(miss > 0 ? 'Prepared ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ Up to date (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
   } catch(e){ prepBtn(); if(!isOut(e)) toast('Preparing stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
   PREP.busy = false;
 }
@@ -5295,7 +5308,7 @@ function regOpen(prog, module, g){
 stale = (function(orig){ return function(runId, t0){ return orig(runId, t0) || (REGAT > 0 && t0 < REGAT); }; })(stale);
 cKey = (function(orig){ return function(kind, id){ return orig(kind, kind === 'r' && REGT && id ? REGT + '_' + id : id); }; })(cKey);
 ADM_MAP.tutRun = 'admRun';
-admMap = (function(orig){ return function(p){ var q = orig(p); return q.action === 'admRun' ? Object.assign({}, q, { t: REGT }) : q; }; })(admMap);
+admMap = (function(orig){ return function(p){ var q = orig(p); return q.action === 'admRun' ? Object.assign({}, q, { t: q.t || REGT }) : q; }; })(admMap);
 apiPost = (function(orig){ return function(a, b){ return a === 'tutAttEdit' ? orig('admAttEdit', Object.assign({}, b, { t: REGT })) : orig(a, b); }; })(apiPost);
 go = (function(orig){ return function(p){ orig(p); if(p === 'mod'){ $('main').classList.add('modmode'); document.querySelectorAll('.snav .nav[data-k]').forEach(function(b){ b.classList.toggle('on', b.dataset.k === 'progs'); }); } }; })(go);
 $('modBack').onclick = function(){ PGT = 'reg'; go('progs'); if(REGP) openProg(REGP); };
@@ -5319,8 +5332,8 @@ var PGMC = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'], PGMODS = [];
 // 7 Dec 2026 (Saqib): a thin card head on one line: module name (large, centred) · tutor · students
 function pgCardHead(x, i, att){
   var k = PGMODS.length; PGMODS.push(x);
-  return '<button type="button" class="mh14 ' + (typeof MODC !== 'undefined' ? MODC[i % MODC.length] : PGMC[i % 6]) + '" data-mod="' + k + '"' + (x.regs.length ? '' : ' disabled') + ' title="' + (x.regs.length ? 'Open the register' : 'No register yet (no module run)') + '"><b>' + esc(x.module) + '</b><span>' +
-    (x.tutors.length ? ' · ' + x.tutors.map(esc).join(', ') : '') + ' · ' + x.n + ' students' + (att ? ' · ' + (x.att == null ? '–' : x.att + '%') + ' attendance' : '') + '</span></button>';
+  return '<button type="button" class="mh14 ' + (typeof MODC !== 'undefined' ? MODC[i % MODC.length] : PGMC[i % 6]) + '" data-mod="' + k + '"' + (x.regs.length ? '' : ' disabled') + ' title="' + (x.regs.length ? 'Open the register' : 'No register yet (no module run)') + '"><b>' + esc(x.module) + ' <i>· ' + x.n + ' students' + (att ? ' · ' + (x.att == null ? '–' : x.att + '%') : '') + '</i></b><span>' +
+    (x.tutors.length ? x.tutors.map(esc).join(' · ') : 'No tutor on the timetable') + '</span></button>';
 }
 function pgByYear(L, card){
   var h = '', yrs = []; L.forEach(function(x){ if(yrs.indexOf(x.year) < 0) yrs.push(x.year); });
@@ -5350,15 +5363,49 @@ function pgRegCards(D){
   var L = pgModGroups(D), n = 0; PGMODS = [];
   return '<div id="pgRegs">' + pgByYear(L, function(x){ return '<div class="mod rgc14">' + pgCardHead(x, n++, true) + '</div>'; }) + '</div>';
 }
-function pgOpenMod(D, x){
-  if(!x || !x.regs.length) return;
-  var T = []; x.regs.forEach(function(r){ if(!T.some(function(t){ return t.g.tutor === r.g.tutor; })) T.push(r); });
-  if(T.length === 1){ regOpen(D.name, x.module, T[0].g); return; }
-  // two tutors teach this module, each with their own register: choose which classes to open
-  var o = ov('<h3>' + esc(x.module) + '</h3><p style="font-size:13px">Two or more tutors teach this module. Whose classes?</p>' + T.map(function(r, i){
-    return '<button type="button" class="rg14" data-pick="' + i + '" style="margin-bottom:6px;width:100%"><b>' + esc(r.g.tutor || '–') + '</b><span>' + esc(r.g.groups || '') + '</span><em>Open register ›</em></button>'; }).join('') +
-    '<div style="text-align:right;margin-top:8px"><button class="btn" data-x>Close</button></div>');
-  o.querySelectorAll('[data-pick]').forEach(function(b){ b.onclick = function(){ o.remove(); regOpen(D.name, x.module, T[+b.dataset.pick].g); }; });
+var PGREG = '', PGREGF = '', PGREGR = null;
+function pgOpenMod(D, x){ if(!x || !x.regs.length) return; PGT = 'reg'; PGREG = x.year + '|' + x.module; PGREGF = ''; drawProg(); }
+// 7 Dec 2026 (Saqib): ONE register per module: every student of every group in one list, with a Group column,
+// sorted Weekday G1, G2, … then Weekend; group buttons on top as in the Tutor Portal. Read from each tutor's register.
+function pgGrpSort(g){ var n = +((String(g).match(/(\d+)\s*$/) || [])[1] || 0); return (/weekend/i.test(g) ? 100 : 0) + n; }
+async function pgRegLoad(D){
+  var key = PGREG, x = pgModGroups(D).filter(function(y){ return y.year + '|' + y.module === key; })[0], b = $('pgReg1'); if(!b) return;
+  if(!x){ PGREG = ''; drawProg(); return; }
+  var T = []; x.regs.forEach(function(r){ if(r.g.t && !T.some(function(q){ return q.g.t === r.g.t && q.g.runId === r.g.runId; })) T.push(r); });
+  var R = PGREGR && PGREGR.k === key && Date.now() - PGREGR.at < 300000 ? PGREGR.R : null;
+  if(!R) try { R = await Promise.all(T.map(function(r){ return apiFetch({ action: 'admRun', t: r.g.t, runId: r.g.runId }); })); }
+  catch(e){ if(isOut(e)) return; b = $('pgReg1'); if(b && PGREG === key) b.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open the register.') + '</div>'; return; }
+  b = $('pgReg1'); if(!b || PGREG !== key) return;
+  PGREGR = { k: key, R: R, at: Date.now() };
+  var S = {}, order = [];
+  R.forEach(function(d, ti){ if(!d) return; (d.classes || []).forEach(function(c){
+    var marks = c.hist || {}, ses = c.sessions || [];
+    (c.groups || []).forEach(function(gn){ (d.rosters && d.rosters[gn] || []).forEach(function(st){
+      var id = st.bsuId || ('k:' + st.key), o = S[id];
+      if(!o){ o = S[id] = { name: st.name, id: st.bsuId || '', g: grpLabel([gn]), gs: pgGrpSort(grpLabel([gn])), tutor: T[ti].g.tutor || '', m: [], p: 0, l: 0, a: 0, pcts: [] }; order.push(id); }
+      var h = String(marks[st.key] || ''); ses.forEach(function(se, k){ var ch = h.charAt(k); if(!/[PLAE]/.test(ch) || se.status === 'Cancelled') return;
+        o.m.push([String(se.date || ''), ch]); if(ch === 'P') o.p++; else if(ch === 'A') o.a++; else o.l++; });
+      var pr = c.prior && c.prior[st.key]; if(pr){ o.p += pr.p || 0; o.l += (pr.l || 0) + (pr.e || 0); o.a += pr.a || 0; }
+      var pc = d.pct && d.pct[c.key + '||' + st.key]; if(pc != null) o.pcts.push([pc, ses.length || 1]);
+    }); }); }); });
+  var L = order.map(function(id){ var o = S[id]; o.m.sort(function(a, b){ return a[0] < b[0] ? -1 : 1; });
+    var w = 0, t = 0; o.pcts.forEach(function(q){ t += q[0] * q[1]; w += q[1]; }); o.pct = w ? Math.round(t / w) : null; return o; })
+    .sort(function(a, b){ return (a.gs - b.gs) || (a.g < b.g ? -1 : a.g > b.g ? 1 : 0) || (a.name < b.name ? -1 : 1); });
+  var G = []; L.forEach(function(o){ if(G.indexOf(o.g) < 0) G.push(o.g); });
+  if(PGREGF && G.indexOf(PGREGF) < 0) PGREGF = '';
+  var V = PGREGF ? L.filter(function(o){ return o.g === PGREGF; }) : L;
+  var avg = function(A){ var v = A.filter(function(o){ return o.pct != null; }); return v.length ? Math.round(v.reduce(function(s, o){ return s + o.pct; }, 0) / v.length) + '%' : '–'; };
+  var tutOf = function(g){ var o = L.filter(function(y){ return y.g === g; })[0]; return o ? o.tutor : ''; };
+  b.innerHTML = '<div class="rh15"><button type="button" class="back" id="pgRegBack">← All modules</button><div><h3>' + esc(x.module) + '</h3><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : x.year === 9 ? 'Other' : 'Year ' + x.year) + ' · ' + L.length + ' students · ' + avg(L) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p></div></div>' +
+    '<div class="gt15"><button type="button" data-gf="" class="' + (PGREGF ? '' : 'on') + '"><b>All</b><small>' + L.length + ' students · ' + avg(L) + '</small></button>' + G.map(function(g){ var A = L.filter(function(o){ return o.g === g; });
+      return '<button type="button" data-gf="' + esc(g) + '" class="' + (/weekend/i.test(g) ? 'we ' : '') + (PGREGF === g ? 'on' : '') + '"><b>' + esc(g) + '</b><small>' + A.length + ' · ' + avg(A) + ' · ' + esc(tutOf(g)) + '</small></button>'; }).join('') + '</div>' +
+    (PGREGF ? '<div class="inf12" style="margin:0 0 8px">To correct a mark of this group, <a href="#" id="pgRegEd">open ' + esc(tutOf(PGREGF)) + '\'s register for ' + esc(PGREGF) + ' ›</a></div>' : '') +
+    '<table class="tbl rg15"><tr><th>#</th><th>Student</th><th>BSU ID</th><th>Group</th><th>Marks, oldest first</th><th>Present</th><th>Late</th><th>Absent</th><th>Attendance</th></tr>' + V.map(function(o, i){
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(o.name) + '</b></td><td>' + esc(o.id || '–') + '</td><td>' + esc(o.g) + '</td><td class="mk15">' + o.m.map(function(q){ return '<i class="' + q[1] + '" title="' + esc(q[0]) + '">' + q[1] + '</i>'; }).join('') + '</td><td>' + o.p + '</td><td>' + o.l + '</td><td>' + o.a + '</td><td>' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table>';
+  $('pgRegBack').onclick = function(){ PGREG = ''; drawProg(); };
+  b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; pgRegLoad(D); }; });
+  var ed = $('pgRegEd'); if(ed) ed.onclick = function(e){ e.preventDefault(); var tu = tutOf(PGREGF), r = T.filter(function(q){ return q.g.tutor === tu; })[0] || T[0];
+    regOpen(D.name, x.module, r.g); };
 }
 // Weekly timetable, Monday to Sunday, from the timetable sheet
 function pgTimeMin(t){ var m = String(t || '').match(/(\d{1,2})[:.](\d{2})/); if(!m) return 9999; var hh = +m[1]; if(hh < 8) hh += 12; return hh * 60 + (+m[2]); }
@@ -5406,6 +5453,7 @@ function pgWire(box, D){
   box.querySelectorAll('[data-tty]').forEach(function(b){ b.onclick = function(){ PGTTY = b.dataset.tty; drawProg(); }; });
   var tp = $('ttPdf'); if(tp) tp.onclick = pgTtPdf;
   box.querySelectorAll('[data-mod]').forEach(function(b){ b.onclick = function(){ pgOpenMod(D, PGMODS[+b.dataset.mod]); }; });
+  if($('pgReg1')) pgRegLoad(D);
   var pm = $('pgMods'); if(!pm) return;
   pm.addEventListener('click', function(e){ if(e.target.closest('[data-asm14]')) toast('Assessments are added and changed by the tutor in the Tutor Portal for now.'); });
 }
