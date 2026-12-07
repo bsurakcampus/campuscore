@@ -1443,6 +1443,15 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 .rg15 td,.rg15 th{text-align:left!important}.mk15{white-space:normal;max-width:360px}
 .mk15 i{display:inline-block;width:15px;text-align:center;font:700 11px monospace;margin:0 1px 1px 0;font-style:normal}.mk15 .P{color:#15803d;background:#dcfce7}.mk15 .A{color:#b91c1c;background:#fee2e2}.mk15 .L,.mk15 .E{color:#b45309;background:#fef3c7}
 .rg15 b.G{color:#15803d}.rg15 b.A{color:#b45309}.rg15 b.R{color:#dc2626}.rg15 b.F{color:#7f1d1d}
+/* 7 Dec 2026: module register with dates */
+.rgw15{overflow-x:auto;max-width:100%;border:1px solid #dbe3ee}
+.rg15{min-width:100%;width:auto}.rg15 th,.rg15 td{white-space:nowrap;padding:6px 8px}
+.rg15 th.dt15{text-align:center!important;padding:4px 4px;min-width:34px}.rg15 th.dt15 b{display:block;font-size:11px}.rg15 th.dt15 small{display:block;font-size:10px;opacity:.75;font-weight:500}
+.rg15 td.mk15{text-align:center!important;padding:4px 2px}
+.rg15 .s1{position:sticky;left:0;background:#fff;z-index:1}.rg15 .s2{position:sticky;left:34px;background:#fff;z-index:1;box-shadow:2px 0 0 #e2e8f0}
+.rg15 tr:first-child .s1,.rg15 tr:first-child .s2{background:#0f172a}
+#pg-progs .rg15 td.mk15,#pg-progs .rg15 th.dt15{text-align:center!important}
+.rl15{color:#0f172a;font-weight:700;text-decoration:none;border-bottom:1px dotted #94a3b8}.rl15:hover{color:#1d4ed8;border-bottom-color:#1d4ed8}
 </style>
 </head>
 <body>
@@ -5396,13 +5405,32 @@ async function pgRegLoad(D){
   var V = PGREGF ? L.filter(function(o){ return o.g === PGREGF; }) : L;
   var avg = function(A){ var v = A.filter(function(o){ return o.pct != null; }); return v.length ? Math.round(v.reduce(function(s, o){ return s + o.pct; }, 0) / v.length) + '%' : '–'; };
   var tutOf = function(g){ var o = L.filter(function(y){ return y.g === g; })[0]; return o ? o.tutor : ''; };
-  b.innerHTML = '<div class="rh15"><button type="button" class="back" id="pgRegBack">← All modules</button><div><h3>' + esc(x.module) + '</h3><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : x.year === 9 ? 'Other' : 'Year ' + x.year) + ' · ' + L.length + ' students · ' + avg(L) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p></div></div>' +
+  b.innerHTML = '<div class="rh15"><button type="button" class="back" id="pgRegBack">← All modules</button><button type="button" class="back" id="pgRegPdf" style="margin-left:auto;order:3">⬇ PDF of this register</button><div><h3>' + esc(x.module) + '</h3><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : x.year === 9 ? 'Other' : 'Year ' + x.year) + ' · ' + L.length + ' students · ' + avg(L) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p></div></div>' +
     '<div class="gt15"><button type="button" data-gf="" class="' + (PGREGF ? '' : 'on') + '"><b>All</b><small>' + L.length + ' students · ' + avg(L) + '</small></button>' + G.map(function(g){ var A = L.filter(function(o){ return o.g === g; });
       return '<button type="button" data-gf="' + esc(g) + '" class="' + (/weekend/i.test(g) ? 'we ' : '') + (PGREGF === g ? 'on' : '') + '"><b>' + esc(g) + '</b><small>' + A.length + ' · ' + avg(A) + ' · ' + esc(tutOf(g)) + '</small></button>'; }).join('') + '</div>' +
     (PGREGF ? '<div class="inf12" style="margin:0 0 8px">To correct a mark of this group, <a href="#" id="pgRegEd">open ' + esc(tutOf(PGREGF)) + '\'s register for ' + esc(PGREGF) + ' ›</a></div>' : '') +
-    '<table class="tbl rg15"><tr><th>#</th><th>Student</th><th>BSU ID</th><th>Group</th><th>Marks, oldest first</th><th>Present</th><th>Late</th><th>Absent</th><th>Attendance</th></tr>' + V.map(function(o, i){
-      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(o.name) + '</b></td><td>' + esc(o.id || '–') + '</td><td>' + esc(o.g) + '</td><td class="mk15">' + o.m.map(function(q){ return '<i class="' + q[1] + '" title="' + esc(q[0]) + '">' + q[1] + '</i>'; }).join('') + '</td><td>' + o.p + '</td><td>' + o.l + '</td><td>' + o.a + '</td><td>' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table>';
+    (function(){                                                    // 7 Dec 2026 (Saqib): a real register: one column per class date
+      var DT = []; V.forEach(function(o){ o.m.forEach(function(q){ if(DT.indexOf(q[0]) < 0) DT.push(q[0]); }); }); DT.sort();
+      var dl = function(d){ var t = new Date(d + 'T00:00:00'); return isNaN(t) ? esc(d) : '<b>' + t.getDate() + ' ' + t.toLocaleString('en-GB', { month: 'short' }) + '</b><small>' + t.toLocaleString('en-GB', { weekday: 'short' }) + '</small>'; };
+      return '<div class="rgw15"><table class="tbl rg15"><tr><th class="s1">#</th><th class="s2">Student</th><th>BSU ID</th><th>Group</th>' + DT.map(function(d){ return '<th class="dt15">' + dl(d) + '</th>'; }).join('') + '<th>P</th><th>L</th><th>A</th><th>Attendance</th></tr>' + V.map(function(o, i){
+        var by = {}; o.m.forEach(function(q){ (by[q[0]] = by[q[0]] || []).push(q[1]); });
+        return '<tr><td class="s1">' + (i + 1) + '</td><td class="s2">' + (o.id ? '<a href="#" class="rl15" data-rec="' + esc(o.id) + '">' + esc(o.name) + '</a>' : '<b>' + esc(o.name) + '</b>') + '</td><td>' + esc(o.id || '–') + '</td><td>' + esc(o.g).replace(' · Group ', ' G') + '</td>' +
+          DT.map(function(d){ return '<td class="mk15">' + (by[d] || []).map(function(c){ return '<i class="' + c + '">' + c + '</i>'; }).join('') + '</td>'; }).join('') +
+          '<td>' + o.p + '</td><td>' + o.l + '</td><td>' + o.a + '</td><td>' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table></div>';
+    })();
   $('pgRegBack').onclick = function(){ PGREG = ''; drawProg(); };
+  b.querySelectorAll('[data-rec]').forEach(function(q){ q.onclick = function(e){ e.preventDefault(); openRec(q.dataset.rec); }; });
+  $('pgRegPdf').onclick = function(){                                   // 7 Dec 2026: the whole module register as a PDF (print → Save as PDF)
+    var t = b.querySelector('table.rg15'); if(!t) return;
+    var tb = t.cloneNode(true); tb.querySelectorAll('a').forEach(function(a){ var s2 = document.createElement('b'); s2.textContent = a.textContent; a.replaceWith(s2); });
+    var head = '<h1>' + esc(x.module) + '</h1><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : 'Year ' + x.year) + ' · ' + (PGREGF ? esc(PGREGF) + ' · ' : 'All groups · ') + V.length + ' students · ' + avg(V) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p><p class="k">P present · L late · A absent · E excused · blank: no class for that group that day · printed ' + new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</p>';
+    var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(x.module) + ' register</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial,sans-serif;color:#0f172a}h1{font-size:16px;margin:0}p{margin:2px 0 6px;color:#334155}p.k{font-size:9px;color:#64748b}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:2px 3px;text-align:center;white-space:nowrap}th{background:#e2e8f0;color:#0f172a;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{font-size:9.5px}th small{display:block;font-weight:400}td:nth-child(2),td:nth-child(4),th:nth-child(2){text-align:left}i{font-style:normal;font-weight:700}i.P{color:#15803d}i.A{color:#b91c1c}i.L,i.E{color:#b45309}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body>' + head + tb.outerHTML.replace('<tbody><tr>', '<thead><tr>').replace('</th></tr>', '</th></tr></thead><tbody>') + '</body></html>';
+    var old = $('regFrame'); if(old) old.remove();
+    var f = document.createElement('iframe'); f.id = 'regFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(f); var d = f.contentWindow.document; d.open(); d.write(html); d.close();
+    toast('Opening the print window: choose “Save as PDF”.');
+    setTimeout(function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ toast('Could not open the print window: ' + (e.message || e), true); } }, 300);
+  };
   b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; pgRegLoad(D); }; });
   var ed = $('pgRegEd'); if(ed) ed.onclick = function(e){ e.preventDefault(); var tu = tutOf(PGREGF), r = T.filter(function(q){ return q.g.tutor === tu; })[0] || T[0];
     regOpen(D.name, x.module, r.g); };
