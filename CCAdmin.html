@@ -4602,6 +4602,7 @@ async function prepRun(manual){
     if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {};
       for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name; prepBtn('⏳ Preparing…<i>programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length + '</i>');
         try { var P = await apiFetch({ action: 'admProg', name: nm, _live: 1 }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
+    await prepRegs(manual, run);
     await prepWarm(manual);
     var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
     var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || !h.d || !h.d.docs || Date.now() - h.t > 20 * 3600000) stale.push(ids[k]); }   // 29 Nov 2026: a record without its document cards is prepared again   // records: once a day (each one is still checked when opened)
@@ -4929,6 +4930,20 @@ apiFetch = (function(orig){ return function(p){
   });
 }; })(apiFetch);
 apiPost = (function(orig){ return function(a, b){ var r = orig(a, b); if(a !== 'admBulk' && a !== 'admPrep') r.then(function(){ try { localStorage.setItem(pcgPostKey(), String(Date.now())); } catch(e){} }, function(){}); return r; }; })(apiPost);
+// 8 Dec 2026 (Saqib): every module register is read in the background, one at a time, and kept in the encrypted copy on
+// this computer, so any module register opens at once. Each is read again when older than 3 hours (today's marks
+// therefore arrive within a few hours; opening a module also brings it up to date).
+async function prepRegs(manual, run){
+  var U = [], seen = {};
+  Object.keys(CACHE.pg || {}).forEach(function(nm){ var P = CACHE.pg[nm]; (P && P.modules || []).forEach(function(m){ (m.regs || []).forEach(function(g){ var k = g.t + '|' + g.runId; if(g.t && g.runId && !seen[k]){ seen[k] = 1; U.push(g); } }); }); });
+  for(var i = 0; i < U.length; i++){
+    if(PREP.stop || run !== PREP.run) return;
+    var k = 'run:' + U[i].t + '|' + U[i].runId, h = await prepGet(k).catch(function(){ return null; });
+    if(!manual && h && h.d && Date.now() - h.t < 3 * 3600000) continue;
+    prepBtn('↻ Up to date<i>module registers ' + (i + 1) + ' of ' + U.length + '</i>');
+    try { var d = await apiFetch({ action: 'admRun', t: U[i].t, runId: U[i].runId, _live: 1 }); await prepPut(k, d); cPut('tp_pgrun_' + U[i].t + '_' + U[i].runId, d); } catch(e){ if(isOut(e)) throw e; }
+  }
+}
 async function prepWarm(manual){                                    // during Prepare: the pages that are not records
   var L = [{ action: 'admAnnList' }, { action: 'admTasks' }, { action: 'admSendOpts' }, { action: 'admAttSum' }, { action: 'admRiskAll' }, { action: 'admReconAll' }, { action: 'admStuList' }, { action: 'admStaff' }, { action: 'admAlumni' }];
   if(BOOT.me.acc) L.push({ action: 'admAcc' });
@@ -5379,7 +5394,7 @@ function pgRegCards(D){
   var L = pgModGroups(D), n = 0; PGMODS = [];
   return '<div id="pgRegs">' + pgByYear(L, function(x){ return '<div class="mod rgc14">' + pgCardHead(x, n++, true) + '</div>'; }) + '</div>';
 }
-var PGREG = '', PGREGF = '', PGREGR = null, PGMK = [], PGINF = {};
+var PGREG = '', PGREGF = '', PGREGR = null, PGMK = [], PGINF = {}, PGFL = {};
 // 7 Dec 2026 (Saqib): change a mark straight from the module register. Same rules and route as the tutor's register
 // (admAttEdit: the class tutor's run, logged under your email, no email to the student). The list does not re-sort.
 var PGNEXT = { '-': 'P', P: 'A', A: 'L', L: 'P' };
@@ -5394,6 +5409,7 @@ function pgMarkEdit(D, i, T){
   var nw = PGNEXT[was] || 'P', g = T[mk.ti].g, here = D.name + '#' + PGREG; PGINF[cell] = 1;
   setM(nw); if(PGREGR) PGREGR.at = Date.now(); pgRegLoad(D);
   apiPost('admAttEdit', { t: g.t, runId: g.runId, sessionId: mk.sid, key: mk.k, group: mk.gn, status: nw })
+    .then(function(){ try { var R2 = PGREGR && PGREGR.R; if(R2){ var ix = R2.indexOf(mk.d); if(ix >= 0){ cPut(PGREGR.KS[ix], mk.d); if(PREP.on) prepPut('run:' + g.t + '|' + g.runId, mk.d).catch(function(){}); } } } catch(e){} })
     .catch(function(x){ if(getM() === nw) setM(was); if(!isOut(x)) toast(x.message || 'Could not save the change. Please try again.', true); })
     .then(function(){ delete PGINF[cell]; if($('pgReg1') && CACHE.pg[PGCUR] === D && D.name + '#' + PGREG === here){ if(PGREGR) PGREGR.at = Date.now(); pgRegLoad(D); } });
 }
@@ -5405,11 +5421,30 @@ async function pgRegLoad(D){
   var key = PGREG, ck2 = D.name + '#' + key, x = pgModGroups(D).filter(function(y){ return y.year + '|' + y.module === key; })[0], b = $('pgReg1'); if(!b) return;   // review 7 Dec: cache per programme
   if(!x){ PGREG = ''; drawProg(); return; }
   var T = []; x.regs.forEach(function(r){ if(r.g.t && !T.some(function(q){ return q.g.t === r.g.t && q.g.runId === r.g.runId; })) T.push(r); });
-  var R = PGREGR && PGREGR.k === ck2 && Date.now() - PGREGR.at < 300000 ? PGREGR.R : null;
-  if(!R) try { R = await Promise.all(T.map(function(r){ return apiFetch({ action: 'admRun', t: r.g.t, runId: r.g.runId }); })); }
-  catch(e){ if(isOut(e)) return; b = $('pgReg1'); if(b && PGREG === key) b.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open the register.') + '</div>'; return; }
+  // 8 Dec 2026 (Saqib: "still takes ages"): each tutor's register is kept in this tab once read, so the module opens at
+  // once next time and is brought up to date quietly in the background; one reading at a time per module; progress shown.
+  var KS = T.map(function(r){ return 'tp_pgrun_' + r.g.t + '_' + r.g.runId; }), H = KS.map(function(k){ return cGet(k); });
+  for(var hi = 0; hi < H.length; hi++){ if(!H[hi] && PREP.on){ var ph = await prepGet('run:' + T[hi].g.t + '|' + T[hi].g.runId).catch(function(){ return null; }); if(ph && ph.d){ H[hi] = { t: ph.t, d: ph.d }; MEM[KS[hi]] = H[hi]; } } }
+  if(!$('pgReg1') || PGREG !== key) return;
+  var have = H.every(function(h){ return h && h.d; }), oldest = have ? Math.min.apply(null, H.map(function(h){ return h.t; })) : 0;
+  var fetchAll = function(){
+    if(PGFL[ck2]) return PGFL[ck2];
+    var done = 0, tell = function(){ var bb = $('pgReg1'); if(bb && PGREG === key && !bb.querySelector('table')) bb.innerHTML = '<div class="spempty">Reading the registers… ' + done + ' of ' + T.length + ' (the first time can take up to a minute; after that it opens at once)</div>'; };
+    tell();
+    return PGFL[ck2] = Promise.all(T.map(function(r, i){ return apiFetch({ action: 'admRun', t: r.g.t, runId: r.g.runId }).then(function(d){ cPut(KS[i], d); if(PREP.on) prepPut('run:' + r.g.t + '|' + r.g.runId, d).catch(function(){}); done++; tell(); return d; }); }))
+      .then(function(x){ delete PGFL[ck2]; return x; }, function(e){ delete PGFL[ck2]; throw e; });
+  };
+  var R, inView = PGREGR && PGREGR.k === ck2;                     // the register on screen (with any marks just changed) wins over copies
+  if(inView || have){
+    R = inView ? PGREGR.R : H.map(function(h){ return h.d; });
+    var age = inView ? PGREGR.at : oldest;
+    if(Date.now() - age > 60000 && !PGFL[ck2] && !Object.keys(PGINF).length) fetchAll().then(function(){ if($('pgReg1') && PGREG === key && CACHE.pg[PGCUR] === D && !Object.keys(PGINF).length && (!PGREGR || Date.now() - PGREGR.at > 60000)){ PGREGR = null; pgRegLoad(D); } }).catch(function(){});
+  } else {
+    try { R = await fetchAll(); }
+    catch(e){ if(isOut(e)) return; b = $('pgReg1'); if(b && PGREG === key) b.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open the register.') + ' <a href="#" onclick="pgRegLoad(CACHE.pg[PGCUR]);return false">Try again</a></div>'; return; }
+  }
   b = $('pgReg1'); if(!b || PGREG !== key) return;
-  PGREGR = { k: ck2, R: R, at: Date.now() };
+  if(!inView) PGREGR = { k: ck2, R: R, at: Date.now(), KS: KS };
   var sx = b.querySelector('.rgw15'), sl = sx ? sx.scrollLeft : 0;   // review 7 Dec: keep the sideways scroll
   var S = {}, order = []; PGMK = [];
   R.forEach(function(d, ti){ if(!d) return; (d.classes || []).forEach(function(c){
