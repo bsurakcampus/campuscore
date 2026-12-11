@@ -1138,17 +1138,7 @@ body{overflow:hidden}
 .cx-seg{display:flex;gap:4px}.cx-seg button{border:1.5px solid var(--line2);background:#fff;padding:6px 10px;font:700 12px var(--mono);cursor:pointer}.cx-seg button[disabled]{opacity:.5;cursor:not-allowed}
 .cx-seg button.on[data-m="P"]{background:#15803d;color:#fff;border-color:#15803d}.cx-seg button.on[data-m="L"]{background:#d97706;color:#fff;border-color:#d97706}.cx-seg button.on[data-m="E"]{background:#7c3aed;color:#fff;border-color:#7c3aed}.cx-seg button.on[data-m="A"]{background:#dc2626;color:#fff;border-color:#dc2626}
 .cx-err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px 12px;margin-top:10px;font-size:12.5px}
-.cpd-f{background:#fff;border:1px solid var(--line);padding:16px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 12px;align-items:end;margin-bottom:16px}
-.cpd-f label{display:block;font:600 11.5px var(--sans);color:var(--ink2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
-.cpd-f input,.cpd-f select{width:100%;border:1px solid var(--line2);padding:9px 10px;font:14px var(--sans);background:#fff}
-.cpd-drop{grid-column:1/3;border:2px dashed var(--line2);padding:14px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:#f8fafc}
-.cpd-drop.on{border-color:var(--navy);background:#eef2ff;color:var(--ink)}
-.cpd-t{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
-.cpd-t th{background:var(--navy);color:#fff;font:600 11.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 12px}
-.cpd-t td{padding:10px 12px;border-top:1px solid var(--line);font-size:13.5px}
-.cpd-t .k{display:inline-block;font:600 11px var(--sans);padding:2px 8px;background:#e0e7ff;color:#3730a3}
-.cpd-t button{border:1px solid var(--line2);background:#fff;padding:5px 10px;font-size:12px;cursor:pointer;margin-left:4px}
-@media (max-width:900px){.cpd-f{grid-template-columns:1fr}.cpd-drop{grid-column:auto}}
+.btn-mail[hidden]{display:none!important}
 .btn-mail{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px;width:100%;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #b91c1c;background:#dc2626;color:#fff}
 .btn-mail.ok{background:transparent;border-color:#166534;color:#4ade80;font-weight:600}
 .mx-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
@@ -1453,6 +1443,11 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 #pg-progs .rg15 td.mk15,#pg-progs .rg15 th.dt15{text-align:center!important}
 .rl15{color:#0f172a;font-weight:700;text-decoration:none;border-bottom:1px dotted #94a3b8}.rl15:hover{color:#1d4ed8;border-bottom-color:#1d4ed8}
 .mk15 i[data-mk]{cursor:pointer}.mk15 i[data-mk]:hover{outline:2px solid #1d4ed8}.mk15 i.N{color:#94a3b8;background:#f1f5f9}
+/* 10 Dec 2026 (Saqib): the "Prepare" box is gone: one quiet line above Sign out */
+.prep13{display:block;width:100%;background:none;border:0;padding:2px 2px 8px;margin:0;text-align:left;cursor:pointer;font:500 11.5px var(--sans,inherit);color:#94a3b8;line-height:1.35}
+.prep13 span{display:inline-block;width:14px;font-weight:700}.prep13.ok span{color:#4ade80}.prep13.busy span{color:#93c5fd;animation:p13 1.6s linear infinite}
+.prep13 i{display:block;font-style:normal;font-size:10.5px;opacity:.75;padding-left:14px}.prep13:hover{color:#e2e8f0}
+@keyframes p13{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1477,7 +1472,6 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <button class="nav" type="button" data-k="snd"><span class="ic">✉️</span>Send Notifications</button>
       <div class="sec-l">University</div>
       <button class="nav" type="button" data-k="aann"><span class="ic">📢</span>Announcements</button>
-      <button class="nav" type="button" data-k="cpd" hidden><span class="ic">🏅</span>My CPD</button>
       <button class="nav" type="button" data-k="tt" hidden><span class="ic">🕐</span>My Timetable</button>
       <button class="nav" type="button" data-k="acal"><span class="ic">🗓️</span>Academic Calendar</button>
       <button class="nav" type="button" data-k="ucal"><span class="ic">📅</span>Annual Calendar</button>
@@ -1513,7 +1507,6 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
     </div>
     <div class="pg" id="pg-cls" hidden></div>
     <div class="pg" id="pg-asm" hidden><div id="asmMain"></div></div>
-    <div class="pg" id="pg-cpd" hidden></div>
     <div class="pg" id="pg-tt" hidden>
       <div class="hrow"><div><h2>My Timetable</h2><p id="ttSub"></p></div><div class="hbtns"><button class="btn-o" type="button" id="ttPdf">📄 Save as PDF</button></div></div>
       <div class="tsum" id="ttSum"></div>
@@ -1752,7 +1745,6 @@ function go(p){
   if(p === 'ucal') loadTutorUCal();
   if(p === 'pol') loadTutorPolicies();
   if(p === 'cls') cxOpen();   // 14 Nov 2026: Classroom menu
-  if(p === 'cpd') cpdOpen();  // 24 Nov 2026: My CPD
   if(p === 'ars'){ loadSList().catch(function(){}); setTimeout(function(){ if(!SREC) $('arsIn').focus(); }, 60); }
 }
 document.querySelector('.snav').addEventListener('click', function(e){
@@ -2216,7 +2208,7 @@ $('asmMain').addEventListener('click', function(e){
   $('ntTitle').textContent = 'Send the ' + ASM_NL[k][0] + '?';
   $('ntSub').textContent = ASM.module + ' · SA' + ASM.sa + ' · ' + ASM.title;
   $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied: ' + list.map(function(r){ return esc(r.name); }).join(', ') + '.</p><p>' + esc(ASM_NL[k][1]) + '</p>' +
-    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>your own email</b> (' + esc(BOOT.me.email) + '), so replies come to you. A new tab opens to send them.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
+    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>' + esc(sndFromNow()) + '</b>, so replies come there.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
   $('ntCpBox').innerHTML = ASM.mode === 'on' && BOOT.me.sender && BOOT.me.sender.url ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
   $('ntErr').textContent = ''; $('ntGo').disabled = false; $('ntGo').textContent = 'Send to ' + list.length; $('ntOv').hidden = false;
 });
@@ -2258,7 +2250,7 @@ function openStatus(i, n){
   var auto = a.mst ? '' : mstOf(a.mstNow).name;
   $('stS').textContent = r.module + ' · SA' + n + ' · ' + a.title + ' · due ' + a.deadline;
   $('stList').innerHTML = '<button type="button" class="stopt au' + (STE.cur === '' ? ' on' : '') + '" data-mst=""><i>AUTO</i><span><b>By the deadline' + (auto ? ': ' + esc(auto) : '') + '</b><small>Due later (more than a week away), then Due now (within a week), then Pending (after the deadline). Changes by itself.</small></span></button>' +
-    MSTS.filter(function(m){ return !m.auto; }).map(function(m){ return '<button type="button" class="stopt ' + m.k + (m.name === STE.cur ? ' on' : '') + '" data-mst="' + esc(m.name) + '"><i>' + m.code + '</i><span><b>' + esc(m.name) + '</b><small>' + esc(m.what) + '</small></span></button>'; }).join('');
+    MSTS.filter(function(m){ return !m.auto && m.k !== 'r'; }).map(function(m){ return '<button type="button" class="stopt ' + m.k + (m.name === STE.cur ? ' on' : '') + '" data-mst="' + esc(m.name) + '"><i>' + m.code + '</i><span><b>' + esc(m.name) + '</b><small>' + esc(m.what) + '</small></span></button>'; }).join('');
   $('stErr').textContent = ''; $('stOv').hidden = false;
 }
 $('stNo').onclick = function(){ $('stOv').hidden = true; };
@@ -2522,7 +2514,7 @@ function sSA(a){
     return '<td class="c" title="' + esc(a.t) + ' · ' + a.w + '%' + (M ? ' · ' + esc(M.name) : '') + '">' + (a.sub ? '<span class="subst ' + (/NOT/.test(a.sub) ? 'no' : 'ok') + '">' + (/NOT/.test(a.sub) ? 'Not submitted' : 'Submitted') + '</span>' : '') + (M ? (a.sub ? '<br>' : '') + '<span class="sast ' + M.k + '"><i>' + M.code + '</i>' + esc(M.short) + '</span>' : (a.sub ? '' : '<span class="mc m">–</span>')) + '</td>'; }
   return '<td class="c" title="' + esc(a.t) + ' · ' + a.w + '%">' + sPill(a.mark) + (a.ns ? '<span class="nsx">NS</span>' : '') + '</td>';
 }
-function sSw(m){ var p = []; if(m.sa1) p.push('SA1 ' + m.sa1.w + '% ' + m.sa1.t); if(m.sa2) p.push('SA2 ' + m.sa2.w + '% ' + m.sa2.t); return p.length ? esc(p.join(' · ')) : 'Assessments not set yet'; }
+function sSw(m){ var p = []; if(m.sa1) p.push('SA1 ' + m.sa1.w + '% ' + m.sa1.t); if(m.sa2) p.push('SA2 ' + m.sa2.w + '% ' + m.sa2.t); (m.more || []).forEach(function(x){ p.push('SA' + x.n + ' ' + x.w + '% ' + x.t + (x.mark != null ? ' (mark ' + x.mark + ')' : '')); }); return p.length ? esc(p.join(' · ')) : 'Assessments not set yet'; }   // 11 Dec 2026: SA3 and later
 // 23 Nov 2026: the student's group(s) from the Groups tab, WEEKDAY / WEEKEND clear at a glance
 function grpName(g){ var p = gP(g); return (p[2] || g); }
 function grpChips(G){ if(!G || !G.length) return '<div class="grpl" style="margin:4px 0 2px;font-size:12px;color:#fca5a5;font-weight:700">Not in any group on the Groups tab</div>';
@@ -3464,69 +3456,6 @@ function cxPdf(){
   w.document.close(); setTimeout(function(){ w.print(); }, 300);
 }
 
-// ---------------------------------------------------------------- My CPD (24 Nov 2026)
-// A simple list of your CPD and research: title, date, kind and the certificate or article (PDF, JPG or PNG, up to 5 MB).
-// Files are kept privately by CampusCore (never shared); only you open them here. Remove hides a line; nothing is deleted.
-var CPD = null, CPDF = null;
-function cpdOpen(){ cpdDraw(); apiFetch({ action: 'tutCpd' }).then(function(d){ CPD = d; if(PAGE === 'cpd') cpdDraw(); }).catch(function(e){ if(!isOut(e)){ CPD = { error: e.message || 'Could not load your CPD.' }; if(PAGE === 'cpd') cpdDraw(); } }); }
-function cpdDate(d){ var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
-function cpdDraw(){
-  var box = $('pg-cpd'), mine = !AS, kinds = (CPD && CPD.kinds) || ['CPD / training', 'Research article', 'Conference', 'Other'];
-  var h = '<div class="hrow"><div><h2>My CPD</h2><p>Your CPD, training and research in one simple list · files are kept privately and only you can open them here</p></div></div>';
-  if(mine) h += '<div class="cpd-f"><div><label for="cpT">Title</label><input id="cpT" maxlength="200" placeholder="e.g. Advance HE Fellowship workshop, or the article title"></div>' +
-    '<div><label for="cpK">What is it</label><select id="cpK">' + kinds.map(function(k){ return '<option>' + esc(k) + '</option>'; }).join('') + '</select></div>' +
-    '<div><label for="cpD">Date</label><input type="date" id="cpD" max="' + new Date().toISOString().slice(0, 10) + '"></div>' +
-    '<div class="cpd-drop" id="cpDrop" tabindex="0" role="button">' + (CPDF ? '📎 <b>' + esc(CPDF.name) + '</b> · ' + Math.round(CPDF.size / 1024) + ' KB · click to change' : '📎 Drop the certificate or article here (PDF, JPG or PNG, up to 5 MB), or click to choose') + '</div>' +
-    '<div><button class="btn-dark" type="button" id="cpGo" style="width:100%;padding:11px">＋ Add to my CPD</button></div><input type="file" id="cpFile" accept="application/pdf,image/jpeg,image/png" hidden></div>';
-  if(!CPD) h += '<div class="spempty">Loading…</div>';
-  else if(CPD.error) h += '<div class="spempty" style="color:#b91c1c">' + esc(CPD.error) + '</div>';
-  else if(!CPD.list.length) h += '<div class="spempty">Nothing added yet. Add your first CPD or research above.</div>';
-  else h += '<table class="cpd-t"><tr><th>Date</th><th>Title</th><th>What</th><th>File</th><th></th></tr>' + CPD.list.map(function(r){
-      return '<tr><td style="white-space:nowrap">' + esc(cpdDate(r.date)) + '</td><td><b>' + esc(r.title) + '</b></td><td><span class="k">' + esc(r.kind) + '</span></td><td>' + esc(r.file) + '</td><td style="text-align:right;white-space:nowrap"><button type="button" data-cpo="' + esc(r.id) + '"' + (mine ? '' : ' disabled') + '>Open</button>' + (mine ? '<button type="button" data-cpx="' + esc(r.id) + '">Remove</button>' : '') + '</td></tr>'; }).join('') + '</table>' +
-      '<p style="font-size:12px;color:var(--ink2);margin-top:8px">' + CPD.list.length + ' item' + (CPD.list.length === 1 ? '' : 's') + '. Remove only hides a line from this list; CampusCore keeps the record.</p>';
-  box.innerHTML = h;
-  if(!mine) return;
-  var drop = $('cpDrop'), inp = $('cpFile');
-  function take(f){
-    if(!f) return;
-    if(!/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type)){ toast('Please choose a PDF, JPG or PNG file.', true); return; }
-    if(f.size > 5 * 1024 * 1024){ toast('The file must be smaller than 5 MB.', true); return; }
-    var t = $('cpT').value, k = $('cpK').value, d = $('cpD').value;
-    CPDF = f; cpdDraw(); $('cpT').value = t; $('cpK').value = k; $('cpD').value = d;
-  }
-  drop.onclick = function(){ inp.click(); }; drop.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inp.click(); } };
-  inp.onchange = function(){ take(inp.files[0]); };
-  drop.ondragover = function(e){ e.preventDefault(); drop.classList.add('on'); }; drop.ondragleave = function(){ drop.classList.remove('on'); };
-  drop.ondrop = function(e){ e.preventDefault(); drop.classList.remove('on'); take(e.dataTransfer.files[0]); };
-  $('cpGo').onclick = function(){
-    var t = $('cpT').value.trim(), k = $('cpK').value, d = $('cpD').value, btn = $('cpGo');
-    if(t.length < 3){ toast('Please write a title.', true); return; }
-    if(!d){ toast('Please choose the date.', true); return; }
-    if(!CPDF){ toast('Please add the certificate or the article.', true); return; }
-    btn.disabled = true; btn.textContent = 'Saving…';
-    var rd = new FileReader();
-    rd.onload = function(){
-      var b64 = String(rd.result).split(',')[1] || '';
-      apiPost('tutCpdAdd', { title: t, kind: k, date: d, file: { name: CPDF.name, type: CPDF.type, b64: b64 } })
-        .then(function(r){ CPD = r; CPDF = null; toast('✓ Added to your CPD.'); cpdDraw(); })
-        .catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not save.', true); btn.disabled = false; btn.textContent = '＋ Add to my CPD'; });
-    };
-    rd.onerror = function(){ toast('The file could not be read.', true); btn.disabled = false; btn.textContent = '＋ Add to my CPD'; };
-    rd.readAsDataURL(CPDF);
-  };
-  box.querySelectorAll('[data-cpo]').forEach(function(b){ b.onclick = function(){
-    toast('Opening…');
-    apiFetch({ action: 'tutCpdFile', id: b.dataset.cpo }).then(function(f){ var s = atob(f.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-      var url = URL.createObjectURL(new Blob([u], { type: f.type })), l = document.createElement('a'); l.href = url; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); })
-      .catch(function(x){ if(!isOut(x)) toast(x.message || 'Could not open the file.', true); });
-  }; });
-  box.querySelectorAll('[data-cpx]').forEach(function(b){ b.onclick = function(){
-    if(b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; b.style.color = '#b91c1c'; return; }
-    b.disabled = true;
-    apiPost('tutCpdHide', { id: b.dataset.cpx }).then(function(r){ CPD = r; toast('Removed from your list.'); cpdDraw(); }).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not remove.', true); b.disabled = false; });
-  }; });
-}
-
 // ---------------------------------------------------------------- Email setup and sending from your own account (25 Nov 2026)
 // Live assessment reminders go from the tutor's OWN @bathspa.ae account through the CampusCore Sender. One-time setup.
 function mxOv(html){ var o = document.createElement('div'); o.className = 'mx-ov'; o.innerHTML = '<div class="mx-bx">' + html + '</div>'; document.body.appendChild(o); o.addEventListener('click', function(e){ if(e.target === o || e.target.closest('[data-mxx]')) o.remove(); }); return o; }
@@ -3554,8 +3483,8 @@ function mailSetup(){
 }
 function mailProgress(J, link){
   var o = mxOv('<h3>Sending · ' + J.count + ' emails</h3>' +
-    (link ? '<p style="color:#b91c1c">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.') +
-    '<div class="mx-bar"><i id="mxB"></i></div><p id="mxT">Waiting for the Sender…</p>' +
+    (link ? '<p style="color:#b91c1c">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>' + sndNoteTxt()) +
+    '<div class="mx-bar"><i id="mxB"></i></div><p id="mxT">' + sndWaitTxt() + '</p>' +
     (J.noEmail && J.noEmail.length ? '<p style="font-size:12px;color:#92400e">No email in Records for: ' + J.noEmail.map(esc).join(', ') + '</p>' : '') +
     '<div class="r"><button class="btn-o" type="button" data-mxx>Close</button></div>');
   var n = 0, t = setInterval(function(){
@@ -3844,7 +3773,7 @@ function notifyOpen(L){
   if(!L.length){ ov('<h3>Send notification</h3><p>Please tick at least one student in the list.</p><div style="text-align:right"><button class="btn" data-x>Close</button></div>'); return; }
   if(L.length > 300){ ov('<h3>Send notification</h3><p>At most 300 students at a time. Please narrow the list (' + L.length + ' ticked).</p><div style="text-align:right"><button class="btn" data-x>Close</button></div>'); return; }
   var o = ov('<h3>✉ Accounts notification</h3>' +
-    '<div class="snote">To the <b>parents only</b> of the <b>' + L.length + '</b> ticked students (never the student). Students with no parent email are skipped and listed in your summary. Sent from <b>' + esc(BOOT.me.email) + '</b>.</div>' +
+    '<div class="snote">To the <b>parents only</b> of the <b>' + L.length + '</b> ticked students (never the student). Students with no parent email are skipped and listed in your summary. Sent from <b>' + esc(sndFromNow()) + '</b>.</div>' +
     '<label class="f" for="nS">Subject</label><input class="f" id="nS" maxlength="200">' +
     '<label class="f" for="nB">Message</label><textarea class="f" id="nB" maxlength="6000"></textarea>' +
     '<div class="tok">' + NOT_TOK.map(function(t){ return '<button type="button" data-t="' + t + '">{' + t + '}</button>'; }).join('') + '</div>' + copyField('nCp') +
@@ -3925,8 +3854,8 @@ function recStatus(){
 }
 function notifyProgress(J, link){
   var o = ov('<h3>Sending · ' + J.count + ' emails</h3>' +
-    (link ? '<div class="warn">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</div>' : '<p style="font-size:13px;color:#475569">The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.') +
-    '<div class="pbar"><i id="npB"></i></div><p id="npT" style="font-size:13px">Waiting for the Sender…</p>' +
+    (link ? '<div class="warn">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</div>' : '<p style="font-size:13px;color:#475569">' + sndNoteTxt()) +
+    '<div class="pbar"><i id="npB"></i></div><p id="npT" style="font-size:13px">' + sndWaitTxt() + '</p>' +
     (J.skipped && J.skipped.length ? '<p style="font-size:12px;color:#92400e">Skipped (' + J.skipped.length + '): ' + J.skipped.map(esc).join('; ') + '</p>' : '') +
     '<div style="text-align:right"><button class="btn" data-x>Close</button></div>');
   var n = 0, t = setInterval(function(){
@@ -4346,8 +4275,8 @@ async function drawSend(){
   if(PAGE !== 'snd') return;
   var O = SND.opts, S = BOOT.me.sender || {};
   function chips(k, L, lab){ return '<div class="sn-row"><label>' + lab + '</label><div class="sn-ch">' + L.map(function(x){ var v = x[0]; return '<button type="button" data-sk="' + k + '" data-sv="' + esc(v) + '" class="' + (SND[k].indexOf(v) > -1 ? 'on' : '') + '">' + esc(x[1]) + ' <i>' + x[2] + '</i></button>'; }).join('') + '</div></div>'; }
-  box.innerHTML = '<div class="hrow"><div><h2>Send Notifications</h2><p>Sent from your own account (Email setup) · each student gets their own email · every email is recorded, also in each student\'s Communication</p></div></div>' +
-    (S.ok ? '<div class="inf12">✉ Sends from <b>you: ' + esc(BOOT.me.email) + '</b> (your own Gmail and daily allowance). Replies come to you.</div>' : '<div class="warn12">✉ Please do your <b>Email setup</b> first (the button above Sign out). Until then you can prepare and preview, but not send.</div>') +
+  box.innerHTML = '<div class="hrow"><div><h2>Send Notifications</h2><p>Sent from ' + (gmOn() ? 'the account in Sending as' : 'your own account (Email setup)') + ' · each student gets their own email · every email is recorded, also in each student\'s Communication</p></div></div>' +
+    (S.ok ? '<div class="inf12">✉ Sends from <b>' + esc(sndFromNow()) + '</b>' + (gmOn() ? ' (change it with <b>Sending as</b>, on the left)' : ' (your own Gmail and daily allowance)') + '. Replies come to that account.</div>' : '<div class="warn12">✉ Please do your <b>Email setup</b> first (the button above Sign out). Until then you can prepare and preview, but not send.</div>') +
     '<div class="sn-box"><label>Who</label><div class="rmode12">' + [['c', 'A cohort'], ['p', 'Pick students'], ['b', 'Both']].map(function(m){ return '<button type="button" data-sm="' + m[0] + '" class="' + (SND.mode === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>' +
     (SND.mode !== 'p' ? chips('progs', O.progs.map(function(p){ return [p[0], p[0], p[1]]; }), 'Programme (one or more)') + chips('years', O.years.map(function(y){ return [y[0], y[0], y[1]]; }), 'Year (one or more)') +
       '<div class="sn-row"><label>Group (from the timetable, for the programme and year chosen)</label><div class="sn-ch" id="snG"></div><input id="snGq" class="f" placeholder="Or type to find any group, e.g. weekend" autocomplete="off" style="margin-top:8px"></div>' : '') +
@@ -4414,7 +4343,7 @@ function sendPreview(){
     btn.disabled = false; btn.textContent = 'Preview and send';
     var S = BOOT.me.sender || {};
     var o = ov('<h3>Preview · ' + P.count + ' student' + (P.count === 1 ? '' : 's') + '</h3>' +
-      '<div class="snote">One email to each student' + (P.parents ? ', <b>' + P.parents + '</b> parent addresses in copy' : '') + ' · <b>' + P.recipients + '</b> recipients from your daily allowance · sent from <b>' + esc(BOOT.me.email) + '</b>.</div>' +
+      '<div class="snote">One email to each student' + (P.parents ? ', <b>' + P.parents + '</b> parent addresses in copy' : '') + ' · <b>' + P.recipients + '</b> recipients from the daily allowance · sent from <b>' + esc(sndFromNow()) + '</b>.</div>' +
       '<label class="f">First email · to ' + esc(P.sample.to) + (P.sample.cc ? ' · copy ' + esc(P.sample.cc) : '') + '</label><div class="pvw" style="white-space:normal;max-height:320px"><div style="font-size:12.5px;margin-bottom:8px"><b>Subject:</b> ' + esc(P.sample.subject) + '</div><iframe id="snIf" sandbox="" style="width:100%;height:280px;border:1px solid #e2e8f0;background:#fff"></iframe></div>' +
       '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">Who gets it (' + P.count + ')</summary><div style="max-height:160px;overflow:auto;font-size:12.5px;line-height:1.7">' + P.names.map(esc).join('<br>') + '</div></details>' +
       ((P.copyTo || []).length ? '<div class="snote">📨 One copy, with the list of students, goes to <b>' + P.copyTo.map(esc).join(', ') + '</b> after all are sent.</div>' : '') + ((SND.files || []).length ? '<div class="snote">📎 Each email has ' + SND.files.length + ' attached file' + (SND.files.length === 1 ? '' : 's') + ': ' + SND.files.map(function(f){ return esc(f.name); }).join(', ') + '</div>' : '') + (P.skipped.length ? '<div class="warn">Not sent (' + P.skipped.length + '): ' + P.skipped.map(esc).join('; ') + '</div>' : '') +
@@ -4442,6 +4371,7 @@ async function drawOwner(){
   box.innerHTML = '<div class="hrow"><div><h2>Owner &amp; Settings</h2><p>Only KEY admin_owner sees this page · each change is written to KEY and recorded in CHANGE_LOG</p></div></div>' +
     '<div class="adh"><div><b>Switches and access (KEY)</b><small>Changed here, used at once. Everything else stays in the KEY tab of the master sheet.</small></div></div>' +
     O.keys.map(function(k){ return '<div class="setr12"><div><b>' + esc(k.label) + '</b><small>' + esc(k.key) + ' · ' + esc(k.help) + '</small></div><input class="f" data-ok="' + esc(k.key) + '" value="' + esc(k.value) + '"><button class="btn" type="button" data-oks="' + esc(k.key) + '">Save</button></div>'; }).join('') +
+    (O.sender.gmail ? '<div class="inf12" style="margin-bottom:10px"><b>✉ Sending through Gmail directly is on</b> (KEY gmail_client_id). Each person sends from their own account, or a shared account given in <b>send_accounts</b>, chosen with <b>Sending as</b> on the left. The old Sender and Email setup below are no longer used.</div>' : '') +
     '<div class="adh"><div><b>Email setup (CampusCore Sender)</b><small>' + (O.sender.url ? 'Installed (KEY sender_url is set)' : 'Not installed: KEY sender_url is empty') + '</small></div></div>' +
     (O.sender.setup.length ? '<table class="tbl"><tr><th>Person</th><th>Set up on</th></tr>' + O.sender.setup.map(function(s){ return '<tr><td>' + esc(s[0]) + '</td><td>' + esc(s[1]) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">Nobody has done the Email setup yet.</div>') +
     '<div class="inf12" style="margin-top:12px"><b>Who sends what.</b> From each person\'s own account (after Email setup): Send Notifications and Accounts notifications. From academics@ (automatic): the 4:30 pm attendance email, explanation receipts and outcomes, the survey, sign-in links and staff reports.</div>' +
@@ -4583,57 +4513,76 @@ function prepBtn(txt){
 }
 function prepMenu(){
   var on = prepIsOn();
-  var o = ov('<h3>The copy on this computer</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It keeps itself up to date every hour while the portal is open.</p>' +
-    '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>It starts <b>by itself</b> the first time you sign in on a computer. On a shared computer, press <b>Forget this system</b> before you leave (it is then not prepared again there by itself).</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. Documents (passports, certificates) are not stored, they always open through CampusCore.</li><li>The first time takes about 10 to 20 minutes. You can keep working.</li></ul>' +
+  var o = ov('<h3>The copy on this computer</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It brings itself up to date once a day, after 10:30 pm, when the day&rsquo;s classes are done (leave the portal open overnight and it is ready in the morning). Your own changes show at once; tasks, documents and explanations are never more than an hour old.</p>' +
+    '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>It starts <b>by itself</b> the first time you sign in on a computer. On a shared computer, press <b>Forget this system</b> before you leave (it is then not prepared again there by itself).</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. Documents (passports, certificates) are not stored, they always open through CampusCore.</li><li>The first time takes a while (records are read one part at a time). You can keep working: it waits while you click.</li></ul>' +
     '<div style="text-align:right;margin-top:10px">' + (on ? '<button class="btn" id="pfForget">Forget this system</button> ' : '') + '<button class="btn" data-x>Close</button> <button class="btn p" id="pfGo">' + (on ? 'Update now' : 'Prepare this system') + '</button></div>');
   $('pfGo').onclick = function(){ try { localStorage.removeItem(prepFlagKey() + '_no'); } catch(e){} o.remove(); prepRun(true); };
   var fg = $('pfForget'); if(fg) fg.onclick = function(){ prepForget().then(function(){ o.remove(); toast('This computer no longer keeps a copy.'); }); };
 }
+// 10 Dec 2026 (Saqib): the copy is brought up to date ONCE A DAY, after 22:30 Dubai time (the server makes its pages ready at 22:00).
+// Nothing already brought up to date since the last 22:30 is read again. Lists and programmes may be read in the day (cheap, ready
+// on the server); records and module registers are read again only at night (22:30 to 07:00), or when missing from the copy.
+// One thing at a time, and it waits while the person is clicking or a page is loading (bgWait).
 async function prepRun(manual){
   if(PREP.busy) return; if(manual) PREP.forgot = false; else if(!prepIsOn() || PREP.forgot) return;
+  var all = manual === true;                                       // "Update now": everything again
   PREP.busy = true; PREP.stop = false; var run = PREP.run = (PREP.run || 0) + 1;
   try {
-    var t0 = Date.now(); await prepKey();
-    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: 0, busy: 1 })); } catch(e){}
-    PREP.on = true; prepBtn('⏳ Preparing…<i>lists and programmes</i>');
+    var t0 = Date.now(), cutAt = nightCut(), night = isNightTime(); await prepKey();
+    try { var st0 = prepState() || {}; localStorage.setItem(prepFlagKey(), JSON.stringify({ at: st0.at || 0, n: st0.n || 0, busy: 1 })); } catch(e){}
+    PREP.on = true; prepBtn('lists and programmes');
+    async function fresh(k){ if(all) return false; var h = await prepGet(k).catch(function(){ return null; }); return !!(h && h.d && h.t >= cutAt); }
+    async function get(p){ await bgWait(run); return bgCall(function(){ return apiFetch(Object.assign({ _live: 1 }, p)); }); }
     var jobs = [['stulist', { action: 'admStuList' }, 'stu12'], ['dash', { action: 'admDash' }, 'dash'], ['pgs', { action: 'admProgs' }, 'pgs'], ['cls', { action: 'admClass' }, 'cls'], ['staff', { action: 'admStaff' }, 'staff'], ['alum', { action: 'admAlumni' }, 'alum'], ['tasks', { action: 'admTasks' }, ''], ['week', { action: 'admWeek' }, 'week12']];
     if(BOOT.me.acc) jobs.push(['acc', { action: 'admAcc' }, 'acc']);
-    for(var i = 0; i < jobs.length; i++){ try { var d = await apiFetch(Object.assign({ _live: 1 }, jobs[i][1])); await prepPut(jobs[i][0], d); if(jobs[i][2]) CACHE[jobs[i][2]] = d; } catch(e){ if(isOut(e)) throw e; } }
+    for(var i = 0; i < jobs.length; i++){ if(PREP.stop || run !== PREP.run) break; if(await fresh(jobs[i][0])) continue;
+      try { var d = await get(jobs[i][1]); await prepPut(jobs[i][0], d); if(jobs[i][2]) CACHE[jobs[i][2]] = d; } catch(e){ if(isOut(e)) throw e; } }
+    if(!CACHE.pgs){ var hp = await prepGet('pgs').catch(function(){ return null; }); if(hp) CACHE.pgs = hp.d; }
     if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {};
-      for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name; prepBtn('⏳ Preparing…<i>programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length + '</i>');
-        try { var P = await apiFetch({ action: 'admProg', name: nm, _live: 1 }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
-    await prepRegs(manual, run);
-    await prepWarm(manual);
+      for(var j = 0; j < CACHE.pgs.progs.length; j++){ if(PREP.stop || run !== PREP.run) break; var nm = CACHE.pgs.progs[j].name;
+        if(await fresh('pg:' + nm)){ if(!CACHE.pg[nm]){ var hq = await prepGet('pg:' + nm); if(hq) CACHE.pg[nm] = hq.d; } continue; }
+        prepBtn('programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length);
+        try { var P = await get({ action: 'admProg', name: nm }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
+    await prepRegs(all, run, cutAt, night);
+    await prepWarm(all, run, cutAt);
     var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
-    var stale = []; for(var k = 0; k < ids.length; k++){ var h = manual ? null : await prepGet('r:' + ids[k]); if(!h || !h.d || !h.d.docs || Date.now() - h.t > 20 * 3600000) stale.push(ids[k]); }   // 29 Nov 2026: a record without its document cards is prepared again   // records: once a day (each one is still checked when opened)
-    var fresh = ids.length - stale.length, got = 0;
+    var stale = []; for(var k = 0; k < ids.length; k++){ var h = all ? null : await prepGet('r:' + ids[k]);
+      if(!h || !h.d || !h.d.docs || (night && h.t < cutAt) || Date.now() - h.t > 36 * 3600000) stale.push(ids[k]); }   // review 10 Dec: 36 h at most   // records: at night once a day; in the day only the missing ones (an opened record is always read live)
+    var fresh0 = ids.length - stale.length, got = 0;
     async function worker(){ while(stale.length && !PREP.stop && run === PREP.run){ var part = stale.splice(0, B);
-      try { var R = await apiPost('admBulk', { ids: part }); if(PREP.stop || run !== PREP.run) return; for(var id in R.recs){ await prepPut('r:' + id, R.recs[id]); got++; } } catch(e){ if(isOut(e)){ PREP.stop = true; throw e; } }
-      done += part.length; prepBtn('⏳ Preparing…<i>records ' + Math.min(fresh + done, ids.length) + ' of ' + ids.length + '</i>'); } }
-    await Promise.all([worker(), worker(), worker()]);
-    if(PREP.forgot || PREP.stop){ PREP.busy = false; prepBtn(); return; }
-    var ready = fresh + got, miss = ids.length - ready;
+      await bgWait(run); if(PREP.stop || run !== PREP.run) return;
+      try { var R = await bgCall(function(){ return apiPost('admBulk', { ids: part }); }); if(PREP.stop || run !== PREP.run) return; for(var id in R.recs){ await prepPut('r:' + id, R.recs[id]); got++; } } catch(e){ if(isOut(e)){ PREP.stop = true; throw e; } }
+      done += part.length; prepBtn('records ' + Math.min(fresh0 + done, ids.length).toLocaleString('en-GB') + ' of ' + ids.length.toLocaleString('en-GB')); } }
+    await (night ? Promise.all([worker(), worker()]) : worker());   // two at a time at night, one in the day
+    if(PREP.forgot || PREP.stop || run !== PREP.run){ PREP.busy = false; prepBtn(); return; }
+    var ready = fresh0 + got, miss = ids.length - ready;
     try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ready })); } catch(e){}
-    prepBtn(); if(manual) toast(miss > 0 ? 'Prepared ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ Up to date (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
-  } catch(e){ prepBtn(); if(!isOut(e)) toast('Preparing stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
+    prepBtn(); if(all) toast(miss > 0 ? 'Updated ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ Up to date (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
+  } catch(e){ prepBtn(); if(!isOut(e) && all) toast('Updating stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
   PREP.busy = false;
 }
-async function prepLoad(){                                        // after sign-in: fill the page from the copy at once, then refresh in the background
-  if(!prepIsOn()){                                                // 30 Nov 2026 (Saqib): prepared automatically on the first sign-in
-    prepBtn(); var no = ''; try { no = localStorage.getItem(prepFlagKey() + '_no') || ''; } catch(e){}
-    if(!no){ clearTimeout(PREP.t1); clearInterval(PREP.t2); PREP.t1 = setTimeout(function(){ prepRun('auto'); }, 5000); PREP.t2 = setInterval(function(){ if(!PREP.busy) prepRun(false); }, 60 * 60000); }
-    return;
-  }
-  PREP.on = true; prepBtn();
+async function prepLoad(){                                        // after sign-in: fill the page from the copy at once; bring it up to date only when due
   try {
-    var map = [['stulist', 'stu12'], ['pgs', 'pgs'], ['cls', 'cls'], ['staff', 'staff'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
-    for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
-    if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
-    if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
-  } catch(e){}
+    if(!prepIsOn()){                                                // 30 Nov 2026 (Saqib): prepared automatically on the first sign-in
+      prepBtn(); var no = ''; try { no = localStorage.getItem(prepFlagKey() + '_no') || ''; } catch(e){}
+      if(!no){ prepTimers(5000, 'auto'); }
+      return;
+    }
+    PREP.on = true; prepBtn();
+    try {
+      var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['staff', 'staff'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
+      for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(map[i][0] === 'dash' && h && h.d && h.d.today && h.d.today !== dubaiToday()) continue; if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
+      if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
+      if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
+    } catch(e){}
+    prepTimers(20000, false);
+  } finally { PREPOK(); }
+}
+// 10 Dec 2026: one check 20 s after loading, then every 10 minutes: bring the copy up to date only if the last 22:30 has passed since
+function prepTimers(first, how){
   clearTimeout(PREP.t1); clearInterval(PREP.t2);                    // one timer each, even after signing in again
-  PREP.t1 = setTimeout(function(){ prepRun(false); }, 20000);
-  PREP.t2 = setInterval(function(){ if(!PREP.busy) prepRun(false); }, 60 * 60000);
+  PREP.t1 = setTimeout(function(){ if(how === 'auto' || prepDue()) prepRun(how); }, first);
+  PREP.t2 = setInterval(function(){ if(!PREP.busy && prepDue()) prepRun(false); }, 10 * 60000);
 }
 showBoot = (function(orig){ return function(d){ orig(d);
   crypto.subtle.digest('SHA-256', new TextEncoder().encode('cc|' + d.me.email)).then(function(h){ PREPU = Array.prototype.map.call(new Uint8Array(h), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); prepLoad(); }); }; })(showBoot);
@@ -4910,48 +4859,66 @@ function docGallery(items, at, who){
 // ---------------------------------------------------------------- Prepared copy for the other pages too (29 Nov 2026)
 // On a prepared computer these pages open from the copy at once; the server is asked again in the background
 // (at most every 10 minutes) and the copy updated. Anything saved (a POST) makes the next opening ask the server.
-var PCG = { admStaff: 1, admStaffOne: 1, admAlumni: 1, admAnnList: 1, admTasks: 1, admSendOpts: 1, admProgs: 1, admProg: 1, admStuList: 1, admStuDocs: 1, admAcc: 1, admReconAll: 1, admRiskAll: 1, admWeek: 1, admAttSum: 1, admXList: 1, admOwner: 1 };
+var PCG = { admDash: 1, admStaff: 1, admStaffOne: 1, admAlumni: 1, admAnnList: 1, admTasks: 1, admSendOpts: 1, admProgs: 1, admProg: 1, admStuList: 1, admStuDocs: 1, admAcc: 1, admReconAll: 1, admRiskAll: 1, admWeek: 1, admAttSum: 1, admXList: 1, admOwner: 1 };
 var PCG_BG = {};
 function pcgPostKey(){ return 'cc_pcgpost_' + PREPU; }
 function pcgPost(){ try { return +localStorage.getItem(pcgPostKey()) || 0; } catch(e){ return 0; } }
 // the key carries what this person may see (accounts, owner, records editing): a change in permission means a new copy
-function pcgKey(p){ var m = (BOOT && BOOT.me) || {}; return 'g:' + [m.acc ? 'A' : '-', m.owner ? 'O' : '-', m.notify ? 'N' : '-', m.hr ? 'H' : '-', m.redit ? 'E' : '-'].join('') + '|' + Object.keys(p).filter(function(k){ return k !== '_live'; }).sort().map(function(k){ return k + '=' + p[k]; }).join('&'); }
+function pcgKey(p){ var m = (BOOT && BOOT.me) || {}; if(p && p.action === 'admDash') return 'dash';   // 10 Dec 2026: the Dashboard copy is the one prepRun keeps
+  return 'g:' + [m.acc ? 'A' : '-', m.owner ? 'O' : '-', m.notify ? 'N' : '-', m.hr ? 'H' : '-', m.redit ? 'E' : '-'].join('') + '|' + Object.keys(p).filter(function(k){ return k !== '_live'; }).sort().map(function(k){ return k + '=' + p[k]; }).join('&'); }
 apiFetch = (function(orig){ return function(p){
   var a = p && p.action, force = !!(p && p._live);
   if(force){ p = Object.assign({}, p); delete p._live; }
-  if(!PCG[a] || !PREP.on) return orig(p);
+  if(!PCG[a] || !PREP.on || (a === 'admDash' && p.fresh === '1')) return orig(p);   // ↻ on the Dashboard always reads
   var k = pcgKey(p);
   function live(){ return orig(p).then(function(d){ prepPut(k, d).catch(function(){}); return d; }); }
   if(force) return live();
   return prepGet(k).catch(function(){ return null; }).then(function(h){
-    if(!h || h.t < pcgPost() || Date.now() - h.t > 60 * 60000) return live();   // review 29 Nov: at most 1 hour old
-    if(Date.now() - h.t > 10 * 60000 && !PCG_BG[k]){ PCG_BG[k] = 1; live().catch(function(){}).then(function(){ delete PCG_BG[k]; }); }
+    if(!h || h.t < pcgPost()) return live();                     // after a change made here: read again
+    // review 10 Dec 2026: the Dashboard belongs to one day; pages to act on are read again after 1 hour; an attendance change made here
+    // brings the attendance figures up to date (and nothing else, so the programme pages stay instant)
+    if(a === 'admDash' && h.d && h.d.today && h.d.today !== dubaiToday()) return live();
+    if(PCG_SHORT[a] && Date.now() - h.t > 60 * 60000) return live();
+    if(PCG_ATT[a] && h.t < pcgAttAt()) return live();
+    // 10 Dec 2026 (Saqib): otherwise the copy is shown and NOT read again by itself; it is brought up to date once a day after 22:30 (prepRun).
+    // A copy older than 2 days (computer not used) is shown at once and read again quietly in the background.
+    if(Date.now() - h.t > 48 * 3600000 && !PCG_BG[k]){ PCG_BG[k] = 1; bgCall(live).catch(function(){}).then(function(){ delete PCG_BG[k]; }); }
     return h.d;
   });
 }; })(apiFetch);
-apiPost = (function(orig){ return function(a, b){ var r = orig(a, b); if(a !== 'admBulk' && a !== 'admPrep') r.then(function(){ try { localStorage.setItem(pcgPostKey(), String(Date.now())); } catch(e){} }, function(){}); return r; }; })(apiPost);
+var PCG_KEEP = { admBulk: 1, admPrep: 1, admAttEdit: 1, tutAttEdit: 1, admExportLog: 1, admSndG: 1, admSndAs: 1 };   // 10 Dec 2026: these do not change every copied page
+var PCG_SHORT = { admTasks: 1, admXList: 1, admStuDocs: 1, admAttSum: 1, admRiskAll: 1, admAnnList: 1 };      // pages to act on: at most 1 hour old
+var PCG_ATT = { admAttSum: 1, admRiskAll: 1, admDash: 1 };                                                 // changed by an attendance change
+function pcgAttAt(){ try { return +localStorage.getItem(pcgPostKey() + '_att') || 0; } catch(e){ return 0; } }
+function dubaiToday(){ var d = new Date(Date.now() + 4 * 3600000); return d.toISOString().slice(0, 10); }
+apiPost = (function(orig){ return function(a, b){ var r = orig(a, b);
+  if(a === 'admAttEdit' || a === 'tutAttEdit') r.then(function(){ try { localStorage.setItem(pcgPostKey() + '_att', String(Date.now())); } catch(e){} }, function(){});
+  if(!PCG_KEEP[a]) r.then(function(){ try { localStorage.setItem(pcgPostKey(), String(Date.now())); } catch(e){} }, function(){}); return r; }; })(apiPost);
 // 8 Dec 2026 (Saqib): every module register is read in the background, one at a time, and kept in the encrypted copy on
 // this computer, so any module register opens at once. Each is read again when older than 3 hours (today's marks
 // therefore arrive within a few hours; opening a module also brings it up to date).
-async function prepRegs(manual, run){
+async function prepRegs(all, run, cutAt, night){
   var U = [], seen = {};
   Object.keys(CACHE.pg || {}).forEach(function(nm){ var P = CACHE.pg[nm]; (P && P.modules || []).forEach(function(m){ (m.regs || []).forEach(function(g){ var k = g.t + '|' + g.runId; if(g.t && g.runId && !seen[k]){ seen[k] = 1; U.push(g); } }); }); });
   for(var i = 0; i < U.length; i++){
     if(PREP.stop || run !== PREP.run) return;
     var k = 'run:' + U[i].t + '|' + U[i].runId, h = await prepGet(k).catch(function(){ return null; });
-    if(!manual && h && h.d && Date.now() - h.t < 3 * 3600000) continue;
-    prepBtn('↻ Up to date<i>module registers ' + (i + 1) + ' of ' + U.length + '</i>');
-    try { var d = await apiFetch({ action: 'admRun', t: U[i].t, runId: U[i].runId, _live: 1 }); await prepPut(k, d); cPut('tp_pgrun_' + U[i].t + '_' + U[i].runId, d); } catch(e){ if(isOut(e)) throw e; }
+    if(!all && h && h.d && (!night || h.t >= cutAt) && Date.now() - h.t < 36 * 3600000) continue;      // 10 Dec 2026: registers once a day at night (opening a module still reads it)
+    prepBtn('module registers ' + (i + 1) + ' of ' + U.length);
+    await bgWait(run); if(PREP.stop || run !== PREP.run) return;
+    try { var d = await bgCall(function(){ return apiFetch({ action: 'admRun', t: U[i].t, runId: U[i].runId, _live: 1 }); }); await prepPut(k, d); cPut('tp_pgrun_' + U[i].t + '_' + U[i].runId, d); } catch(e){ if(isOut(e)) throw e; }
   }
 }
-async function prepWarm(manual){                                    // during Prepare: the pages that are not records
+async function prepWarm(all, run, cutAt){                           // the pages that are not records (kept under their own page key)
   var L = [{ action: 'admAnnList' }, { action: 'admTasks' }, { action: 'admSendOpts' }, { action: 'admAttSum' }, { action: 'admRiskAll' }, { action: 'admReconAll' }, { action: 'admStuList' }, { action: 'admStaff' }, { action: 'admAlumni' }];
   if(BOOT.me.acc) L.push({ action: 'admAcc' });
-  for(var i = 0; i < L.length; i++){ try { await apiFetch(Object.assign({ _live: 1 }, L[i])); } catch(e){ if(isOut(e)) throw e; } }
-  try { await apiFetch({ action: 'admExportWarm', _live: 1 }); } catch(e){ if(isOut(e)) throw e; }   // 30 Nov 2026: Student detailed list ready on the server
+  async function one(p){ if(PREP.stop || run !== PREP.run) return; var h = all ? null : await prepGet(pcgKey(p)).catch(function(){ return null; }); if(h && h.t >= cutAt) return;
+    await bgWait(run); if(PREP.stop || run !== PREP.run) return; try { await bgCall(function(){ return apiFetch(Object.assign({ _live: 1 }, p)); }); } catch(e){ if(isOut(e)) throw e; } }
+  for(var i = 0; i < L.length; i++) await one(L[i]);
+  if(all || !(Number(localStorage.getItem(prepFlagKey() + '_xw') || 0) >= cutAt)){ await bgWait(run); try { await bgCall(function(){ return apiFetch({ action: 'admExportWarm', _live: 1 }); }); try { localStorage.setItem(prepFlagKey() + '_xw', String(Date.now())); } catch(e){} } catch(e){ if(isOut(e)) throw e; } }   // 30 Nov 2026: Student detailed list ready on the server
   var S = (CACHE.staff && CACHE.staff.list) || [];
-  for(var j = 0; j < S.length; j++){ if(PREP.stop) return; prepBtn('⏳ Preparing…<i>staff ' + (j + 1) + ' of ' + S.length + '</i>');
-    try { await apiFetch({ action: 'admStaffOne', email: S[j].email, _live: 1 }); } catch(e){ if(isOut(e)) throw e; } }
+  for(var j = 0; j < S.length; j++){ if(PREP.stop || run !== PREP.run) return; var hk = await prepGet(pcgKey({ action: 'admStaffOne', email: S[j].email })).catch(function(){ return null; }); if(!all && hk && hk.t >= cutAt) continue;
+    prepBtn('staff ' + (j + 1) + ' of ' + S.length); await one({ action: 'admStaffOne', email: S[j].email }); }
 }
 
 // ---------------------------------------------------------------- Accounts: say which students are listed
@@ -5566,15 +5533,263 @@ document.addEventListener('click', function(e){
   if(!e.target.closest('#aBands button, #aBands [data-b], #aBands span')) return;
   var l = $('aList'); if(!l) return; var h = l.offsetHeight; l.style.minHeight = Math.max(h, parseInt(l.style.minHeight) || 0) + 'px';
 }, true);
-// 7 Dec 2026 (Saqib): no "Prepare" button. The copy on this computer is made and kept up to date by itself; the box only says how fresh it is.
+// 10 Dec 2026 (Saqib): the box is gone. One small line says whether the copy is up to date or being updated (click: options).
 prepBtn = (function(orig){ return function(txt){
-  orig(txt); var b = $('prepBtn'); if(!b) return;
-  var st = null; try { st = JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){}
-  var when = function(t){ return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
-  b.innerHTML = (txt || (st && st.busy)) ? '↻ Up to date<i>refreshing quietly in the background</i>' : st ? '✓ Up to date<i>' + when(st.at) + '</i>' : '↻ Getting ready<i>first time on this computer only</i>';
-  b.title = 'This computer keeps an encrypted copy so pages open at once. Click for options (for example on a shared computer).';
+  orig(); var b = $('prepBtn'); if(!b) return;
+  var st = prepState();
+  b.className = 'prep13' + (txt || (st && st.busy) ? ' busy' : st && st.at ? ' ok' : ' busy');
+  b.innerHTML = (txt || (st && st.busy)) ? '<span>↻</span> Updating quietly' + (txt ? '<i>' + esc(txt) + '</i>' : '') :
+                st && st.at ? '<span>✓</span> Up to date · ' + esc(prepWhen(st.at)) : '<span>↻</span> Getting ready<i>first time on this computer</i>';
+  b.title = 'This computer keeps an encrypted copy so every page opens at once. It is brought up to date every night after 10:30 pm. Click for options (for example on a shared computer).';
 }; })(prepBtn);
 go = (function(orig){ return function(p){ orig(p); try { prepBtn(); } catch(e){} }; })(go);
+
+// ================================================================ 10 Dec 2026 (Saqib): instant Admin Portal
+// The copy on this computer is brought up to date once a day after 22:30 (Dubai). Between those times nothing is downloaded
+// by itself. What the person opens or changes is still read live (a record, a module register, a page after a save).
+var NIGHT_HM = [22, 30];
+function dubaiNow(t){ return new Date((t || Date.now()) + 4 * 3600000); }                // Dubai clock in the UTC fields (no summer time)
+function nightCut(t){ var n = t || Date.now(), d = dubaiNow(n);
+  var c = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), NIGHT_HM[0], NIGHT_HM[1]) - 4 * 3600000;
+  return c > n ? c - 864e5 : c; }
+function isNightTime(t){ var d = dubaiNow(t), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= NIGHT_HM[0] * 60 + NIGHT_HM[1] || m < 7 * 60; }
+function prepState(){ try { return JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){ return null; } }
+function prepDue(){ var st = prepState(); return !st || !!st.busy || !(st.at >= nightCut()); }
+function prepWhen(t){ var d = dubaiNow(t), n = dubaiNow(), hm = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+  var day = function(x){ return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate()); }, diff = Math.round((day(n) - day(d)) / 864e5);
+  if(diff === 0) return (d.getUTCHours() < 7 && n.getUTCHours() >= 7 ? 'last night ' : 'today ') + hm;
+  if(diff === 1) return (d.getUTCHours() >= 18 ? 'last night ' : 'yesterday ') + hm;
+  return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + hm; }
+var PREPOK, PREPREADY = new Promise(function(ok){ PREPOK = ok; });
+// The person's own clicks go first: background reading waits while a page is loading or for 1.5 s after any click or key
+var FG = { n: 0, at: 0 }, BGNOW = false;
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ FG.at = Date.now(); }, true); });
+function bgCall(fn){ BGNOW = true; try { return fn(); } finally { BGNOW = false; } }
+function bgWait(run){ return new Promise(function(ok){ (function chk(){ if(PREP.stop || (run && run !== PREP.run) || (FG.n <= 0 && Date.now() - FG.at > 1500)) return ok(); setTimeout(chk, 400); })(); }); }
+function fgCount(r){ FG.n++; var done = function(){ FG.n = Math.max(0, FG.n - 1); }; r.then(done, done); return r; }
+apiFetch = (function(orig){ return function(p){ if(BGNOW) return orig(p); return fgCount(orig(p)); }; })(apiFetch);
+apiPost = (function(orig){ return function(a, b){ if(BGNOW) return orig(a, b); return fgCount(orig(a, b)); }; })(apiPost);
+// The Dashboard waits (at most 4 s) for the copy to be read, so it opens from the copy, not from the server
+drawDash = (function(orig){ return async function(fresh){
+  if(!fresh && !CACHE.dash) await Promise.race([PREPREADY, new Promise(function(ok){ setTimeout(ok, 4000); })]);
+  return orig(fresh); }; })(drawDash);
+
+// 10 Dec 2026: after "Sending as" changes, the Send Notifications page shows the new account
+function gmAfterPick(){ if(PAGE === 'snd') drawSend(); }
+
+
+
+
+
+
+// >>> gmail13 (tools/gmail13.js) >>>
+
+// ================================================================ 10 Dec 2026 (Saqib): sending through Gmail directly · "Sending as"
+// Same code in the Tutor Portal and the Admin Portal (tools/gmail13.js, put into both pages by tools/put_gmail13.py).
+// Only when KEY gmail_client_id is filled in (BOOT.me.sender.mode === 'gmail'); otherwise the old Sender works as before.
+//  * Google's own sign-in window opens for the EXACT account chosen ("Sending as" on the left), so it works whatever other
+//    Google accounts are signed in, in the same browser and tab. Google asks once per account ("Allow"); after that it is quick.
+//  * The Google token lives only in this page's memory (never saved on the computer). It is sent only to CampusCore,
+//    which asks Google whose it is before handing out any email. It allows sending email only, nothing else.
+//  * This page never writes an email: it fetches the emails CampusCore built and logged (SEND_LOG), sends them through
+//    Gmail from that account, and reports each result. Keep the page open until it says Finished.
+var GM = { tok: {}, pend: null, lib: null, busy: 0, acct: '' };
+var GM_PFX = typeof notifyOpen === 'function' ? 'adm' : 'tut';                 // the Admin Portal has notifyOpen
+var GM_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
+function gmS(){ return (typeof BOOT !== 'undefined' && BOOT && BOOT.me && BOOT.me.sender) || {}; }
+function gmOn(){ var S = gmS(); return S.mode === 'gmail' && /\.apps\.googleusercontent\.com$/.test(String(S.cid || '')); }
+function sndFromNow(){ return gmOn() ? (gmS().as || BOOT.me.email) : BOOT.me.email; }
+function gmSleep(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+function gmHasLib(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+function gmLib(){
+  if(gmHasLib()) return Promise.resolve();
+  if(GM.lib) return GM.lib;
+  GM.lib = new Promise(function(ok, no){ var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = function(){ ok(); }; s.onerror = function(){ GM.lib = null; no(new Error('Google sign-in could not be loaded. Please check the connection and try again.')); };
+    document.head.appendChild(s); });
+  return GM.lib;
+}
+function gmErr(t){
+  var m = t === 'popup_failed_to_open' ? 'Your browser blocked Google’s sign-in window.' : t === 'popup_closed' ? 'Google’s sign-in window was closed before it finished.' :
+          t === 'access_denied' ? 'Google sign-in was not allowed.' : 'Google sign-in did not finish' + (t ? ' (' + t + ')' : '') + '.';
+  var e = new Error(m); e.gm = 'ask'; return e;
+}
+// Ask Google for a token for this account. Called from a click, so Google's window is not blocked.
+function gmAsk(acct, pick){
+  if(!gmHasLib()) return gmLib().then(function(){ return gmAsk(acct, pick); });
+  return new Promise(function(ok, no){
+    var c = google.accounts.oauth2.initTokenClient({ client_id: gmS().cid, scope: GM_SCOPE + ' email', login_hint: acct, hint: acct,
+      callback: function(r){
+        if(!r || r.error) return no(gmErr(r && r.error));
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r, GM_SCOPE)) return no(Object.assign(new Error('Google did not give the “Send email” permission. Please try again and allow it.'), { gm: 'ask' }));
+        GM.tok[acct] = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3000) * 1000 }; ok(r.access_token); },
+      error_callback: function(e){ no(gmErr(e && e.type)); } });
+    c.requestAccessToken({ prompt: pick ? 'select_account' : '', login_hint: acct });
+  });
+}
+function gmToken(acct, pick){ var c = GM.tok[acct]; if(!pick && c && c.exp > Date.now() + 20 * 60000) return Promise.resolve(c.t); return gmAsk(acct, pick); }   // review 10 Dec: at least 20 minutes left
+function gmLeft(acct){ var c = GM.tok[acct]; return c ? c.exp - Date.now() : 0; }
+
+// ---------------------------------------------------------------- the email itself (MIME), sent with Gmail
+function gmB64(s){ var b = new TextEncoder().encode(String(s)), o = ''; for(var i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); }
+function gmWrap(b){ return String(b).replace(/[^A-Za-z0-9+/=]/g, '').replace(/.{76}/g, '$&\r\n'); }
+function gmHdr(s){ s = String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').trim();
+  if(/^[\x20-\x7e]*$/.test(s)) return s;
+  var parts = [], cur = ''; Array.from(s).forEach(function(ch){ if(new TextEncoder().encode(cur + ch).length > 45){ parts.push(cur); cur = ''; } cur += ch; }); if(cur) parts.push(cur);
+  return parts.map(function(p){ return '=?UTF-8?B?' + gmB64(p) + '?='; }).join('\r\n '); }
+function gmAddr(s){ return String(s || '').replace(/^'/, '').split(/[,;]+/).map(function(x){ return x.trim(); }).filter(function(x){ return /^[^\s<>"(),;:\\\[\]]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(x); }).join(', '); }
+function gmMime(o){
+  var to = gmAddr(o.to), cc = gmAddr(o.cc), from = gmAddr(o.from); if(!to) throw new Error('No valid address to send to.'); if(!from) throw new Error('No sending account.');
+  var nm = String(o.name || '').replace(/["\\\r\n]/g, '').trim();
+  var H = ['From: ' + (nm ? (/^[\x20-\x7e]*$/.test(nm) ? '"' + nm + '"' : gmHdr(nm)) + ' <' + from + '>' : from), 'To: ' + to];
+  if(cc) H.push('Cc: ' + cc);
+  H.push('Subject: ' + gmHdr(o.subject), 'MIME-Version: 1.0');
+  var body = gmWrap(gmB64(String(o.html || '')));
+  if(!o.files || !o.files.length) return H.concat(['Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, '']).join('\r\n');
+  var B = 'cc13_' + Math.random().toString(36).slice(2) + Date.now().toString(36), P = [];
+  P.push('--' + B, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body);
+  o.files.forEach(function(f){
+    var mt = /^[\w.+-]+\/[\w.+-]+$/.test(String(f.mime || '')) ? f.mime : 'application/octet-stream';
+    var fn = String(f.name || 'file').replace(/["\\\r\n]/g, '').slice(0, 150) || 'file', fh = /^[\x20-\x7e]*$/.test(fn) ? fn : gmHdr(fn).replace(/\r\n /g, '');
+    P.push('--' + B, 'Content-Type: ' + mt + '; name="' + fh + '"', 'Content-Disposition: attachment; filename="' + fh + '"', 'Content-Transfer-Encoding: base64', '', gmWrap(f.data));
+  });
+  P.push('--' + B + '--', '');
+  return H.concat(['Content-Type: multipart/mixed; boundary="' + B + '"', '', P.join('\r\n')]).join('\r\n');
+}
+async function gmSend(tok, o){
+  var raw = gmMime(o);
+  for(var tryN = 0; tryN < 3; tryN++){
+    var r = await fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'message/rfc822' }, body: raw });
+    if(r.ok) return true;
+    var j = null; try { j = await r.json(); } catch(e){}
+    var msg = (j && j.error && j.error.message) || ('Gmail said ' + r.status), why = ((j && j.error && j.error.errors) || []).map(function(x){ return x.reason; }).join(' ');
+    if(r.status === 401){ var ea = new Error('Google sign-in ran out'); ea.auth = 1; throw ea; }
+    if(/daily|dailyLimitExceeded|quotaExceeded/i.test(msg + ' ' + why)){ var el = new Error('Your daily email limit was reached'); el.limit = 1; throw el; }
+    if((r.status === 429 || /rateLimitExceeded|userRateLimitExceeded/.test(why)) && tryN < 2){ await gmSleep(2000 * (tryN + 1)); continue; }   // not on 5xx: Gmail may have sent it
+    throw new Error(msg.slice(0, 250));
+  }
+}
+
+// ---------------------------------------------------------------- one job: fetch, send, report (the same steps the Sender did)
+async function gmRun(job, key, acct, J0){
+  if(!job || !key) return;
+  GM.busy++; gmBar('Sending from ' + acct + '. Please keep this page open until it says Finished.');
+  var tok, files = null, att = 0, act = GM_PFX + 'SndG', idle = 0;
+  function call(op, x){ return apiPost(act, Object.assign({ op: op, job: job, key: key, t: tok }, x || {})); }
+  async function getFiles(){ if(files) return files; var F = await call('files'); files = F.files || []; if(att && files.length !== att) throw new Error('not all files arrived'); return files; }
+  async function after(d){
+    if(d && d.summary){ try { await gmSend(tok, { from: acct, name: 'CampusCore', to: d.summary.to, cc: d.summary.cc, subject: d.summary.subject, html: d.summary.html }); } catch(e){} }
+    if(d && d.copy){ var okk = true, er = ''; try { await gmSend(tok, { from: acct, name: 'CampusCore', to: d.copy.to, subject: d.copy.subject, html: d.copy.html, files: att ? await getFiles() : [] }); } catch(e){ okk = false; er = e.message; }
+      try { await call('copyDone', { ok: okk, error: er }); } catch(e){} }
+  }
+  try {
+    var pend = GM.pend || gmToken(acct); GM.pend = null;                         // used once
+    try { tok = await pend; } catch(e){ GM.busy--; gmBar(''); return gmAgain(e, job, key, acct); }
+    for(var guard = 0; guard < 200; guard++){
+      if(gmLeft(acct) < 5 * 60000){ GM.busy--; gmBar(''); delete GM.tok[acct]; return gmAgain(new Error('Google sign-in is about to run out. The emails not yet sent are waiting.'), job, key, acct); }   // review 10 Dec
+      var r = await call('job'); att = r.att || 0;
+      if(!(r.msgs || []).length){
+        var d0 = await call('done', { res: [] }); await after(d0);
+        if(d0.progress && d0.progress.done) break;
+        if(++idle > 12){ gmBar(''); toast('These emails are being sent from another open page. Nothing is sent twice.', true); break; }
+        await gmSleep(5000); continue;
+      }
+      idle = 0;
+      if(att){ try { await getFiles(); } catch(e){
+        var df = await call('done', { res: r.msgs.map(function(m){ return { row: m.row, ok: false, error: 'The attached files could not be fetched (' + e.message + '). Not sent.' }; }) });
+        files = []; await after(df); break; } }
+      var res = [], stop = '', auth = false;
+      for(var i = 0; i < r.msgs.length; i++){ var m = r.msgs[i];
+        if(stop){ res.push({ row: m.row, ok: false, error: stop }); continue; }
+        try { await gmSend(tok, { from: acct, name: r.name, to: m.to, cc: m.cc, subject: m.subject, html: m.html, files: files || [] }); res.push({ row: m.row, ok: true }); }
+        catch(e){ if(e.limit) stop = 'Your daily email limit was reached'; else if(e.auth){ auth = true; stop = 'Google sign-in ran out before this one: not sent'; } res.push({ row: m.row, ok: false, error: stop || e.message }); }
+      }
+      if(auth) res.forEach(function(x){ if(!x.ok && /sign-in ran out/.test(x.error)) x.back = true; });   // review 10 Dec: not sent = waits again (Queued)
+      var d = await call('done', { res: res });
+      if(auth){ delete GM.tok[acct]; GM.busy--; gmBar(''); return gmAgain(new Error('Google sign-in ran out while sending. The emails not yet sent are waiting.'), job, key, acct); }
+      await after(d);
+      if(stop){ var s = await call('stop', { why: stop }); await after(s); toast('Sending stopped: ' + stop + '. The rest were not sent (shown as Failed in the summary).', true); break; }
+      if(d.progress && d.progress.done) break;
+    }
+  } catch(e){
+    var am = String(e.message || '').match(/^ACCOUNT:([^:\s]+):\s*([\s\S]*)$/);
+    if(am || /^GOOGLE:/.test(e.message || '')){ delete GM.tok[acct]; GM.busy--; gmBar('');
+      if(am){ try { apiFetch({ action: GM_PFX + 'SndStatus' }).then(function(S){ BOOT.me.sender = S; mailBtn(); }).catch(function(){}); } catch(x){} }   // review 10 Dec: this page may hold an old choice
+      return gmAgain(new Error(am ? am[2] : e.message.replace(/^\w+:\s*/, '')), job, key, am ? am[1] : acct, true); }
+    if(!isOut(e)) toast('Sending stopped: ' + (e.message || e) + '. Nothing is sent twice: prepare the emails again for the rest.', true);
+  }
+  GM.busy = Math.max(0, GM.busy - 1); gmBar('');
+}
+// Google's window was blocked or closed, the wrong account was chosen, or the sign-in ran out: one button to carry on (a click)
+function gmAgain(e, job, key, acct, pick){
+  var o = document.createElement('div'); o.className = 'gm13ov';
+  o.innerHTML = '<div class="gm13bx"><h3>Google sign-in for ' + esc(acct) + '</h3><p>' + esc(e && e.message || 'Google sign-in did not finish.') + '</p>' +
+    '<p class="gm13n">Choose <b>' + esc(acct) + '</b> in Google’s window and press <b>Allow</b>. Nothing has been sent twice.</p>' +
+    '<div class="gm13r"><button type="button" class="gm13b0">Not now</button><button type="button" class="gm13b1">Continue with Google</button></div></div>';
+  document.body.appendChild(o); GM.busy++;                                         // review 10 Dec: still warns before closing the page
+  o.querySelector('.gm13b0').onclick = function(){ o.remove(); GM.busy = Math.max(0, GM.busy - 1); toast('The emails not yet sent are waiting. Prepare them again later to send the rest.', true); };
+  o.querySelector('.gm13b1').onclick = function(){ o.remove(); GM.busy = Math.max(0, GM.busy - 1); GM.pend = gmToken(acct, !!pick); GM.pend.catch(function(){}); gmRun(job, key, acct); };
+}
+function gmBar(t){ var b = document.getElementById('gm13bar'); if(!t){ if(b && !GM.busy) b.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'gm13bar'; document.body.appendChild(b); } b.textContent = '✉ ' + t; }
+window.addEventListener('beforeunload', function(e){ if(GM.busy){ e.preventDefault(); e.returnValue = ''; return ''; } });
+
+// ---------------------------------------------------------------- the old Sender window helpers, Gmail when it is on
+sndWin = (function(orig){ return function(){
+  if(!gmOn()) return orig();
+  GM.acct = sndFromNow(); GM.pend = gmToken(GM.acct); GM.pend.catch(function(){});   // asked now, inside the click
+  return { gm: 1, closed: false };
+}; })(sndWin);
+sndGo = (function(orig){ return function(w, u){
+  if(!(w && w.gm)) return orig(w, u);
+  var q = new URLSearchParams(String(u).split('?').slice(1).join('&')), from = q.get('from') || GM.acct;   // review 10 Dec: exactly the account of the job
+  if(from !== GM.acct) GM.pend = null;                                              // asked for another account: ask again for this one
+  gmRun(q.get('job'), q.get('key'), from); return true;
+}; })(sndGo);
+sndDone = (function(orig){ return function(){ if(!gmOn()) return orig(); }; })(sndDone);
+function sndNoteTxt(){ return gmOn() ? 'Sending from <b>' + esc(sndFromNow()) + '</b> through Gmail, from this page. Please keep this page open until it says Finished; you can carry on working here.' : 'The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.'; }
+function sndWaitTxt(){ return gmOn() ? 'Signing in to Google…' : 'Waiting for the Sender…'; }
+
+// ---------------------------------------------------------------- "Sending as" on the left (only for emails)
+mailBtn = (function(orig){ return function(){
+  orig(); if(!gmOn()) return;
+  var b = $('mailSet'); if(!b) return; var S = gmS();
+  b.hidden = typeof AS !== 'undefined' && !!AS;                                     // not while an admin views as a tutor
+  b.className = 'btn-mail ok gm13s'; b.innerHTML = '✉ Sending as<i>' + esc(S.as || BOOT.me.email) + '</i>';
+  b.title = 'Emails you send from CampusCore go from this account. Click to change.';
+  b.onclick = gmPick;
+  gmLib().catch(function(){});                                                     // ready before the first Send (Google's window must open on the click)
+}; })(mailBtn);
+function gmPick(){
+  var S = gmS(), L = S.accounts || [BOOT.me.email], cur = S.as || BOOT.me.email;
+  var o = document.createElement('div'); o.className = 'gm13ov';
+  o.innerHTML = '<div class="gm13bx"><h3>✉ Sending as</h3><p>Emails you send from CampusCore go from the account you choose here. Replies come to that account. This is only for emails; everything else stays the same.</p>' +
+    '<div class="gm13l">' + L.map(function(a, i){ return '<label><input type="radio" name="gm13a" value="' + esc(a) + '"' + (a === cur ? ' checked' : '') + '> ' + esc(a) + (i === 0 ? ' <small>(you)</small>' : '') + '</label>'; }).join('') + '</div>' +
+    (L.length < 2 ? '<p class="gm13n">To send from a shared account (for example academics@), the CampusCore owner adds it for you in Owner &amp; Settings (send_accounts).</p>' : '<p class="gm13n">The first time you send from an account, Google asks you to choose it and press Allow. You need to be able to sign in to that account.</p>') +
+    '<p class="gm13e" hidden></p><div class="gm13r"><button type="button" class="gm13b0">Close</button>' + (L.length > 1 ? '<button type="button" class="gm13b1">Use this account</button>' : '') + '</div></div>';
+  document.body.appendChild(o);
+  o.querySelector('.gm13b0').onclick = function(){ o.remove(); };
+  var go = o.querySelector('.gm13b1'); if(!go) return;
+  go.onclick = function(){
+    var v = (o.querySelector('input[name=gm13a]:checked') || {}).value; if(!v || v === cur){ o.remove(); return; }
+    go.disabled = true; go.textContent = 'Saving…';
+    apiPost(GM_PFX + 'SndAs', { acct: v }).then(function(r){ BOOT.me.sender = r; mailBtn(); o.remove(); toast('✉ Emails now go from ' + r.as + '.');
+      try { if(typeof gmAfterPick === 'function') gmAfterPick(); } catch(e){} })
+    .catch(function(e){ go.disabled = false; go.textContent = 'Use this account'; var p = o.querySelector('.gm13e'); p.textContent = e.message || 'Could not change it.'; p.hidden = false; });
+  };
+}
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.btn-mail.gm13s{display:block!important;text-align:left;line-height:1.3;padding-top:7px;padding-bottom:7px}' +
+  '.gm13s i{display:block;font-style:normal;font-weight:500;font-size:11px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.gm13ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:inherit}' +
+  '.gm13bx{background:#fff;border-radius:12px;max-width:460px;width:calc(100% - 32px);padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-size:13.5px;color:#0f172a;line-height:1.5}' +
+  '.gm13bx h3{margin:0 0 8px;font-size:16px}.gm13n{font-size:12.5px;color:#64748b}.gm13e{color:#b91c1c;font-size:12.5px}' +
+  '.gm13l{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gm13l label{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer}.gm13l small{color:#94a3b8}' +
+  '.gm13r{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.gm13r button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font:inherit}.gm13r .gm13b1{background:#0f1e3d;color:#fff;border-color:#0f1e3d}' +
+  '#gm13bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0f1e3d;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;z-index:99998;box-shadow:0 6px 20px rgba(0,0,0,.2)}';
+  document.head.appendChild(st); })();
+
+// <<< gmail13 <<<
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);

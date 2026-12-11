@@ -1138,17 +1138,7 @@ body{overflow:hidden}
 .cx-seg{display:flex;gap:4px}.cx-seg button{border:1.5px solid var(--line2);background:#fff;padding:6px 10px;font:700 12px var(--mono);cursor:pointer}.cx-seg button[disabled]{opacity:.5;cursor:not-allowed}
 .cx-seg button.on[data-m="P"]{background:#15803d;color:#fff;border-color:#15803d}.cx-seg button.on[data-m="L"]{background:#d97706;color:#fff;border-color:#d97706}.cx-seg button.on[data-m="E"]{background:#7c3aed;color:#fff;border-color:#7c3aed}.cx-seg button.on[data-m="A"]{background:#dc2626;color:#fff;border-color:#dc2626}
 .cx-err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px 12px;margin-top:10px;font-size:12.5px}
-.cpd-f{background:#fff;border:1px solid var(--line);padding:16px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px 12px;align-items:end;margin-bottom:16px}
-.cpd-f label{display:block;font:600 11.5px var(--sans);color:var(--ink2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
-.cpd-f input,.cpd-f select{width:100%;border:1px solid var(--line2);padding:9px 10px;font:14px var(--sans);background:#fff}
-.cpd-drop{grid-column:1/3;border:2px dashed var(--line2);padding:14px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:#f8fafc}
-.cpd-drop.on{border-color:var(--navy);background:#eef2ff;color:var(--ink)}
-.cpd-t{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
-.cpd-t th{background:var(--navy);color:#fff;font:600 11.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 12px}
-.cpd-t td{padding:10px 12px;border-top:1px solid var(--line);font-size:13.5px}
-.cpd-t .k{display:inline-block;font:600 11px var(--sans);padding:2px 8px;background:#e0e7ff;color:#3730a3}
-.cpd-t button{border:1px solid var(--line2);background:#fff;padding:5px 10px;font-size:12px;cursor:pointer;margin-left:4px}
-@media (max-width:900px){.cpd-f{grid-template-columns:1fr}.cpd-drop{grid-column:auto}}
+.btn-mail[hidden]{display:none!important}
 .btn-mail{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px;width:100%;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #b91c1c;background:#dc2626;color:#fff}
 .btn-mail.ok{background:transparent;border-color:#166534;color:#4ade80;font-weight:600}
 .mx-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
@@ -1180,7 +1170,6 @@ body{overflow:hidden}
       <button class="nav" type="button" data-k="ars"><span class="ic">🎓</span>Student Records</button>
       <button class="nav" type="button" data-k="cls"><span class="ic">🏫</span>Classroom<span class="cx-badge" id="cxBadge" hidden></span></button>
       <div class="sec-l">University</div>
-      <button class="nav" type="button" data-k="cpd"><span class="ic">🏅</span>My CPD</button>
       <button class="nav" type="button" data-k="tt"><span class="ic">🕐</span>My Timetable</button>
       <button class="nav" type="button" data-k="ann"><span class="ic">📢</span>Announcements</button>
       <button class="nav" type="button" data-k="acal"><span class="ic">🗓️</span>Academic Calendar</button>
@@ -1215,7 +1204,6 @@ body{overflow:hidden}
     </div>
     <div class="pg" id="pg-cls" hidden></div>
     <div class="pg" id="pg-asm" hidden><div id="asmMain"></div></div>
-    <div class="pg" id="pg-cpd" hidden></div>
     <div class="pg" id="pg-tt" hidden>
       <div class="hrow"><div><h2>My Timetable</h2><p id="ttSub"></p></div><div class="hbtns"><button class="btn-o" type="button" id="ttPdf">📄 Save as PDF</button></div></div>
       <div class="tsum" id="ttSum"></div>
@@ -1443,7 +1431,6 @@ function go(p){
   if(p === 'ucal') loadTutorUCal();
   if(p === 'pol') loadTutorPolicies();
   if(p === 'cls') cxOpen();   // 14 Nov 2026: Classroom menu
-  if(p === 'cpd') cpdOpen();  // 24 Nov 2026: My CPD
   if(p === 'ars'){ loadSList().catch(function(){}); setTimeout(function(){ if(!SREC) $('arsIn').focus(); }, 60); }
 }
 document.querySelector('.snav').addEventListener('click', function(e){
@@ -1512,7 +1499,7 @@ function drawDash(){
   var h = '<div class="semC"><div class="tn">' + esc(d.term ? d.term.label : 'This semester') + '<small>● current</small></div><div class="ts"><b>' + d.runs.length + '</b> modules · <b>' + nG + '</b> groups · <b>' + nS + '</b> students · <b>' + hrs + ' h</b> a week' + (P.length ? ' · <b>' + Math.round(P.reduce(function(a, b){ return a + b; }, 0) / P.length) + '%</b> attendance' : '') + '</div></div>';
   if(!d.term) h += '<div class="spempty">The academic year or semester in KEY could not be read (expected e.g. 2026-2027 and Semester 1). Please tell academics@bathspa.ae.</div>';
   else if(!d.runs.length) h += '<div class="spempty">No modules on the timetable for ' + esc(who.name || who.email) + ' this semester.</div>';
-  else h += '<div class="mods">' + d.runs.map(modCard).join('') + '</div>';
+  else h += BOOT.dpd ? '<div class="mods13">' + d.runs.map(modCard13).join('') + '</div>' : '<div class="mods">' + d.runs.map(modCard).join('') + '</div>';   // 11 Dec 2026: DPD rows
   var other = /2/.test(semN) ? '' : '<div class="semC sp"><div class="tn">' + esc(String(d.term ? d.term.label : '').replace(/^Fall/, 'Spring')) + '<small class="up">upcoming</small></div><div class="ts"><b>0</b> modules</div></div><div class="spempty">No Spring modules on your timetable yet. They appear here as soon as the Spring timetable is added.</div>';
   $('dashWrap').innerHTML = h + other;
 }
@@ -1539,6 +1526,138 @@ function modCard(r, i){
   else h += '<div style="font-size:11.5px;color:#b45309;font-weight:700;padding:2px 2px">The weights add up to ' + r.weightSet + '%. They must reach 100% before marks can be added: edit a weight.</div>';
   return h + '</div></div>';
 }
+// ---------------------------------------------------------------- 11 Dec 2026 (Saqib): DPD assessments, one module per row
+// Shown when the owner has switched DPD assessments on (BOOT.dpd). Each assessment is one line of blocks:
+// SA·weight | title (from the DPD, opens the assessment page) | deadline (one click: calendar) | status (one click: list).
+// Due later / Due now / Pending follow the deadline. Closed · Marking and Closed · Moderation are set by the tutor and
+// can always be switched back. Uploading the gradebook makes it Complete · Marks released (green).
+(function(){ var st = document.createElement('style'); st.textContent = `
+.mods13{display:flex;flex-direction:column;gap:12px}
+.mods13 .mod{width:100%;overflow:visible}
+.mods13 .mod-h{padding:9px 14px;align-items:center}
+.mods13 .mn13{display:inline!important;font-size:15.5px!important;font-weight:700;color:#fff!important;margin:0!important;cursor:pointer}
+.mods13 .cd13{display:inline!important;color:#fff!important;font:600 11px var(--mono);background:rgba(255,255,255,.18);padding:1px 6px;margin-left:8px;vertical-align:1px}
+.mods13 .hs13{display:inline!important;margin:0 0 0 10px!important;font-size:12px}
+.gch13{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 2px}
+.gch13 span{font-size:11.5px;font-weight:700;border:1px solid var(--line);border-top:3px solid #2563eb;background:#fff;padding:3px 10px;color:#1e3a8a}
+.gch13 span.we{border-top-color:#dc2626;color:#991b1b}
+.ars13{display:flex;flex-direction:column;gap:6px;padding:8px 12px 12px}
+.ar13{display:grid;grid-template-columns:82px minmax(0,1fr) 140px 268px;align-items:stretch;border:1px solid #fde68a;border-left:5px solid #f59e0b;background:#fffbeb;min-height:52px}
+.ar13 > *{display:flex;align-items:center;padding:0 12px;border-left:1px solid #fde68a;min-width:0}
+.ar13 > :first-child{border-left:0}
+.ar13.rel{border-color:#bbf7d0;border-left-color:#16a34a;background:#f0fdf4}.ar13.rel > *{border-left-color:#bbf7d0}
+.ar13 .c{font:700 11.5px var(--mono);color:#a16207;white-space:nowrap;padding:0 8px;letter-spacing:-.2px;cursor:pointer}.ar13.rel .c{color:#15803d}
+.ar13 .n{cursor:pointer}.ar13 .n span{font-weight:700;font-size:13.5px;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ar13 .n:hover span{text-decoration:underline}
+.ar13 .dd{cursor:pointer;gap:8px;justify-content:space-between;position:relative;background:#fff}
+.ar13 .dd:hover{background:#eef2ff}.ar13 .dd.ro{cursor:default;background:#f8fafc}
+.ar13 .dd b{font:800 14.5px var(--sans);color:#0f1e3d;white-space:nowrap}.ar13 .dd b.none{color:#94a3b8;font-weight:700}
+.ar13 .dd .cal{font-size:16px}
+.ar13 .sx{cursor:pointer;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.25;position:relative;background:#fff}
+.ar13 .sx.ro{cursor:default}.ar13 .sx:hover{filter:brightness(.97)}
+.ar13 .sx b{font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ar13 .sx b i{font:800 9px var(--mono);font-style:normal;color:#fff;padding:1px 4px;min-width:14px;text-align:center}
+.ar13 .sx small{font-size:11.5px;color:var(--ink2);padding-left:1px}
+.ar13 .sx.dl b{color:#475569}.ar13 .sx.dl i{background:#64748b}
+.ar13 .sx.dn b{color:#b91c1c}.ar13 .sx.dn i{background:#dc2626}
+.ar13 .sx.p b{color:#92400e}.ar13 .sx.p i{background:#d97706}
+.ar13 .sx.m{background:#eff6ff}.ar13 .sx.m b{color:#1e40af}.ar13 .sx.m i{background:#2563eb}
+.ar13 .sx.md{background:#f5f3ff}.ar13 .sx.md b{color:#5b21b6}.ar13 .sx.md i{background:#7c3aed}
+.ar13 .sx.r{background:#16a34a}.ar13 .sx.r b,.ar13 .sx.r small{color:#fff}.ar13 .sx.r i{background:#fff;color:#16a34a}
+.ar13:has(ul),.ar13:has(.cal13){position:relative;z-index:70}
+.ar13 .sx ul{position:absolute;left:-1px;right:-1px;top:100%;z-index:60;list-style:none;margin:0;padding:4px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 10px 24px rgba(15,23,42,.16)}
+.ar13 .sx li{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer}
+.ar13 .sx li:hover{background:#f1f5f9}.ar13 .sx li.on{background:#eef2ff}
+.ar13 .sx li i{display:inline-block;min-width:20px;height:15px;line-height:15px;text-align:center;font:800 9px var(--mono);font-style:normal;color:#fff;flex:none}
+.ar13 .sx li .tick{margin-left:auto;color:#15803d;font-weight:800}
+.ar13 .sx li.note{font-weight:500;color:#64748b;font-size:11.5px;cursor:default;border-top:1px solid #e2e8f0;margin-top:3px}.ar13 .sx li.note:hover{background:none}
+.ar13 .busy{opacity:.55;pointer-events:none}
+.cal13{position:absolute;top:calc(100% + 2px);left:-1px;z-index:80;width:252px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 12px 28px rgba(15,23,42,.18);padding:8px;cursor:default;font:500 12.5px var(--sans)}
+.cal13 .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.cal13 .ch b{font:800 13px var(--sans);color:#0f1e3d}
+.cal13 .ch button{border:1px solid #e2e8f0;background:#fff;width:28px;height:26px;font-size:16px;cursor:pointer}.cal13 .ch button:hover{background:#eef2ff}
+.cal13 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal13 .wd{text-align:center;font:700 10.5px var(--mono);color:#94a3b8;padding:2px 0}
+.cal13 .cg button{border:0;background:#f8fafc;height:28px;font:600 12.5px var(--sans);color:#0f1e3d;cursor:pointer}.cal13 .cg button:hover{background:#dbeafe}
+.cal13 .cg button.we{color:#b91c1c}.cal13 .cg button.td{outline:1px solid #0f1e3d}.cal13 .cg button.sel{background:#0f1e3d;color:#fff}
+@media (max-width:1100px){.ar13{grid-template-columns:70px minmax(0,1fr) 128px 230px}}
+`; document.head.appendChild(st); })();
+var MON13 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD13 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MST13 = { m: 'Closed · Marking at RAK Campus', md: 'Closed · Moderation at UK Campus', r: 'Complete · Marks released' };
+function d13(iso){ var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return null; return new Date(+m[1], +m[2] - 1, +m[3], 12); }
+function dShort13(iso){ var d = d13(iso); return d ? d.getDate() + ' ' + MON13[d.getMonth()] + ' ' + d.getFullYear() : ''; }
+function dlText13(iso){ var d = d13(iso); return d ? '<b>' + d.getDate() + ' ' + MON13[d.getMonth()] + ' · ' + WD13[d.getDay()] + '</b>' : '<b class="none">—</b>'; }
+function auto13(a){ var dd = daysTo(a.deadline);
+  if(dd != null && dd < 0) return ['p', 'Pending', a.notice ? '2-day notice sent ' + dShort13(a.notice) : 'Deadline passed'];
+  return [dd != null && dd <= 7 ? 'dn' : 'dl', dd != null && dd <= 7 ? 'Due now' : 'Due later', a.rep ? 'Submission report updated ' + dShort13(a.rep) : (a.deadline ? '' : 'Set the deadline')]; }
+function sbox13(a, ro){
+  var s = a.mstNow, k, t, sub;
+  if(s === MST13.r){ k = 'r'; t = s; sub = a.relAt ? 'Gradebook uploaded ' + dShort13(a.relAt) : 'Marks are in'; }
+  else if(s === MST13.md){ k = 'md'; t = s; sub = a.mstAt ? 'Since ' + dShort13(a.mstAt) : ''; }
+  else if(s === MST13.m){ k = 'm'; t = s; sub = 'Closed ' + dShort13(a.closedAt || a.mstAt); }
+  else { var A = auto13(a); k = A[0]; t = A[1]; sub = A[2]; }
+  return '<span class="sx ' + k + (ro ? ' ro' : '') + '" data-k="' + k + '"' + (ro ? ' title="Locked: nothing can be changed here."' : '') + '><b><i>' + k.toUpperCase() + '</i>' + esc(t) + '</b><small>' + esc(sub) + '</small></span>';
+}
+function modCard13(r, i){
+  var cls = r.classes.slice().sort(function(a, b){ return (isWe(a.groups) - isWe(b.groups)) || (grpLabel(a.groups) < grpLabel(b.groups) ? -1 : 1); });
+  var h = '<div class="mod"><div class="mod-h ' + MODC[i % MODC.length] + '"><div><a class="mn13"' + (r.runId ? ' data-run="' + i + '"' : '') + '>' + esc(r.module) + '</a>' + (r.code ? '<span class="cd13">' + esc(r.code) + '</span>' : '') + '<span class="hs13">' + esc(progLine(r.groups)) + '</span></div><div class="hc"><b>' + r.students + '</b>students · ' + r.groups.length + ' group' + (r.groups.length === 1 ? '' : 's') + '</div></div>';
+  h += '<div class="gch13">' + cls.map(function(c){ return '<span class="' + (isWe(c.groups) ? 'we' : '') + '">' + esc(grpLabel(c.groups)) + '</span>'; }).join('') + '</div><div class="ars13">';
+  if(!r.runId) return h + '<div class="spempty" style="padding:10px;font-size:12px">This module is not set up for this semester yet. Please tell academics@bathspa.ae (name on the timetable: ' + esc(r.module) + ').</div></div></div>';
+  var act = r.assessments.filter(function(a){ return a.status !== 'Withdrawn'; });
+  if(!act.length) h += '<div class="spempty" style="padding:10px;font-size:12px">The assessments for this module are not in the DPD sheet yet. Please tell your Programme Leader.</div>';
+  act.forEach(function(a){
+    var n = Number(String(a.sa).replace(/\D/g, '')), rel = a.mstNow === MST13.r, roS = a.locked && !a.marked, roD = a.marked || a.locked;   // an admin viewing as the tutor can change them too (recorded under the admin's own email)
+    h += '<div class="ar13' + (rel ? ' rel' : '') + '" data-i="' + i + '" data-n="' + n + '"><span class="c" data-asm="' + i + ':' + n + '" title="Open the assessment page">' + esc(a.sa) + ' · ' + a.weight + '%</span>'
+      + '<span class="n" data-asm="' + i + ':' + n + '" title="' + esc((a.full || a.title) + ' · open the assessment page') + '"><span>' + esc(a.title) + '</span></span>'
+      + '<span class="dd' + (roD ? ' ro' : '') + '" data-dl="' + esc(a.deadline || '') + '"' + (roD ? ' title="' + (a.marked ? 'The marks are in: the deadline is final.' : 'Locked.') + '"' : ' title="Click to choose the deadline"') + '>' + dlText13(a.deadline) + '<span class="cal">📅</span></span>'
+      + sbox13(a, roS) + '</div>';
+  });
+  return h + '</div></div>';
+}
+function as13(el){ var row = el.closest('.ar13'); if(!row) return null; var r = BOOT.runs[+row.dataset.i], n = +row.dataset.n, a = null;
+  (r.assessments || []).forEach(function(x){ if(x.sa === 'SA' + n && x.status !== 'Withdrawn') a = x; }); return a ? { r: r, n: n, a: a, row: row } : null; }
+function close13(){ document.querySelectorAll('.ar13 .sx ul, .cal13').forEach(function(u){ u.remove(); }); }
+function cal13(c, y, m){
+  var f = new Date(y, m, 1, 12); y = f.getFullYear(); m = f.getMonth(); c.dataset.y = y; c.dataset.m = m;
+  var start = (f.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = BOOT && BOOT.today || '';
+  var h = '<div class="ch"><button type="button" data-nav="-1" aria-label="Previous month">‹</button><b>' + MNF[m] + ' ' + y + '</b><button type="button" data-nav="1" aria-label="Next month">›</button></div><div class="cg">';
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(function(w){ h += '<span class="wd">' + w + '</span>'; });
+  for(var i = 0; i < start; i++) h += '<span></span>';
+  for(var d = 1; d <= days; d++){ var iso = y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2), wk = new Date(y, m, d).getDay();
+    h += '<button type="button" data-d="' + iso + '" class="' + (iso === c.dataset.sel ? 'sel ' : '') + (iso === today ? 'td ' : '') + (wk === 0 || wk === 6 ? 'we' : '') + '">' + d + '</button>'; }
+  c.innerHTML = h + '</div>';
+}
+function save13(X, action, body, ok){
+  X.row.classList.add('busy');
+  apiPost(action, Object.assign({ runId: X.r.runId, sa: X.n }, body))
+    .then(function(){ cDrop(cKey('r', X.r.runId)); toast(ok); loadBoot(true); })
+    .catch(function(e){ X.row.classList.remove('busy'); if(!isOut(e)) toast(e.message || 'Could not save. Please try again.', true); });
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close13(); });
+document.addEventListener('click', function(e){ if(!e.target.closest('.ar13 .sx, .cal13, .ar13 .dd')) close13(); });
+$('dashWrap').addEventListener('click', function(e){
+  if(!e.target.closest('.ar13')) return;
+  var cd = e.target.closest('.cal13 [data-d]');
+  if(cd){ e.stopPropagation(); var X = as13(cd), iso = cd.dataset.d; close13(); if(!X || iso === X.a.deadline) return;
+    var b = X.row.querySelector('.dd b'); b.className = ''; b.textContent = d13(iso).getDate() + ' ' + MON13[d13(iso).getMonth()] + ' · ' + WD13[d13(iso).getDay()];
+    save13(X, 'tutAsmDeadline', { deadline: iso }, '✓ ' + X.r.module + ' · SA' + X.n + ': deadline ' + dShort13(iso)); return; }
+  var nv = e.target.closest('.cal13 [data-nav]'); if(nv){ e.stopPropagation(); var c = nv.closest('.cal13'); cal13(c, +c.dataset.y, +c.dataset.m + (+nv.dataset.nav)); return; }
+  if(e.target.closest('.cal13')){ e.stopPropagation(); return; }
+  var li = e.target.closest('.ar13 .sx li[data-st]');
+  if(li){ e.stopPropagation(); var Y = as13(li), stv = li.dataset.st; close13(); if(!Y || li.classList.contains('on')) return;
+    save13(Y, 'tutAssessStatus', { st: stv }, '✓ ' + Y.r.module + ' · SA' + Y.n + ': ' + (stv || (Y.a.marked ? MST13.r : 'by the deadline'))); return; }
+  var dd = e.target.closest('.ar13 .dd');
+  if(dd){ e.stopPropagation(); var had = dd.querySelector('.cal13'); close13(); if(had || dd.classList.contains('ro')) return;
+    var Z = as13(dd), base = d13(Z && Z.a.deadline) || d13(BOOT.today) || new Date(), c2 = document.createElement('div');
+    c2.className = 'cal13'; c2.dataset.sel = (Z && Z.a.deadline) || ''; dd.appendChild(c2); cal13(c2, base.getFullYear(), base.getMonth()); return; }
+  var sx = e.target.closest('.ar13 .sx');
+  if(sx && !e.target.closest('ul')){ e.stopPropagation(); var open = sx.querySelector('ul'); close13(); if(open || sx.classList.contains('ro')) return;
+    var W = as13(sx); if(!W) return; var a = W.a, man = a.mst && a.mst !== MST13.r ? a.mst : '', A = auto13(a), ul = document.createElement('ul');
+    function opt(st, col, code, label, on){ return '<li data-st="' + esc(st) + '"' + (on ? ' class="on"' : '') + '><i style="background:' + col + '">' + code + '</i>' + esc(label) + (on ? ' <span class="tick">✓</span>' : '') + '</li>'; }
+    var autoOn = !man || (a.marked && a.mstNow === MST13.r);
+    ul.innerHTML = (a.marked ? opt('', '#15803d', 'R', MST13.r, autoOn) : opt('', '#64748b', A[0].toUpperCase(), 'By the deadline · ' + A[1], autoOn))
+      + opt(MST13.m, '#2563eb', 'M', MST13.m, !autoOn && man === MST13.m) + opt(MST13.md, '#7c3aed', 'MD', MST13.md, !autoOn && man === MST13.md)
+      + '<li class="note">' + (a.marked ? 'Uploading the gradebook again also makes it Marks released.' : 'Uploading the final gradebook makes it Complete · Marks released (green).') + '</li>';
+    sx.appendChild(ul); return; }
+}, true);
 $('dashWrap').addEventListener('click', function(e){
   var st = e.target.closest('[data-st]'); if(st){ var sp = st.dataset.st.split(':'); openStatus(+sp[0], +sp[1]); return; }
   if(e.target.closest('.mst.lkd, .lk')) return;
@@ -1907,7 +2026,7 @@ $('asmMain').addEventListener('click', function(e){
   $('ntTitle').textContent = 'Send the ' + ASM_NL[k][0] + '?';
   $('ntSub').textContent = ASM.module + ' · SA' + ASM.sa + ' · ' + ASM.title;
   $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied: ' + list.map(function(r){ return esc(r.name); }).join(', ') + '.</p><p>' + esc(ASM_NL[k][1]) + '</p>' +
-    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>your own email</b> (' + esc(BOOT.me.email) + '), so replies come to you. A new tab opens to send them.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
+    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>' + esc(sndFromNow()) + '</b>, so replies come there.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
   $('ntCpBox').innerHTML = ASM.mode === 'on' && BOOT.me.sender && BOOT.me.sender.url ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
   $('ntErr').textContent = ''; $('ntGo').disabled = false; $('ntGo').textContent = 'Send to ' + list.length; $('ntOv').hidden = false;
 });
@@ -1915,7 +2034,6 @@ $('ntNo').onclick = function(){ $('ntOv').hidden = true; };
 $('ntGo').onclick = function(){
   var S = (BOOT && BOOT.me.sender) || {}, viaS = ASM.mode === 'on' && !!S.url;
   if(ASM.mode === 'on' && AS){ $('ntErr').textContent = 'Notices are sent by the tutor from their own portal and email account.'; return; }
-  if(viaS && !S.ok){ $('ntOv').hidden = true; mailSetup(); return; }            // set up first, then send
   var b = this; b.disabled = true; b.textContent = viaS ? 'Preparing…' : 'Sending…'; $('ntErr').textContent = '';
   var w = viaS ? sndWin() : null;                                                 // 1 Dec 2026: a small window (not a new tab), opened now so the browser does not block it
   var cpL = copyList('ntCp');
@@ -1949,7 +2067,7 @@ function openStatus(i, n){
   var auto = a.mst ? '' : mstOf(a.mstNow).name;
   $('stS').textContent = r.module + ' · SA' + n + ' · ' + a.title + ' · due ' + a.deadline;
   $('stList').innerHTML = '<button type="button" class="stopt au' + (STE.cur === '' ? ' on' : '') + '" data-mst=""><i>AUTO</i><span><b>By the deadline' + (auto ? ': ' + esc(auto) : '') + '</b><small>Due later (more than a week away), then Due now (within a week), then Pending (after the deadline). Changes by itself.</small></span></button>' +
-    MSTS.filter(function(m){ return !m.auto; }).map(function(m){ return '<button type="button" class="stopt ' + m.k + (m.name === STE.cur ? ' on' : '') + '" data-mst="' + esc(m.name) + '"><i>' + m.code + '</i><span><b>' + esc(m.name) + '</b><small>' + esc(m.what) + '</small></span></button>'; }).join('');
+    MSTS.filter(function(m){ return !m.auto && m.k !== 'r'; }).map(function(m){ return '<button type="button" class="stopt ' + m.k + (m.name === STE.cur ? ' on' : '') + '" data-mst="' + esc(m.name) + '"><i>' + m.code + '</i><span><b>' + esc(m.name) + '</b><small>' + esc(m.what) + '</small></span></button>'; }).join('');
   $('stErr').textContent = ''; $('stOv').hidden = false;
 }
 $('stNo').onclick = function(){ $('stOv').hidden = true; };
@@ -2213,7 +2331,7 @@ function sSA(a){
     return '<td class="c" title="' + esc(a.t) + ' · ' + a.w + '%' + (M ? ' · ' + esc(M.name) : '') + '">' + (a.sub ? '<span class="subst ' + (/NOT/.test(a.sub) ? 'no' : 'ok') + '">' + (/NOT/.test(a.sub) ? 'Not submitted' : 'Submitted') + '</span>' : '') + (M ? (a.sub ? '<br>' : '') + '<span class="sast ' + M.k + '"><i>' + M.code + '</i>' + esc(M.short) + '</span>' : (a.sub ? '' : '<span class="mc m">–</span>')) + '</td>'; }
   return '<td class="c" title="' + esc(a.t) + ' · ' + a.w + '%">' + sPill(a.mark) + (a.ns ? '<span class="nsx">NS</span>' : '') + '</td>';
 }
-function sSw(m){ var p = []; if(m.sa1) p.push('SA1 ' + m.sa1.w + '% ' + m.sa1.t); if(m.sa2) p.push('SA2 ' + m.sa2.w + '% ' + m.sa2.t); return p.length ? esc(p.join(' · ')) : 'Assessments not set yet'; }
+function sSw(m){ var p = []; if(m.sa1) p.push('SA1 ' + m.sa1.w + '% ' + m.sa1.t); if(m.sa2) p.push('SA2 ' + m.sa2.w + '% ' + m.sa2.t); (m.more || []).forEach(function(x){ p.push('SA' + x.n + ' ' + x.w + '% ' + x.t + (x.mark != null ? ' (mark ' + x.mark + ')' : '')); }); return p.length ? esc(p.join(' · ')) : 'Assessments not set yet'; }   // 11 Dec 2026: SA3 and later listed with their mark
 // 23 Nov 2026: the student's group(s) from the Groups tab, WEEKDAY / WEEKEND clear at a glance
 function grpName(g){ var p = gP(g); return (p[2] || g); }
 function grpChips(G){ if(!G || !G.length) return '<div class="grpl" style="margin:4px 0 2px;font-size:12px;color:#fca5a5;font-weight:700">Not in any group on the Groups tab</div>';
@@ -3155,76 +3273,13 @@ function cxPdf(){
   w.document.close(); setTimeout(function(){ w.print(); }, 300);
 }
 
-// ---------------------------------------------------------------- My CPD (24 Nov 2026)
-// A simple list of your CPD and research: title, date, kind and the certificate or article (PDF, JPG or PNG, up to 5 MB).
-// Files are kept privately by CampusCore (never shared); only you open them here. Remove hides a line; nothing is deleted.
-var CPD = null, CPDF = null;
-function cpdOpen(){ cpdDraw(); apiFetch({ action: 'tutCpd' }).then(function(d){ CPD = d; if(PAGE === 'cpd') cpdDraw(); }).catch(function(e){ if(!isOut(e)){ CPD = { error: e.message || 'Could not load your CPD.' }; if(PAGE === 'cpd') cpdDraw(); } }); }
-function cpdDate(d){ var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
-function cpdDraw(){
-  var box = $('pg-cpd'), mine = !AS, kinds = (CPD && CPD.kinds) || ['CPD / training', 'Research article', 'Conference', 'Other'];
-  var h = '<div class="hrow"><div><h2>My CPD</h2><p>Your CPD, training and research in one simple list · files are kept privately and only you can open them here</p></div></div>';
-  if(mine) h += '<div class="cpd-f"><div><label for="cpT">Title</label><input id="cpT" maxlength="200" placeholder="e.g. Advance HE Fellowship workshop, or the article title"></div>' +
-    '<div><label for="cpK">What is it</label><select id="cpK">' + kinds.map(function(k){ return '<option>' + esc(k) + '</option>'; }).join('') + '</select></div>' +
-    '<div><label for="cpD">Date</label><input type="date" id="cpD" max="' + new Date().toISOString().slice(0, 10) + '"></div>' +
-    '<div class="cpd-drop" id="cpDrop" tabindex="0" role="button">' + (CPDF ? '📎 <b>' + esc(CPDF.name) + '</b> · ' + Math.round(CPDF.size / 1024) + ' KB · click to change' : '📎 Drop the certificate or article here (PDF, JPG or PNG, up to 5 MB), or click to choose') + '</div>' +
-    '<div><button class="btn-dark" type="button" id="cpGo" style="width:100%;padding:11px">＋ Add to my CPD</button></div><input type="file" id="cpFile" accept="application/pdf,image/jpeg,image/png" hidden></div>';
-  if(!CPD) h += '<div class="spempty">Loading…</div>';
-  else if(CPD.error) h += '<div class="spempty" style="color:#b91c1c">' + esc(CPD.error) + '</div>';
-  else if(!CPD.list.length) h += '<div class="spempty">Nothing added yet. Add your first CPD or research above.</div>';
-  else h += '<table class="cpd-t"><tr><th>Date</th><th>Title</th><th>What</th><th>File</th><th></th></tr>' + CPD.list.map(function(r){
-      return '<tr><td style="white-space:nowrap">' + esc(cpdDate(r.date)) + '</td><td><b>' + esc(r.title) + '</b></td><td><span class="k">' + esc(r.kind) + '</span></td><td>' + esc(r.file) + '</td><td style="text-align:right;white-space:nowrap"><button type="button" data-cpo="' + esc(r.id) + '"' + (mine ? '' : ' disabled') + '>Open</button>' + (mine ? '<button type="button" data-cpx="' + esc(r.id) + '">Remove</button>' : '') + '</td></tr>'; }).join('') + '</table>' +
-      '<p style="font-size:12px;color:var(--ink2);margin-top:8px">' + CPD.list.length + ' item' + (CPD.list.length === 1 ? '' : 's') + '. Remove only hides a line from this list; CampusCore keeps the record.</p>';
-  box.innerHTML = h;
-  if(!mine) return;
-  var drop = $('cpDrop'), inp = $('cpFile');
-  function take(f){
-    if(!f) return;
-    if(!/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type)){ toast('Please choose a PDF, JPG or PNG file.', true); return; }
-    if(f.size > 5 * 1024 * 1024){ toast('The file must be smaller than 5 MB.', true); return; }
-    var t = $('cpT').value, k = $('cpK').value, d = $('cpD').value;
-    CPDF = f; cpdDraw(); $('cpT').value = t; $('cpK').value = k; $('cpD').value = d;
-  }
-  drop.onclick = function(){ inp.click(); }; drop.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inp.click(); } };
-  inp.onchange = function(){ take(inp.files[0]); };
-  drop.ondragover = function(e){ e.preventDefault(); drop.classList.add('on'); }; drop.ondragleave = function(){ drop.classList.remove('on'); };
-  drop.ondrop = function(e){ e.preventDefault(); drop.classList.remove('on'); take(e.dataTransfer.files[0]); };
-  $('cpGo').onclick = function(){
-    var t = $('cpT').value.trim(), k = $('cpK').value, d = $('cpD').value, btn = $('cpGo');
-    if(t.length < 3){ toast('Please write a title.', true); return; }
-    if(!d){ toast('Please choose the date.', true); return; }
-    if(!CPDF){ toast('Please add the certificate or the article.', true); return; }
-    btn.disabled = true; btn.textContent = 'Saving…';
-    var rd = new FileReader();
-    rd.onload = function(){
-      var b64 = String(rd.result).split(',')[1] || '';
-      apiPost('tutCpdAdd', { title: t, kind: k, date: d, file: { name: CPDF.name, type: CPDF.type, b64: b64 } })
-        .then(function(r){ CPD = r; CPDF = null; toast('✓ Added to your CPD.'); cpdDraw(); })
-        .catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not save.', true); btn.disabled = false; btn.textContent = '＋ Add to my CPD'; });
-    };
-    rd.onerror = function(){ toast('The file could not be read.', true); btn.disabled = false; btn.textContent = '＋ Add to my CPD'; };
-    rd.readAsDataURL(CPDF);
-  };
-  box.querySelectorAll('[data-cpo]').forEach(function(b){ b.onclick = function(){
-    toast('Opening…');
-    apiFetch({ action: 'tutCpdFile', id: b.dataset.cpo }).then(function(f){ var s = atob(f.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-      var url = URL.createObjectURL(new Blob([u], { type: f.type })), l = document.createElement('a'); l.href = url; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); })
-      .catch(function(x){ if(!isOut(x)) toast(x.message || 'Could not open the file.', true); });
-  }; });
-  box.querySelectorAll('[data-cpx]').forEach(function(b){ b.onclick = function(){
-    if(b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Sure? Remove'; b.style.color = '#b91c1c'; return; }
-    b.disabled = true;
-    apiPost('tutCpdHide', { id: b.dataset.cpx }).then(function(r){ CPD = r; toast('Removed from your list.'); cpdDraw(); }).catch(function(e){ if(!isOut(e)) toast(e.message || 'Could not remove.', true); b.disabled = false; });
-  }; });
-}
-
 // ---------------------------------------------------------------- Email setup and sending from your own account (25 Nov 2026)
 // Live assessment reminders go from the tutor's OWN @bathspa.ae account through the CampusCore Sender. One-time setup.
 function mxOv(html){ var o = document.createElement('div'); o.className = 'mx-ov'; o.innerHTML = '<div class="mx-bx">' + html + '</div>'; document.body.appendChild(o); o.addEventListener('click', function(e){ if(e.target === o || e.target.closest('[data-mxx]')) o.remove(); }); return o; }
 function mailBtn(){
   var b = $('mailSet'); if(!b || !BOOT) return;
   var S = BOOT.me.sender || {};
-  b.hidden = !S.url || !!AS;                     // only once the Sender is installed; not while an admin views as a tutor
+  b.hidden = true;                               // 11 Dec 2026 (Saqib): no Email setup button. The first send does it.
   b.className = 'btn-mail' + (S.ok ? ' ok' : '');
   b.textContent = S.ok ? '✓ Email: set up' : '✉ Email setup required';
   b.onclick = mailSetup;
@@ -3245,8 +3300,8 @@ function mailSetup(){
 }
 function mailProgress(J, link){
   var o = mxOv('<h3>Sending · ' + J.count + ' emails</h3>' +
-    (link ? '<p style="color:#b91c1c">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.') +
-    '<div class="mx-bar"><i id="mxB"></i></div><p id="mxT">Waiting for the Sender…</p>' +
+    (link ? '<p style="color:#b91c1c">Your browser blocked the Sender window. <a href="' + esc(link) + '" target="_blank" rel="noopener">Open the Sender</a> to start sending.</p>' : '<p>' + sndNoteTxt()) +
+    '<div class="mx-bar"><i id="mxB"></i></div><p id="mxT">' + sndWaitTxt() + '</p>' +
     (J.noEmail && J.noEmail.length ? '<p style="font-size:12px;color:#92400e">No email in Records for: ' + J.noEmail.map(esc).join(', ') + '</p>' : '') +
     '<div class="r"><button class="btn-o" type="button" data-mxx>Close</button></div>');
   var n = 0, t = setInterval(function(){
@@ -3363,6 +3418,221 @@ document.addEventListener('click', function(e){
     }).catch(function(x){ if(isOut(x)) return; sg.disabled = false; $('xsE').innerHTML = '<div class="xp-err">' + esc(x.message || 'Could not start it.') + '</div>'; });
     return; }
 });
+
+
+
+
+
+
+// >>> gmail13 (tools/gmail13.js) >>>
+
+// ================================================================ 10 Dec 2026 (Saqib): sending through Gmail directly · "Sending as"
+// Same code in the Tutor Portal and the Admin Portal (tools/gmail13.js, put into both pages by tools/put_gmail13.py).
+// Only when KEY gmail_client_id is filled in (BOOT.me.sender.mode === 'gmail'); otherwise the old Sender works as before.
+//  * Google's own sign-in window opens for the EXACT account chosen ("Sending as" on the left), so it works whatever other
+//    Google accounts are signed in, in the same browser and tab. Google asks once per account ("Allow"); after that it is quick.
+//  * The Google token lives only in this page's memory (never saved on the computer). It is sent only to CampusCore,
+//    which asks Google whose it is before handing out any email. It allows sending email only, nothing else.
+//  * This page never writes an email: it fetches the emails CampusCore built and logged (SEND_LOG), sends them through
+//    Gmail from that account, and reports each result. Keep the page open until it says Finished.
+var GM = { tok: {}, pend: null, lib: null, busy: 0, acct: '' };
+var GM_PFX = typeof notifyOpen === 'function' ? 'adm' : 'tut';                 // the Admin Portal has notifyOpen
+var GM_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
+function gmS(){ return (typeof BOOT !== 'undefined' && BOOT && BOOT.me && BOOT.me.sender) || {}; }
+function gmOn(){ var S = gmS(); return S.mode === 'gmail' && /\.apps\.googleusercontent\.com$/.test(String(S.cid || '')); }
+function sndFromNow(){ return gmOn() ? (gmS().as || BOOT.me.email) : BOOT.me.email; }
+function gmSleep(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+function gmHasLib(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+function gmLib(){
+  if(gmHasLib()) return Promise.resolve();
+  if(GM.lib) return GM.lib;
+  GM.lib = new Promise(function(ok, no){ var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = function(){ ok(); }; s.onerror = function(){ GM.lib = null; no(new Error('Google sign-in could not be loaded. Please check the connection and try again.')); };
+    document.head.appendChild(s); });
+  return GM.lib;
+}
+function gmErr(t){
+  var m = t === 'popup_failed_to_open' ? 'Your browser blocked Google’s sign-in window.' : t === 'popup_closed' ? 'Google’s sign-in window was closed before it finished.' :
+          t === 'access_denied' ? 'Google sign-in was not allowed.' : 'Google sign-in did not finish' + (t ? ' (' + t + ')' : '') + '.';
+  var e = new Error(m); e.gm = 'ask'; return e;
+}
+// Ask Google for a token for this account. Called from a click, so Google's window is not blocked.
+function gmAsk(acct, pick){
+  if(!gmHasLib()) return gmLib().then(function(){ return gmAsk(acct, pick); });
+  return new Promise(function(ok, no){
+    var c = google.accounts.oauth2.initTokenClient({ client_id: gmS().cid, scope: GM_SCOPE + ' email', login_hint: acct, hint: acct,
+      callback: function(r){
+        if(!r || r.error) return no(gmErr(r && r.error));
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r, GM_SCOPE)) return no(Object.assign(new Error('Google did not give the “Send email” permission. Please try again and allow it.'), { gm: 'ask' }));
+        GM.tok[acct] = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3000) * 1000 }; ok(r.access_token); },
+      error_callback: function(e){ no(gmErr(e && e.type)); } });
+    c.requestAccessToken({ prompt: pick ? 'select_account' : '', login_hint: acct });
+  });
+}
+function gmToken(acct, pick){ var c = GM.tok[acct]; if(!pick && c && c.exp > Date.now() + 20 * 60000) return Promise.resolve(c.t); return gmAsk(acct, pick); }   // review 10 Dec: at least 20 minutes left
+function gmLeft(acct){ var c = GM.tok[acct]; return c ? c.exp - Date.now() : 0; }
+
+// ---------------------------------------------------------------- the email itself (MIME), sent with Gmail
+function gmB64(s){ var b = new TextEncoder().encode(String(s)), o = ''; for(var i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); }
+function gmWrap(b){ return String(b).replace(/[^A-Za-z0-9+/=]/g, '').replace(/.{76}/g, '$&\r\n'); }
+function gmHdr(s){ s = String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').trim();
+  if(/^[\x20-\x7e]*$/.test(s)) return s;
+  var parts = [], cur = ''; Array.from(s).forEach(function(ch){ if(new TextEncoder().encode(cur + ch).length > 45){ parts.push(cur); cur = ''; } cur += ch; }); if(cur) parts.push(cur);
+  return parts.map(function(p){ return '=?UTF-8?B?' + gmB64(p) + '?='; }).join('\r\n '); }
+function gmAddr(s){ return String(s || '').replace(/^'/, '').split(/[,;]+/).map(function(x){ return x.trim(); }).filter(function(x){ return /^[^\s<>"(),;:\\\[\]]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(x); }).join(', '); }
+function gmMime(o){
+  var to = gmAddr(o.to), cc = gmAddr(o.cc), from = gmAddr(o.from); if(!to) throw new Error('No valid address to send to.'); if(!from) throw new Error('No sending account.');
+  var nm = String(o.name || '').replace(/["\\\r\n]/g, '').trim();
+  var H = ['From: ' + (nm ? (/^[\x20-\x7e]*$/.test(nm) ? '"' + nm + '"' : gmHdr(nm)) + ' <' + from + '>' : from), 'To: ' + to];
+  if(cc) H.push('Cc: ' + cc);
+  H.push('Subject: ' + gmHdr(o.subject), 'MIME-Version: 1.0');
+  var body = gmWrap(gmB64(String(o.html || '')));
+  if(!o.files || !o.files.length) return H.concat(['Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, '']).join('\r\n');
+  var B = 'cc13_' + Math.random().toString(36).slice(2) + Date.now().toString(36), P = [];
+  P.push('--' + B, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body);
+  o.files.forEach(function(f){
+    var mt = /^[\w.+-]+\/[\w.+-]+$/.test(String(f.mime || '')) ? f.mime : 'application/octet-stream';
+    var fn = String(f.name || 'file').replace(/["\\\r\n]/g, '').slice(0, 150) || 'file', fh = /^[\x20-\x7e]*$/.test(fn) ? fn : gmHdr(fn).replace(/\r\n /g, '');
+    P.push('--' + B, 'Content-Type: ' + mt + '; name="' + fh + '"', 'Content-Disposition: attachment; filename="' + fh + '"', 'Content-Transfer-Encoding: base64', '', gmWrap(f.data));
+  });
+  P.push('--' + B + '--', '');
+  return H.concat(['Content-Type: multipart/mixed; boundary="' + B + '"', '', P.join('\r\n')]).join('\r\n');
+}
+async function gmSend(tok, o){
+  var raw = gmMime(o);
+  for(var tryN = 0; tryN < 3; tryN++){
+    var r = await fetch('https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'message/rfc822' }, body: raw });
+    if(r.ok) return true;
+    var j = null; try { j = await r.json(); } catch(e){}
+    var msg = (j && j.error && j.error.message) || ('Gmail said ' + r.status), why = ((j && j.error && j.error.errors) || []).map(function(x){ return x.reason; }).join(' ');
+    if(r.status === 401){ var ea = new Error('Google sign-in ran out'); ea.auth = 1; throw ea; }
+    if(/daily|dailyLimitExceeded|quotaExceeded/i.test(msg + ' ' + why)){ var el = new Error('Your daily email limit was reached'); el.limit = 1; throw el; }
+    if((r.status === 429 || /rateLimitExceeded|userRateLimitExceeded/.test(why)) && tryN < 2){ await gmSleep(2000 * (tryN + 1)); continue; }   // not on 5xx: Gmail may have sent it
+    throw new Error(msg.slice(0, 250));
+  }
+}
+
+// ---------------------------------------------------------------- one job: fetch, send, report (the same steps the Sender did)
+async function gmRun(job, key, acct, J0){
+  if(!job || !key) return;
+  GM.busy++; gmBar('Sending from ' + acct + '. Please keep this page open until it says Finished.');
+  var tok, files = null, att = 0, act = GM_PFX + 'SndG', idle = 0;
+  function call(op, x){ return apiPost(act, Object.assign({ op: op, job: job, key: key, t: tok }, x || {})); }
+  async function getFiles(){ if(files) return files; var F = await call('files'); files = F.files || []; if(att && files.length !== att) throw new Error('not all files arrived'); return files; }
+  async function after(d){
+    if(d && d.summary){ try { await gmSend(tok, { from: acct, name: 'CampusCore', to: d.summary.to, cc: d.summary.cc, subject: d.summary.subject, html: d.summary.html }); } catch(e){} }
+    if(d && d.copy){ var okk = true, er = ''; try { await gmSend(tok, { from: acct, name: 'CampusCore', to: d.copy.to, subject: d.copy.subject, html: d.copy.html, files: att ? await getFiles() : [] }); } catch(e){ okk = false; er = e.message; }
+      try { await call('copyDone', { ok: okk, error: er }); } catch(e){} }
+  }
+  try {
+    var pend = GM.pend || gmToken(acct); GM.pend = null;                         // used once
+    try { tok = await pend; } catch(e){ GM.busy--; gmBar(''); return gmAgain(e, job, key, acct); }
+    for(var guard = 0; guard < 200; guard++){
+      if(gmLeft(acct) < 5 * 60000){ GM.busy--; gmBar(''); delete GM.tok[acct]; return gmAgain(new Error('Google sign-in is about to run out. The emails not yet sent are waiting.'), job, key, acct); }   // review 10 Dec
+      var r = await call('job'); att = r.att || 0;
+      if(!(r.msgs || []).length){
+        var d0 = await call('done', { res: [] }); await after(d0);
+        if(d0.progress && d0.progress.done) break;
+        if(++idle > 12){ gmBar(''); toast('These emails are being sent from another open page. Nothing is sent twice.', true); break; }
+        await gmSleep(5000); continue;
+      }
+      idle = 0;
+      if(att){ try { await getFiles(); } catch(e){
+        var df = await call('done', { res: r.msgs.map(function(m){ return { row: m.row, ok: false, error: 'The attached files could not be fetched (' + e.message + '). Not sent.' }; }) });
+        files = []; await after(df); break; } }
+      var res = [], stop = '', auth = false;
+      for(var i = 0; i < r.msgs.length; i++){ var m = r.msgs[i];
+        if(stop){ res.push({ row: m.row, ok: false, error: stop }); continue; }
+        try { await gmSend(tok, { from: acct, name: r.name, to: m.to, cc: m.cc, subject: m.subject, html: m.html, files: files || [] }); res.push({ row: m.row, ok: true }); }
+        catch(e){ if(e.limit) stop = 'Your daily email limit was reached'; else if(e.auth){ auth = true; stop = 'Google sign-in ran out before this one: not sent'; } res.push({ row: m.row, ok: false, error: stop || e.message }); }
+      }
+      if(auth) res.forEach(function(x){ if(!x.ok && /sign-in ran out/.test(x.error)) x.back = true; });   // review 10 Dec: not sent = waits again (Queued)
+      var d = await call('done', { res: res });
+      if(auth){ delete GM.tok[acct]; GM.busy--; gmBar(''); return gmAgain(new Error('Google sign-in ran out while sending. The emails not yet sent are waiting.'), job, key, acct); }
+      await after(d);
+      if(stop){ var s = await call('stop', { why: stop }); await after(s); toast('Sending stopped: ' + stop + '. The rest were not sent (shown as Failed in the summary).', true); break; }
+      if(d.progress && d.progress.done) break;
+    }
+  } catch(e){
+    var am = String(e.message || '').match(/^ACCOUNT:([^:\s]+):\s*([\s\S]*)$/);
+    if(am || /^GOOGLE:/.test(e.message || '')){ delete GM.tok[acct]; GM.busy--; gmBar('');
+      if(am){ try { apiFetch({ action: GM_PFX + 'SndStatus' }).then(function(S){ BOOT.me.sender = S; mailBtn(); }).catch(function(){}); } catch(x){} }   // review 10 Dec: this page may hold an old choice
+      return gmAgain(new Error(am ? am[2] : e.message.replace(/^\w+:\s*/, '')), job, key, am ? am[1] : acct, true); }
+    if(!isOut(e)) toast('Sending stopped: ' + (e.message || e) + '. Nothing is sent twice: prepare the emails again for the rest.', true);
+  }
+  GM.busy = Math.max(0, GM.busy - 1); gmBar('');
+}
+// Google's window was blocked or closed, the wrong account was chosen, or the sign-in ran out: one button to carry on (a click)
+function gmAgain(e, job, key, acct, pick){
+  var o = document.createElement('div'); o.className = 'gm13ov';
+  o.innerHTML = '<div class="gm13bx"><h3>Google sign-in for ' + esc(acct) + '</h3><p>' + esc(e && e.message || 'Google sign-in did not finish.') + '</p>' +
+    '<p class="gm13n">Choose <b>' + esc(acct) + '</b> in Google’s window and press <b>Allow</b>. Nothing has been sent twice.</p>' +
+    '<div class="gm13r"><button type="button" class="gm13b0">Not now</button><button type="button" class="gm13b1">Continue with Google</button></div></div>';
+  document.body.appendChild(o); GM.busy++;                                         // review 10 Dec: still warns before closing the page
+  o.querySelector('.gm13b0').onclick = function(){ o.remove(); GM.busy = Math.max(0, GM.busy - 1); toast('The emails not yet sent are waiting. Prepare them again later to send the rest.', true); };
+  o.querySelector('.gm13b1').onclick = function(){ o.remove(); GM.busy = Math.max(0, GM.busy - 1); GM.pend = gmToken(acct, !!pick); GM.pend.catch(function(){}); gmRun(job, key, acct); };
+}
+function gmBar(t){ var b = document.getElementById('gm13bar'); if(!t){ if(b && !GM.busy) b.remove(); return; }
+  if(!b){ b = document.createElement('div'); b.id = 'gm13bar'; document.body.appendChild(b); } b.textContent = '✉ ' + t; }
+window.addEventListener('beforeunload', function(e){ if(GM.busy){ e.preventDefault(); e.returnValue = ''; return ''; } });
+
+// ---------------------------------------------------------------- the old Sender window helpers, Gmail when it is on
+sndWin = (function(orig){ return function(){
+  if(!gmOn()) return orig();
+  GM.acct = sndFromNow(); GM.pend = gmToken(GM.acct); GM.pend.catch(function(){});   // asked now, inside the click
+  return { gm: 1, closed: false };
+}; })(sndWin);
+sndGo = (function(orig){ return function(w, u){
+  if(!(w && w.gm)) return orig(w, u);
+  var q = new URLSearchParams(String(u).split('?').slice(1).join('&')), from = q.get('from') || GM.acct;   // review 10 Dec: exactly the account of the job
+  if(from !== GM.acct) GM.pend = null;                                              // asked for another account: ask again for this one
+  gmRun(q.get('job'), q.get('key'), from); return true;
+}; })(sndGo);
+sndDone = (function(orig){ return function(){ if(!gmOn()) return orig(); }; })(sndDone);
+function S0ok(){ return !!(BOOT && BOOT.me && BOOT.me.sender && BOOT.me.sender.ok); }
+function sndNoteTxt(){ return gmOn() ? 'Sending from <b>' + esc(sndFromNow()) + '</b> through Gmail, from this page. Please keep this page open until it says Finished; you can carry on working here.' : (S0ok() ? '' : '<b>First time only:</b> Google asks you to allow CampusCore Sender. Choose your @bathspa.ae account and press Allow; sending then starts by itself. ') + 'The CampusCore Sender is sending from your account in a small window. It closes by itself when finished; you can carry on here.'; }
+function sndWaitTxt(){ return gmOn() ? 'Signing in to Google…' : 'Waiting for the Sender…'; }
+
+// ---------------------------------------------------------------- "Sending as" on the left (only for emails)
+mailBtn = (function(orig){ return function(){
+  orig(); if(!gmOn()) return;
+  var b = $('mailSet'); if(!b) return; var S = gmS();
+  b.hidden = typeof AS !== 'undefined' && !!AS;                                     // not while an admin views as a tutor
+  b.className = 'btn-mail ok gm13s'; b.innerHTML = '✉ Sending as<i>' + esc(S.as || BOOT.me.email) + '</i>';
+  b.title = 'Emails you send from CampusCore go from this account. Click to change.';
+  b.onclick = gmPick;
+  gmLib().catch(function(){});                                                     // ready before the first Send (Google's window must open on the click)
+}; })(mailBtn);
+function gmPick(){
+  var S = gmS(), L = S.accounts || [BOOT.me.email], cur = S.as || BOOT.me.email;
+  var o = document.createElement('div'); o.className = 'gm13ov';
+  o.innerHTML = '<div class="gm13bx"><h3>✉ Sending as</h3><p>Emails you send from CampusCore go from the account you choose here. Replies come to that account. This is only for emails; everything else stays the same.</p>' +
+    '<div class="gm13l">' + L.map(function(a, i){ return '<label><input type="radio" name="gm13a" value="' + esc(a) + '"' + (a === cur ? ' checked' : '') + '> ' + esc(a) + (i === 0 ? ' <small>(you)</small>' : '') + '</label>'; }).join('') + '</div>' +
+    (L.length < 2 ? '<p class="gm13n">To send from a shared account (for example academics@), the CampusCore owner adds it for you in Owner &amp; Settings (send_accounts).</p>' : '<p class="gm13n">The first time you send from an account, Google asks you to choose it and press Allow. You need to be able to sign in to that account.</p>') +
+    '<p class="gm13e" hidden></p><div class="gm13r"><button type="button" class="gm13b0">Close</button>' + (L.length > 1 ? '<button type="button" class="gm13b1">Use this account</button>' : '') + '</div></div>';
+  document.body.appendChild(o);
+  o.querySelector('.gm13b0').onclick = function(){ o.remove(); };
+  var go = o.querySelector('.gm13b1'); if(!go) return;
+  go.onclick = function(){
+    var v = (o.querySelector('input[name=gm13a]:checked') || {}).value; if(!v || v === cur){ o.remove(); return; }
+    go.disabled = true; go.textContent = 'Saving…';
+    apiPost(GM_PFX + 'SndAs', { acct: v }).then(function(r){ BOOT.me.sender = r; mailBtn(); o.remove(); toast('✉ Emails now go from ' + r.as + '.');
+      try { if(typeof gmAfterPick === 'function') gmAfterPick(); } catch(e){} })
+    .catch(function(e){ go.disabled = false; go.textContent = 'Use this account'; var p = o.querySelector('.gm13e'); p.textContent = e.message || 'Could not change it.'; p.hidden = false; });
+  };
+}
+(function(){ var st = document.createElement('style'); st.textContent =
+  '.btn-mail.gm13s{display:block!important;text-align:left;line-height:1.3;padding-top:7px;padding-bottom:7px}' +
+  '.gm13s i{display:block;font-style:normal;font-weight:500;font-size:11px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.gm13ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:inherit}' +
+  '.gm13bx{background:#fff;border-radius:12px;max-width:460px;width:calc(100% - 32px);padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-size:13.5px;color:#0f172a;line-height:1.5}' +
+  '.gm13bx h3{margin:0 0 8px;font-size:16px}.gm13n{font-size:12.5px;color:#64748b}.gm13e{color:#b91c1c;font-size:12.5px}' +
+  '.gm13l{display:flex;flex-direction:column;gap:6px;margin:10px 0}.gm13l label{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer}.gm13l small{color:#94a3b8}' +
+  '.gm13r{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.gm13r button{padding:7px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font:inherit}.gm13r .gm13b1{background:#0f1e3d;color:#fff;border-color:#0f1e3d}' +
+  '#gm13bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0f1e3d;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;z-index:99998;box-shadow:0 6px 20px rgba(0,0,0,.2)}';
+  document.head.appendChild(st); })();
+
+// <<< gmail13 <<<
 
 loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);

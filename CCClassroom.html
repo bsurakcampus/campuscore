@@ -2126,7 +2126,7 @@ function startClass(force){
       return hit ? { session: hit, resumed: true } : null;
     };
     var d = await apiPost('startClassSession', Object.assign({ email: TUTOR, sid: localId }, s.info), verify);
-    if(d && d.readNotice && LIVE && (LIVE.id === localId || LIVE.id === s.id)){ LIVE.readNotice = true; nvAuto(); }   // 13 Nov 2026: the group's first class today
+    if(d && !d.resumed && LIVE && (LIVE.id === localId || LIVE.id === s.id)){ LIVE.readNotice = true; nvAuto(); }   // 11 Dec 2026 (Saqib): read in every class that starts (not when a running class is reopened)
     var real = (d && d.session) || ((await verifyFull()) || {}).session;
     if(!real) throw new Error('CampusCore did not confirm the class');
     if(real.id !== localId){                       // the server reopened a class that was already running
@@ -2485,14 +2485,19 @@ function closeNotices(){ try { if(window.speechSynthesis) speechSynthesis.cancel
 // 13 Nov 2026 (KEY notice_voice = on): the announcement is read aloud in a British female voice where the PC has one.
 // Only the title and the text are read, not the calendars. Replay reads it again; closing stops it.
 var NV = null, NV_OPEN = 0;
-// Read by itself only once per group per day: in the group's first class today (CampusCore says so when the class
-// starts), about 5 seconds after the announcement opens. Later classes of the same groups: Replay only.
+// 11 Dec 2026: read by itself in every class that starts, about 5 seconds after the announcement opens.
+// The tutor can stop it or close the notices at any time. A running class that is reopened: Replay only.
 function nvAuto(){
   try {
     if(!_config.notice_voice || !LIVE || !LIVE.readNotice || LIVE.readDone || !$('notOv').classList.contains('show') || $('nVoice').hidden) return;
     var w = NV_OPEN + 5000 - Date.now(); if(w > 50){ setTimeout(nvAuto, w); return; }
     LIVE.readDone = true; noticeSpeak();
   } catch(e){}
+}
+// 11 Dec 2026: the voice does not read symbols: Fall_Semester_Week reads "Fall Semester Week"; links are left out
+function nvClean(t){
+  return String(t || '').replace(/https?:\/\/\S+|www\.\S+/gi, ' ').replace(/[_*#~`|^<>{}\[\]=+\\]+/g, ' ').replace(/\s*&\s*/g, ' and ')
+    .replace(/(^|\s)[-–•·]+(?=\s)/g, '$1').replace(/([.!?,;:])\1+/g, '$1').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '. ').replace(/(\.\s*){2,}/g, '. ').replace(/([!?,;:])\s*\.(\s|$)/g, '$1$2').trim();
 }
 function nvGreeting(){ var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 function nvPick(){ try { var V = speechSynthesis.getVoices(), gb = V.filter(function(v){ return /en[-_]GB/i.test(v.lang); });
@@ -2502,7 +2507,7 @@ function noticeSpeak(){
   try {
     if(!window.speechSynthesis || !$('notOv').classList.contains('show')) return;
     speechSynthesis.cancel();
-    var t = nvGreeting() + '. ' + ($('notTitle').textContent || '') + '. ' + ($('notTxt').textContent || ''); if(t.length < 20) return;
+    var t = nvClean(nvGreeting() + '. ' + ($('notTitle').textContent || '') + '. ' + ($('notTxt').textContent || '')); if(t.length < 20) return;
     var u = new SpeechSynthesisUtterance(t); if(NV) u.voice = NV; u.lang = (NV && NV.lang) || 'en-GB'; u.rate = 0.95;
     var b = $('nVoice');
     u.onstart = function(){ b.textContent = '⏹ Stop'; b.classList.add('on'); NV_SPEAKING = true; };
