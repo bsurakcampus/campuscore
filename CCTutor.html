@@ -1178,7 +1178,6 @@ body{overflow:hidden}
       <button class="nav" type="button" data-k="ann"><span class="ic">📢</span>Announcements</button>
       <button class="nav" type="button" data-k="acal"><span class="ic">🗓️</span>Academic Calendar</button>
       <button class="nav" type="button" data-k="ucal"><span class="ic">📅</span>Annual Calendar</button>
-      <button class="nav" type="button" data-k="pol"><span class="ic">📋</span>Essential Policies</button>
       <button class="nav" type="button" data-docs="1"><span class="ic">📁</span>Important Documents</button>
     </div>
     <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button></div>
@@ -1224,11 +1223,6 @@ body{overflow:hidden}
     <div class="pg" id="pg-ucal" hidden>
       <div class="hrow"><div><h2>Annual Calendar</h2><p id="ucal-tutor-sub">University-wide events and holidays</p></div></div>
       <div id="ucal-tutor-container"><div style="padding:60px 20px;text-align:center;color:var(--text3);font-size:13px;">⏳ Loading calendar…</div></div>
-    </div>
-    <div class="pg" id="pg-pol" hidden>
-      <div class="hrow"><div><h2>Essential Policies</h2><p>BSU RAK Campus university policies and documents</p></div></div>
-      <div class="att-search pol-search"><span class="att-search-ico">🔍</span><input id="polSearch" type="text" autocomplete="off" spellcheck="false" placeholder="Search policies: e.g. late submission, refund, absent, AI, passport…" oninput="polFilter()" onkeydown="if(event.key==='Escape'){this.value='';polFilter();}"><span class="att-search-count" id="polCount"></span></div>
-      <div id="policies-tutor-container"><div style="padding:60px 20px;text-align:center;color:var(--text3);font-size:13px;">⏳ Loading policies…</div></div>
     </div>
   </div>
 </div>
@@ -1433,7 +1427,6 @@ function go(p){
   $('main').scrollTop = 0;
   if(p === 'acal') loadAcadCalendar();
   if(p === 'ucal') loadTutorUCal();
-  if(p === 'pol') loadTutorPolicies();
   if(p === 'cls') cxOpen();   // 14 Nov 2026: Classroom menu
   if(p === 'ars'){ loadSList().catch(function(){}); setTimeout(function(){ if(!SREC) $('arsIn').focus(); }, 60); }
 }
@@ -1452,7 +1445,10 @@ function goDash(){
   if(!BOOT) return;
   loadBoot(true);
 }
+// 12 Dec 2026: pages can be prepared the evening before, so "today" (Due now, Pending, the date) is worked out here, in Dubai time
+function dubaiToday(){ try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch(e){ var x = new Date(Date.now() + 4 * 3600000); return x.toISOString().slice(0, 10); } }
 function showBoot(d){
+  if(d) d.today = dubaiToday();
   BOOT = d; _config = { academic_year: d.term ? d.term.year : '', current_semester: d.term ? d.term.sem : '' };
   drawSide(); if(PAGE === 'dash') drawDash(); else drawDashQuiet(); drawTT(); mailBtn();
   $('boot').hidden = true; $('app').hidden = false;
@@ -1757,8 +1753,7 @@ function asmLoad(){
     ASM = d; asmDraw(); })
     .catch(function(e){ if(isOut(e)) return; $('asmMain').innerHTML = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button></div><div class="empty-s">' + esc(e.message) + ' <button class="btn-o" type="button" data-asmretry>Retry</button></div>'; });
 }
-// 1 Dec 2026: ULTRA / Minerva access beside each non-submitter, and the list as a PDF
-function uaCls(v){ v = String(v || '').trim(); return /^clear\.?$/i.test(v) ? 'ok' : 'no'; }   // column N holds "Clear." or "Pls see Accounts!", shown as written
+// the non-submitters list as a PDF (12 Dec 2026: no account status, on the screen or in the PDF)
 function nsPdf(re){
   var A = ASM; if(!A) return;
   var L = A.rows.filter(function(r){ return re ? r.sub === 'RE_NOT_SUBMITTED' : (r.mark == null ? r.sub === 'NOT_SUBMITTED' : r.grade === 'NS' && !/^RE_/.test(r.sub)); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
@@ -1769,7 +1764,7 @@ function nsPdf(re){
     'table{width:100%;border-collapse:collapse;font-size:12px}th{background:#20304D;color:#fff;text-align:left;padding:6px 8px;font-size:10.5px;letter-spacing:.04em}td{padding:6px 8px;border-bottom:1px solid #C9D3DD}td.n{color:#94a3b8;width:28px;text-align:right}td.i{font-family:Consolas,monospace}.f{margin-top:18px;font-size:10px;color:#777;border-top:1px solid #C9D3DD;padding-top:6px}</style></head><body>' +
     '<div class="top"><img src="' + logo + '"><div class="r"><div class="lab">BATH SPA UNIVERSITY – RAK CAMPUS · CONFIDENTIAL</div><div class="ti">' + (re ? 'Re-assessment non-submitters' : 'Non-submitters') + '</div><div class="sub">' + esc(A.module) + ' · SA' + A.sa + ' · ' + esc(A.title) + '</div></div></div>' +
     '<div class="k"><div><span>Deadline</span><b>' + esc(fmtD(A.deadline)) + '</b></div><div><span>Enrolled</span><b>' + A.rows.length + '</b></div><div><span>Not submitted</span><b>' + L.length + '</b></div><div><span>Printed</span><b>' + esc(today) + '</b></div></div>' +
-    '<table><tr><th></th><th>NAME</th><th>BSU ID</th><th>ULTRA ACCESS</th></tr>' + L.map(function(r, j){ return '<tr><td class="n">' + (j + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td class="i">' + esc(r.id) + '</td><td>' + esc(r.ua || 'Not in the Accounts file') + '</td></tr>'; }).join('') + '</table>' +
+    '<table><tr><th></th><th>NAME</th><th>BSU ID</th></tr>' + L.map(function(r, j){ return '<tr><td class="n">' + (j + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td class="i">' + esc(r.id) + '</td></tr>'; }).join('') + '</table>'   /* 12 Dec 2026: no account status */ +
     '<div class="f">From the saved submission status in CampusCore. Confidential: for staff use only.</div><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
   var w = window.open('', '_blank'); if(!w){ toast('Please allow pop-ups for this page to download the PDF.', true); return; }
   w.document.open(); w.document.write(html); w.document.close();
@@ -1801,7 +1796,7 @@ function asmDraw(){
     var label = closedAt ? (re ? 'Did not submit the re-assessment' : 'Did not submit') : re ? 'Re-assessment non-submitters' : 'Non-submitters', sent = (A.log || []).filter(function(x){ return NAMES.indexOf(x.what) > -1; });
     if(closedAt) kinds = [];      // 1 Dec 2026: once closed, the list stays here to read and print (with the notices already sent); no more notices
     return '<div class="ac"><div class="acb"><div class="gbt"><b>' + (re ? '🔄 ' : '✉️ ') + label + ' · ' + list.length + '</b><span style="font-size:12px;color:var(--ink2)">' + (closedAt ? '🔒 ' + esc(closedAt) : 'From the saved ' + (re ? 're-assessment ' : '') + 'submission report · each gets the notice, parent copied') + '</span></div>' +
-      (list.length ? '<div class="nshd"><span>Name · BSU ID · Ultra access</span><button type="button" class="btn-o" style="padding:4px 12px;font-size:12px" data-nspdf="' + (re ? 're' : 'n') + '">⬇ PDF</button></div><ol class="nslist">' + list.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(r, j){ return '<li><i>' + (j + 1) + '</i><b>' + esc(r.name) + '</b><small>' + esc(r.id) + '</small><em class="' + uaCls(r.ua) + '">' + esc(r.ua || 'Not in the Accounts file') + '</em></li>'; }).join('') + '</ol>' +
+      (list.length ? '<div class="nshd"><span>Name · BSU ID</span><button type="button" class="btn-o" style="padding:4px 12px;font-size:12px" data-nspdf="' + (re ? 're' : 'n') + '">⬇ PDF</button></div><ol class="nslist">' + list.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).map(function(r, j){ return '<li><i>' + (j + 1) + '</i><b>' + esc(r.name) + '</b><small>' + esc(r.id) + '</small></li>'; }).join('') + '</ol>' +
         (kinds.length ? '<div class="nsbtns">' : '<div>') + kinds.map(function(k){ return '<button type="button" class="' + k[3] + '" data-asmnotice="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' : '<div class="pnote">Nobody: everyone in the report submitted.</div>') +
       (sent.length ? '<div class="nshist">' + sent.map(function(x){ return '<div>' + esc(x.at) + ' · <b>' + esc(x.what) + '</b> · ' + x.count + ' student' + (x.count === 1 ? '' : 's') + ' · ' + esc(x.by) + (/TEST/.test(x.details) ? ' · <i>test</i>' : '') + '</div>'; }).join('') + '</div>' : '') + '</div></div>';
   }
@@ -3664,7 +3659,7 @@ loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
 setTimeout(function(){ try { loadAcadCalendar(); } catch(_){} }, 1700);
 setTimeout(function(){ try { loadTutorUCal(); } catch(_){} }, 2200);
-setTimeout(function(){ try { loadTutorPolicies(); } catch(_){} }, 2700);
+// 12 Dec 2026: Essential Policies removed (everything is in Important Documents)
 </script>
 </body>
 </html>

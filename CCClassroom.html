@@ -1023,7 +1023,6 @@ button.circ:hover{transform:scale(1.12);}
       <button class="nav-item" data-p="announcements"><span class="icon">📢</span> Announcements</button>
       <button class="nav-item" data-p="acadcalendar"><span class="icon">🗓️</span> Academic Calendar</button>
       <button class="nav-item" data-p="ucalendar"><span class="icon">📅</span> Annual Calendar</button>
-      <button class="nav-item" data-p="policies"><span class="icon">📋</span> Essential Policies</button>
       <button class="nav-item" data-docs="1"><span class="icon">📁</span> Important Documents</button>
     </div>
     <div class="sidebar-footer"><button class="btn-logout" id="signOutBtn">⎋ &nbsp;Sign Out</button></div>
@@ -1127,11 +1126,6 @@ button.circ:hover{transform:scale(1.12);}
     <div id="page-ucalendar" class="page">
       <div class="page-header"><h1>Annual Calendar</h1><p id="ucal-tutor-sub">University-wide events and holidays</p></div>
       <div id="ucal-tutor-container"><div style="padding:60px 20px;text-align:center;color:var(--text3);font-size:13px;">⏳ Loading calendar…</div></div>
-    </div>
-    <div id="page-policies" class="page">
-      <div class="page-header"><h1>Essential Policies</h1><p>BSU RAK Campus university policies and documents</p></div>
-      <div class="att-search pol-search"><span class="att-search-ico">🔍</span><input id="polSearch" type="text" autocomplete="off" spellcheck="false" placeholder="Search policies: e.g. late submission, refund, absent, AI, passport…" oninput="polFilter()" onkeydown="if(event.key==='Escape'){this.value='';polFilter();}"><span class="att-search-count" id="polCount"></span></div>
-      <div id="policies-tutor-container"><div style="padding:60px 20px;text-align:center;color:var(--text3);font-size:13px;">⏳ Loading policies…</div></div>
     </div>
   </main>
 </div>
@@ -1587,7 +1581,7 @@ async function boot(){
   // 2.5 s after the page opened: when the classes took longer to load, the box only came at the next check (15 s later),
   // and most tutors had pressed the green bar by then.
   setTimeout(function(){ try { nsCheck(); } catch(_){} }, 600);
-  setTimeout(function(){ try { loadAcadCalendar(); loadTutorUCal(); loadTutorPolicies(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
+  setTimeout(function(){ try { loadAcadCalendar(); loadTutorUCal(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
 }
 
 // ============================================================ dashboard
@@ -2428,8 +2422,9 @@ setInterval(function(){
 // ============================================================ notices (full screen)
 var NOT = { ann: null, acad: [], ucal: [] };
 // notices are cached in the browser (saved on the sign-in page too), so they show at once
-(function(){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || 'null'); if(c){ NOT.acad = c.acad || []; NOT.ucal = c.ucal || []; if(c.ann) NOT.annList = c.ann; } } catch(e){} })();
-function saveNotices(k, v){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || '{}') || {}; c[k] = v; localStorage.setItem('cc_notices', JSON.stringify(c)); } catch(e){} }
+// 11 Dec 2026: a damaged saved copy of the notices can never stop the page
+(function(){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || 'null'); if(c){ var A = function(x){ return Array.isArray(x) ? x : []; }; NOT.acad = A(c.acad); NOT.ucal = A(c.ucal); if(Array.isArray(c.ann)) NOT.annList = c.ann; } } catch(e){} })();
+function saveNotices(k, v){ if(!Array.isArray(v)) return; try { var c = JSON.parse(localStorage.getItem('cc_notices') || '{}') || {}; c[k] = v; localStorage.setItem('cc_notices', JSON.stringify(c)); } catch(e){} }
 function refreshOpenNotices(){ if($('notOv') && $('notOv').classList.contains('show')) openNotices(); }
 function annId(a){ return a ? String(a.title || '') + '|' + String(a.dateISO || a.date || '') : ''; }
 function pickAnn(list){
@@ -2440,8 +2435,8 @@ function pickAnn(list){
 if(NOT.annList) pickAnn(NOT.annList);
 function loadNotices(){
   apiFetch({action:'getNotices'}).then(function(list){ saveNotices('ann', list || []); pickAnn(list); refreshOpenNotices(); }).catch(function(){});
-  apiFetch({action:'getAcadCalendar'}).then(function(e){ NOT.acad = e || []; saveNotices('acad', NOT.acad); refreshOpenNotices(); }).catch(function(){});
-  apiFetch({action:'getAnnualCalendar'}).then(function(e){ NOT.ucal = e || []; saveNotices('ucal', NOT.ucal); refreshOpenNotices(); }).catch(function(){});
+  apiFetch({action:'getAcadCalendar'}).then(function(e){ NOT.acad = Array.isArray(e) ? e : []; saveNotices('acad', NOT.acad); refreshOpenNotices(); }).catch(function(){});
+  apiFetch({action:'getAnnualCalendar'}).then(function(e){ NOT.ucal = Array.isArray(e) ? e : []; saveNotices('ucal', NOT.ucal); refreshOpenNotices(); }).catch(function(){});
 }
 setInterval(function(){ if(!SIGNED_OUT) loadNotices(); }, 10 * 60 * 1000);
 function noticeBadge(){

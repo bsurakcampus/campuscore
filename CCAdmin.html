@@ -736,6 +736,10 @@ table.mt{border-collapse:separate;border-spacing:0;font-size:12px}
 #asmMain .gstats b{font-size:15px;color:var(--ink)!important;display:inline}
 #asmMain .gstats span{font-size:9px}
 #asmMain .upb{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700;padding:7px 8px}
+#asmMain .ups .up{display:flex;flex-direction:column;min-width:0}
+#asmMain .ups .upb{flex-direction:column;gap:1px}#asmMain .ups .upb .ugb{display:block;font-weight:500;font-size:11px;opacity:.9}
+#asmMain .ups .uphint{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#asmMain .ups .upb{min-height:40px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #asmMain .upb:hover{background:#15803d}
 #asmMain .upb.re{background:#dc2626;border-color:#dc2626;color:#fff}#asmMain .upb.re:hover{background:#b91c1c}
 #asmMain .ust{font-size:11px;margin-top:1px}
@@ -1533,11 +1537,6 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
     <div class="pg adm" id="pg-aann" hidden></div>
     <div class="pg adm" id="pg-tasks" hidden></div>
     <div class="pg adm" id="pg-own" hidden></div>
-    <div class="pg" id="pg-pol" hidden>
-      <div class="hrow"><div><h2>Essential Policies</h2><p>BSU RAK Campus university policies and documents</p></div></div>
-      <div class="att-search pol-search"><span class="att-search-ico">🔍</span><input id="polSearch" type="text" autocomplete="off" spellcheck="false" placeholder="Search policies: e.g. late submission, refund, absent, AI, passport…" oninput="polFilter()" onkeydown="if(event.key==='Escape'){this.value='';polFilter();}"><span class="att-search-count" id="polCount"></span></div>
-      <div id="policies-tutor-container"><div style="padding:60px 20px;text-align:center;color:var(--text3);font-size:13px;">⏳ Loading policies…</div></div>
-    </div>
   </div>
 </div>
 
@@ -1743,7 +1742,6 @@ function go(p){
   $('main').scrollTop = 0;
   if(p === 'acal') loadAcadCalendar();
   if(p === 'ucal') loadTutorUCal();
-  if(p === 'pol') loadTutorPolicies();
   if(p === 'cls') cxOpen();   // 14 Nov 2026: Classroom menu
   if(p === 'ars'){ loadSList().catch(function(){}); setTimeout(function(){ if(!SREC) $('arsIn').focus(); }, 60); }
 }
@@ -1962,14 +1960,14 @@ function asmDraw(){
   var noRe = !has ? 'After the marks are in' : !reRows.length ? 'Nobody needs a re-assessment' : '';
   var h = '<div class="mtop"><button class="back" type="button" data-asmback>← Dashboard</button><div><h2>' + esc(A.module) + '</h2><p>' + rows.length + ' students' + (A.noId.length && BOOT && BOOT.me && BOOT.me.admin ? ' · ' + A.noId.length + ' without a BSU ID (not in the Records yet)' : '') + '</p></div><span class="sp"></span>' +
     (A.mode !== 'on' ? '<span class="asmtest" title="KEY assess_email is not on">TEST MODE · notices go only to the test address</span>' : '') + '</div>' +
-    '<div class="ac"><div class="ach"><div><b>SA' + A.sa + ' · ' + esc(A.title) + '</b><small>Weight: ' + A.weight + '% · Max: 100 · Deadline: ' + fmtD(A.deadline) + '</small></div><span class="mst ' + M.k + ' lkd"><i>' + M.code + '</i>' + esc(M.short) + '</span></div><div class="acb">' +
+    '<div class="ac"><div class="ach"><div><b>SA' + A.sa + ' · ' + esc(A.title) + '</b><small>Weight: ' + A.weight + '% · Max: 100 · Deadline: ' + (A.deadline ? fmtD(A.deadline) : 'not set yet') + '</small></div><span class="mst ' + M.k + ' lkd"><i>' + M.code + '</i>' + esc(M.short) + '</span></div><div class="acb">' +
     '<div class="gstats"><div class="g-en"><b>' + rows.length + '</b><span>Enrolled</span></div>' + ['A', 'B', 'C', 'D', 'F'].map(function(g){ return '<div class="g-' + g.toLowerCase() + '"><b>' + (has ? c[g] : '–') + '</b><span>' + g + ' ' + { A: '70+', B: '60-69', C: '50-59', D: '40-49', F: '0-39' }[g] + '</span></div>'; }).join('') +
     '<div class="g-ns"><b>' + (has ? c.NS : (subd.length || notSub.length ? notSub.length : '–')) + '</b><span>Not sub</span></div><div class="g-av"><b>' + (nm ? (sum / nm).toFixed(1) : '–') + '</b><span>Avg mark</span></div></div>' +
     '<div class="ups">' +
-      u('', '📤', 'Upload Submission Status (Ultra gradebook)', 'sub', 'Ultra gradebook (gc_ file), before marking · Needs Marking = submitted · matched by BSU ID', st('Submission report', subd.length + notSub.length ? subd.length + ' in · ' + notSub.length + ' not' : ''), has ? 'Marks are in: the submission report is no longer needed' : '') +
-      u('', '📊', 'Upload Assessment Marks', 'marks', 'Ultra gradebook (gc_) · column G · blank = 0 not submitted · no emails', st('Marks')) +
-      u(' re', '🔄', 'Upload Re-Assessment Submission Status (Ultra gradebook)', 'resub', 'Ultra gradebook (gc_ file) · only students below 40 or not submitted', st('Re-assessment submission report'), noRe) +
-      u(' re', '📋', 'Upload Re-Assessment Marks', 'remarks', 'Capped at 40 · blank = 0 · no emails', st('Re-assessment marks'), noRe) + '</div>' +
+      u('', '📤', 'Upload submission status', 'sub', 'Ultra gradebook (gc_ file), before marking · Needs Marking = submitted · matched by BSU ID', st('Submission report', subd.length + notSub.length ? subd.length + ' in · ' + notSub.length + ' not' : ''), has ? 'Marks are in: the submission report is no longer needed' : '') +
+      u('', '📊', 'Upload marks', 'marks', 'Ultra gradebook (gc_) · column G · blank = 0 not submitted · no emails', st('Marks')) +
+      u(' re', '🔄', 'Upload re-assessment status', 'resub', 'Ultra gradebook (gc_ file) · only students below 40 or not submitted', st('Re-assessment submission report'), noRe) +
+      u(' re', '📋', 'Upload re-assessment marks', 'remarks', 'Capped at 40 · blank = 0 · no emails', st('Re-assessment marks'), noRe) + '</div>' +
     '<div class="pnote">Marks are never emailed from here: the Programme Leader sends the results. Every upload is checked before saving and recorded with your name.</div></div></div>';
   // notices
   function notices(re, list, kinds, closedAt){
@@ -2656,8 +2654,9 @@ $('noteSave').onclick = function(){
 // ============================================================ notices and information pages: the same code as the Classroom
 var NOT = { ann: null, acad: [], ucal: [] };
 // notices are cached in the browser (saved on the sign-in page too), so they show at once
-(function(){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || 'null'); if(c){ NOT.acad = c.acad || []; NOT.ucal = c.ucal || []; if(c.ann) NOT.annList = c.ann; } } catch(e){} })();
-function saveNotices(k, v){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || '{}') || {}; c[k] = v; localStorage.setItem('cc_notices', JSON.stringify(c)); } catch(e){} }
+// 11 Dec 2026: a damaged saved copy of the notices can never stop the page
+(function(){ try { var c = JSON.parse(localStorage.getItem('cc_notices') || 'null'); if(c){ var A = function(x){ return Array.isArray(x) ? x : []; }; NOT.acad = A(c.acad); NOT.ucal = A(c.ucal); if(Array.isArray(c.ann)) NOT.annList = c.ann; } } catch(e){} })();
+function saveNotices(k, v){ if(!Array.isArray(v)) return; try { var c = JSON.parse(localStorage.getItem('cc_notices') || '{}') || {}; c[k] = v; localStorage.setItem('cc_notices', JSON.stringify(c)); } catch(e){} }
 function refreshOpenNotices(){ if($('notOv') && !$('notOv').hidden) openNotices(); }
 function annId(a){ return a ? String(a.title || '') + '|' + String(a.dateISO || a.date || '') : ''; }
 function pickAnn(list){
@@ -2668,8 +2667,8 @@ function pickAnn(list){
 if(NOT.annList) pickAnn(NOT.annList);
 function loadNotices(){
   apiFetch({action:'getNotices'}).then(function(list){ saveNotices('ann', list || []); pickAnn(list); refreshOpenNotices(); }).catch(function(){});
-  apiFetch({action:'getAcadCalendar'}).then(function(e){ NOT.acad = e || []; saveNotices('acad', NOT.acad); refreshOpenNotices(); }).catch(function(){});
-  apiFetch({action:'getAnnualCalendar'}).then(function(e){ NOT.ucal = e || []; saveNotices('ucal', NOT.ucal); refreshOpenNotices(); }).catch(function(){});
+  apiFetch({action:'getAcadCalendar'}).then(function(e){ NOT.acad = Array.isArray(e) ? e : []; saveNotices('acad', NOT.acad); refreshOpenNotices(); }).catch(function(){});
+  apiFetch({action:'getAnnualCalendar'}).then(function(e){ NOT.ucal = Array.isArray(e) ? e : []; saveNotices('ucal', NOT.ucal); refreshOpenNotices(); }).catch(function(){});
 }
 setInterval(function(){ if(!SIGNED_OUT) loadNotices(); }, 10 * 60 * 1000);
 function noticeBadge(){
@@ -3622,7 +3621,6 @@ function go(p){
   $('main').classList.remove('modmode'); $('main').scrollTop = 0;
   if(p === 'acal') loadAcadCalendar();
   if(p === 'ucal') loadTutorUCal();
-  if(p === 'pol') loadTutorPolicies();
   if(p === 'progs') drawProgs();
   if(p === 'acls') drawClass();
   if(p === 'acc') drawAcc();
@@ -5795,7 +5793,7 @@ loadBoot(false);
 setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNotices'}).then(renderAnnouncements).catch(function(){}); }, 1200);
 setTimeout(function(){ try { loadAcadCalendar(); } catch(_){} }, 1700);
 setTimeout(function(){ try { loadTutorUCal(); } catch(_){} }, 2200);
-setTimeout(function(){ try { loadTutorPolicies(); } catch(_){} }, 2700);
+// 12 Dec 2026: Essential Policies removed (everything is in Important Documents)
 </script>
 </body>
 </html>
