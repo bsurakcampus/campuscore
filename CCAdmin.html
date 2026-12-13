@@ -390,6 +390,46 @@ body{padding:0;margin:0;font-size:14px;overflow:hidden}
 .ac-pan{border:1px solid #E2E8F0;background:#fff;padding:14px 16px;margin-bottom:16px}.ac-td{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid #EEF2F6;font-size:14px;cursor:pointer}.ac-td .t{flex:1}.ac-td.done .t{text-decoration:line-through;color:var(--ink3)}.ac-td .w{font-size:11.5px;color:var(--ink3)}.ac-x{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:14px}
 .ac-tbl{border:1px solid #E2E8F0;font-size:13px}.ac-th,.ac-tr{display:grid;grid-template-columns:240px 1fr}.ac-th{background:var(--navy);color:#fff;font-weight:700}.ac-th span,.ac-tr span{padding:7px 12px}.ac-tr{border-top:1px solid #EEF2F6}.ac-tr span:first-child{font-family:Consolas,monospace;color:var(--navy)}.ac-tr i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 @media(max-width:1100px){.ac-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 12 Dec 2026 (Saqib): programme register with fixed columns on the left (the same in every group), dates to the right */
+.rg15.fx16{table-layout:fixed;width:auto;min-width:100%}
+.rg15.fx16 .s1{width:40px;min-width:40px;max-width:40px;left:0}
+.rg15.fx16 .s2{width:270px;min-width:270px;max-width:270px;left:40px;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
+.rg15.fx16 .s3{width:78px;min-width:78px;max-width:78px;position:sticky;left:310px;background:#fff;z-index:1}
+.rg15.fx16 .s4{width:100px;min-width:100px;max-width:100px;position:sticky;left:388px;background:#fff;z-index:1}
+.rg15.fx16 .s5{width:132px;min-width:132px;max-width:132px;position:sticky;left:488px;background:#fff;z-index:1;box-shadow:6px 0 8px -6px rgba(15,23,42,.25);padding:3px 6px!important}
+.rg15.fx16 tr:first-child .s3,.rg15.fx16 tr:first-child .s4,.rg15.fx16 tr:first-child .s5{background:#0f172a}
+.rg15.fx16 th.dt15,.rg15.fx16 td.mk15{width:46px;min-width:46px;max-width:46px}
+.rg15.fx16 th.fl15,.rg15.fx16 td.fl15{width:auto;min-width:0;padding:0!important}
+.rg15.fx16 .e1,.rg15.fx16 .e2,.rg15.fx16 .e3{width:38px;min-width:38px;text-align:center!important}.rg15.fx16 .e4{width:96px;min-width:96px}
+.rg15.fx16 .s5 .accp{display:block;padding:2px 6px;font-size:10px;font-weight:800;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}.rg15.fx16 .s5 .accp + .accp{margin-top:3px}.rg15.fx16 .s5 .accp.ok{background:#16a34a}.rg15.fx16 .s5 .accp.no{background:#dc2626}.rg15.fx16 .s5 .accp.mid{background:#f59e0b}
+.rg15.fx16 th.dt15{cursor:pointer}.rg15.fx16 th.dt15:hover{background:#1e3a8a}.rg15.fx16 th.dt15.sel{background:#ca8a04}
+.rg15.fx16 td.mk15.sel{background:#fefce8}.rg15.fx16 td.mk15.sel i{outline:2px solid #fde047;cursor:pointer}.mk15 i.sv{box-shadow:0 0 0 2px #93c5fd}
+.eb16{display:flex;align-items:center;gap:12px;background:#fefce8;border:1px solid #fde047;padding:9px 12px;margin:0 0 8px;font-size:13px}.eb16 .sp{flex:1}.eb16.off{background:#f8fafc;border-color:#e2e8f0;color:#475569}
+.svg16{font-size:12px;color:#475569;white-space:nowrap}.svg16 b{color:#15803d}
+/* 12 Dec 2026 (Saqib): one row per assessment, sorted by status then due date */
+.ar16{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.ar16 th{background:#0f172a;color:#fff;text-align:left;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;padding:9px 10px;white-space:nowrap}
+.ar16 td{padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+.ar16 td.sa{font:700 12px var(--mono);color:#475569}.ar16 tr:hover td{background:#f8fafc}
+.ar16 .stb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1.5px solid #cbd5e1;padding:3px 9px;font-weight:700;font-size:12px;background:#fff;white-space:nowrap}
+.ar16 .stb::after{content:'▾';font-size:10px;opacity:.7}
+.ar16 .stb.r{color:#15803d;border-color:#15803d;background:#ecfdf3}.ar16 .stb.md{color:#6d28d9;border-color:#6d28d9}.ar16 .stb.m{color:#1d4ed8;border-color:#1d4ed8}
+.ar16 .stb.p{color:#dc2626;border-color:#dc2626}.ar16 .stb.dn{color:#b45309;border-color:#b45309}.ar16 .stb.dl{color:#475569}
+.ar16 input[type=checkbox]{width:16px;height:16px;accent-color:#0f172a}
+.pb16{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;padding:9px 12px;margin:0 0 8px;font-size:13px}.pb16 .sp{flex:1}
+.sm16{position:absolute;z-index:50;background:#fff;border:1px solid #cbd5e1;box-shadow:0 10px 30px rgba(15,23,42,.18);width:300px;font-size:13px}
+.sm16 div{padding:8px 12px;border-bottom:1px solid #e2e8f0;cursor:pointer}.sm16 div:hover{background:#eff6ff}.sm16 .h{background:#0f172a;color:#fff;font-weight:700;cursor:default}
+.sm16 .cur{font-weight:700}.sm16 .cur::before{content:'✓ '}
+/* 12 Dec 2026 (Saqib): every table can be sorted by clicking its heading */
+table.tbl th.so16{cursor:pointer;user-select:none}table.tbl th.so16::after{content:' ↕';opacity:.35;font-size:10px}
+table.tbl th.so16.up::after{content:' ▲';opacity:.9}table.tbl th.so16.dn::after{content:' ▼';opacity:.9}
+.pr16{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+.pr16 .bx{background:#fff;max-width:860px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.pr16 .hd{background:#0f172a;color:#fff;padding:14px 18px;font-weight:700;font-size:15px}.pr16 .bd{padding:16px 18px}
+.pr16 table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 12px}.pr16 th{background:#f1f5f9;text-align:left;padding:6px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.3px}.pr16 td{padding:6px 8px;border-bottom:1px solid #e2e8f0}
+.pr16 .em{border:1px solid #cbd5e1;padding:12px 14px;background:#fcfdff}.pr16 .em .hh{font-size:12px;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px}
+.pr16 .ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e2e8f0}
 </style>
 <style>
 /* tutor portal additions (on top of the classroom mock styles) */
@@ -4066,7 +4106,7 @@ drawProg = function(){
         return '<tr class="ck" data-id="' + esc(r[0]) + '"><td><b>' + esc(r[1]) + '</b><br><small style="color:var(--ink2)">' + esc(r[0]) + '</small></td><td>' + esc(r[2] || '–') + '</td><td class="n">' + bandPill(r[3]) + '</td><td style="font-size:12.5px">' + esc(r[5]) + '</td><td style="white-space:nowrap">' + esc(r[6] || '–') + '</td><td style="white-space:nowrap">' + esc(r[7] || '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">Nobody below 70% overall in this programme.</div>');
   } else if(PGT === 'reg'){
     var noRegs = D.modules.length && !D.modules.some(function(m){ return m.regs; });
-    h = '<div class="inf12"><b>Attendance register</b> · one card per module. Click it to see every student of the module in one list, with their group (Weekday first, then Weekend) and the groups on top. To correct a mark, choose the group and open its register; click a session date to correct a mark; it is saved under your email in CHANGE_LOG and no email goes to the student. A class running now is changed in the Classroom.</div>' +
+    h = '<div class="inf12"><b>Attendance register</b> · one card per module. Click a module to see its register; click a date to change its marks.</div>' +
       (noRegs ? '<div class="empty">Please press ↻ Refresh to load the registers.</div>' : REGS.length ? (PGREG ? '<div id="pgReg1"><div class="spempty">Opening the register…</div></div>' : pgRegCards(D)) : '<div class="empty">No module of this programme is linked to a module run this semester.</div>');
   } else if(PGT === 'tt'){
     h = pgTimetable(D);
@@ -5363,21 +5403,35 @@ var PGREG = '', PGREGF = '', PGREGR = null, PGMK = [], PGINF = {}, PGFL = {};
 // 7 Dec 2026 (Saqib): change a mark straight from the module register. Same rules and route as the tutor's register
 // (admAttEdit: the class tutor's run, logged under your email, no email to the student). The list does not re-sort.
 var PGNEXT = { '-': 'P', P: 'A', A: 'L', L: 'P' };
+var PGSEL = '', PGSAV = {}, PGQ = {};
+// 12 Dec 2026 (Saqib): click a date first, then click marks as often as needed; each change is saved in the background,
+// one at a time per mark, and only the latest choice is sent. Nothing waits and nobody moves.
 function pgMarkEdit(D, i, T){
   var mk = PGMK[i]; if(!mk) return;
   if(mk.run){ toast('This class is running in the Classroom now. Please change the mark there.', true); return; }
-  var cell = mk.sid + '|' + mk.k; if(PGINF[cell]){ toast('Still saving the last change for this student. One moment, please.'); return; }
-  var H = mk.c.hist = mk.c.hist || {}, n = (mk.c.sessions || []).length;
+  var cell = mk.sid + '|' + mk.k, H = mk.c.hist = mk.c.hist || {}, n = (mk.c.sessions || []).length;
   var getM = function(){ return String(H[mk.k] || '').charAt(mk.j) || '-'; };
   var setM = function(v){ var p0 = String(H[mk.k] || ''); while(p0.length < n) p0 += '-'; H[mk.k] = p0.substr(0, mk.j) + v + p0.substr(mk.j + 1); if(mk.d.pct) delete mk.d.pct[mk.c.key + '||' + mk.k]; };
   var was = getM(); if(was === 'E'){ toast('This mark was excused by the Programme Leader after a request. It cannot be changed here.', true); return; }
-  var nw = PGNEXT[was] || 'P', g = T[mk.ti].g, here = D.name + '#' + PGREG; PGINF[cell] = 1;
-  setM(nw); if(PGREGR) PGREGR.at = Date.now(); pgRegLoad(D);
-  apiPost('admAttEdit', { t: g.t, runId: g.runId, sessionId: mk.sid, key: mk.k, group: mk.gn, status: nw })
-    .then(function(){ try { var R2 = PGREGR && PGREGR.R; if(R2){ var ix = R2.indexOf(mk.d); if(ix >= 0){ cPut(PGREGR.KS[ix], mk.d); if(PREP.on) prepPut('run:' + g.t + '|' + g.runId, mk.d).catch(function(){}); } } } catch(e){} })
-    .catch(function(x){ if(getM() === nw) setM(was); if(!isOut(x)) toast(x.message || 'Could not save the change. Please try again.', true); })
-    .then(function(){ delete PGINF[cell]; if($('pgReg1') && CACHE.pg[PGCUR] === D && D.name + '#' + PGREG === here){ if(PGREGR) PGREGR.at = Date.now(); pgRegLoad(D); } });
+  var q = PGQ[cell] = PGQ[cell] || { saved: was, busy: false };
+  setM(PGNEXT[was] || 'P'); PGSAV[i] = 1; if(PGREGR) PGREGR.at = Date.now(); pgRegLoad(D);
+  var g = T[mk.ti].g, send = function(){
+    var v = getM(); if(v === q.saved){ q.busy = false; delete PGSAV[i]; delete PGQ[cell]; pgSaveTell(D); return; }
+    q.busy = true; pgSaveTell(D);
+    apiPost('admAttEdit', { t: g.t, runId: g.runId, sessionId: mk.sid, key: mk.k, group: mk.gn, status: v })
+      .then(function(){ q.saved = v; try { var R2 = PGREGR && PGREGR.R; if(R2){ var ix = R2.indexOf(mk.d); if(ix >= 0){ cPut(PGREGR.KS[ix], mk.d); if(PREP.on) prepPut('run:' + g.t + '|' + g.runId, mk.d).catch(function(){}); } } } catch(e){} send(); })
+      .catch(function(x){ setM(q.saved); q.busy = false; delete PGSAV[i]; delete PGQ[cell]; if(!isOut(x)) toast(x.message || 'Could not save a change. The mark is shown as it was.', true); try { if(PGREGR && PGREGR.KS) PGREGR.KS.forEach(function(k){ cDrop(k); }); } catch(e){} if($('pgReg1') && CACHE.pg[PGCUR] === D) pgRegLoad(D); });
+  };
+  if(!q.busy) send(); else pgSaveTell(D);
 }
+function pgSaveTell(D){ var e = $('pgSaving'), n = Object.keys(PGQ).length; if(e) e.innerHTML = n ? 'Saving ' + n + '…' : '<b>✓ All saved</b>'; if(!n && $('pgReg1') && CACHE.pg[PGCUR] === D) pgRegLoad(D); }
+function pgEditBar(){
+  if(!PGSEL) return '<div class="eb16 off">✎ To change attendance, click a date at the top of the register.</div>';
+  var t = new Date(PGSEL + 'T00:00:00'), n = Object.keys(PGQ).length;
+  return '<div class="eb16"><span>✎ Changing attendance for <b>' + t.toLocaleString('en-GB', { weekday: 'long' }) + ' ' + t.getDate() + ' ' + t.toLocaleString('en-GB', { month: 'short' }) + '</b>. Click a mark as many times as you need: Present → Absent → Late. Changes save in the background and are recorded under your email; no email goes to the student.</span><span class="sp"></span><span id="pgSaving" class="svg16">' + (n ? 'Saving ' + n + '…' : '<b>✓ All saved</b>') + '</span><button type="button" class="btn" id="pgSelDone">Done</button></div>';
+}
+function pgAccH(o){ var reg = String(o.reg || '').replace(/\.$/, ''), acc = String(o.acc || '').replace(/\.$/, '');
+  return (reg ? '<span class="accp ' + (/^registered$/i.test(reg) ? 'ok' : /partial/i.test(reg) ? 'mid' : 'no') + '">' + esc(reg) + '</span>' : '') + (acc ? '<span class="accp ' + (/^clear$/i.test(acc) ? 'ok' : /see\s*accounts/i.test(acc) ? 'no' : 'mid') + '">' + (/see\s*accounts/i.test(acc) ? 'Please see Accounts!' : esc(acc)) + '</span>' : '') || '–'; }
 function pgOpenMod(D, x){ if(!x || !x.regs.length) return; PGT = 'reg'; PGREG = x.year + '|' + x.module; PGREGF = ''; drawProg(); }
 // 7 Dec 2026 (Saqib): ONE register per module: every student of every group in one list, with a Group column,
 // sorted Weekday G1, G2, … then Weekend; group buttons on top as in the Tutor Portal. Read from each tutor's register.
@@ -5403,7 +5457,7 @@ async function pgRegLoad(D){
   if(inView || have){
     R = inView ? PGREGR.R : H.map(function(h){ return h.d; });
     var age = inView ? PGREGR.at : oldest;
-    if(Date.now() - age > 60000 && !PGFL[ck2] && !Object.keys(PGINF).length) fetchAll().then(function(){ if($('pgReg1') && PGREG === key && CACHE.pg[PGCUR] === D && !Object.keys(PGINF).length && (!PGREGR || Date.now() - PGREGR.at > 60000)){ PGREGR = null; pgRegLoad(D); } }).catch(function(){});
+    if(Date.now() - age > 60000 && !PGFL[ck2] && !Object.keys(PGINF).length && !Object.keys(PGQ).length) fetchAll().then(function(){ if($('pgReg1') && PGREG === key && CACHE.pg[PGCUR] === D && !Object.keys(PGINF).length && !Object.keys(PGQ).length && (!PGREGR || Date.now() - PGREGR.at > 60000)){ PGREGR = null; pgRegLoad(D); } }).catch(function(){});
   } else {
     try { R = await fetchAll(); }
     catch(e){ if(isOut(e)) return; b = $('pgReg1'); if(b && PGREG === key) b.innerHTML = '<div class="empty">' + esc(e.message || 'Could not open the register.') + ' <a href="#" onclick="pgRegLoad(CACHE.pg[PGCUR]);return false">Try again</a></div>'; return; }
@@ -5416,7 +5470,7 @@ async function pgRegLoad(D){
     var marks = c.hist || {}, ses = c.sessions || [];
     (c.groups || []).forEach(function(gn){ (d.rosters && d.rosters[gn] || []).forEach(function(st){
       var id = st.bsuId || ('k:' + st.key), o = S[id];
-      if(!o){ o = S[id] = { name: st.name, id: st.bsuId || '', g: grpLabel([gn]), gs: pgGrpSort(grpLabel([gn])), tutor: T[ti].g.tutor || '', m: [], p: 0, l: 0, a: 0, pcts: [] }; order.push(id); }
+      if(!o){ o = S[id] = { name: st.name, reg: st.reg || '', acc: st.acc || '', id: st.bsuId || '', g: grpLabel([gn]), gs: pgGrpSort(grpLabel([gn])), tutor: T[ti].g.tutor || '', m: [], p: 0, l: 0, a: 0, pcts: [] }; order.push(id); }
       var h = String(marks[st.key] || ''); ses.forEach(function(se, k){ var ch = h.charAt(k); if(se.status === 'Cancelled') return;
         var mi = PGMK.length; PGMK.push({ d: d, c: c, ti: ti, k: st.key, gn: gn, j: k, sid: se.id, run: se.status === 'Running' });   // 7 Dec: each mark can be changed from here
         if(!/[PLAE]/.test(ch)){ o.m.push([String(se.date || ''), '-', mi]); return; }
@@ -5436,23 +5490,23 @@ async function pgRegLoad(D){
   b.innerHTML = '<div class="rh15"><button type="button" class="back" id="pgRegBack">← All modules</button><button type="button" class="back" id="pgRegPdf" style="margin-left:auto;order:3">⬇ PDF of this register</button><div><h3>' + esc(x.module) + '</h3><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : x.year === 9 ? 'Other' : 'Year ' + x.year) + ' · ' + L.length + ' students · ' + avg(L) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p></div></div>' +
     '<div class="gt15"><button type="button" data-gf="" class="' + (PGREGF ? '' : 'on') + '"><b>All</b><small>' + L.length + ' students · ' + avg(L) + '</small></button>' + G.map(function(g){ var A = L.filter(function(o){ return o.g === g; });
       return '<button type="button" data-gf="' + esc(g) + '" class="' + (/weekend/i.test(g) ? 'we ' : '') + (PGREGF === g ? 'on' : '') + '"><b>' + esc(g) + '</b><small>' + A.length + ' · ' + avg(A) + ' · ' + esc(tutOf(g)) + '</small></button>'; }).join('') + '</div>' +
-    (PGREGF ? '<div class="inf12" style="margin:0 0 8px">To correct a mark of this group, <a href="#" id="pgRegEd">open ' + esc(tutOf(PGREGF)) + '\'s register for ' + esc(PGREGF) + ' ›</a></div>' : '') +
+    pgEditBar() +
     (function(){                                                    // 7 Dec 2026 (Saqib): a real register: one column per class date
       var DT = []; V.forEach(function(o){ o.m.forEach(function(q){ if(DT.indexOf(q[0]) < 0) DT.push(q[0]); }); }); DT.sort();
       var dl = function(d){ var t = new Date(d + 'T00:00:00'); return isNaN(t) ? esc(d) : '<b>' + t.getDate() + ' ' + t.toLocaleString('en-GB', { month: 'short' }) + '</b><small>' + t.toLocaleString('en-GB', { weekday: 'short' }) + '</small>'; };
-      return '<div class="rgw15"><table class="tbl rg15"><tr><th class="s1">#</th><th class="s2">Student</th><th>BSU ID</th><th>Group</th>' + DT.map(function(d){ return '<th class="dt15">' + dl(d) + '</th>'; }).join('') + '<th>P</th><th>L</th><th>A</th><th>Attendance</th></tr>' + V.map(function(o, i){
+      return '<div class="rgw15"><table class="tbl rg15 fx16"><tr><th class="s1">#</th><th class="s2">Student</th><th class="s3">BSU ID</th><th class="s4">Group</th><th class="s5">Accounts</th>' + DT.map(function(d){ return '<th class="dt15' + (d === PGSEL ? ' sel' : '') + '" data-dsel="' + esc(d) + '" title="' + (d === PGSEL ? 'Changing this date' : 'Click to change the marks of this date') + '">' + dl(d) + '</th>'; }).join('') + '<th class="fl15"></th><th class="e1">P</th><th class="e2">L</th><th class="e3">A</th><th class="e4">Attendance</th></tr>' + V.map(function(o, i){
         var by = {}; o.m.forEach(function(q){ (by[q[0]] = by[q[0]] || []).push([q[1], q[2]]); });
-        return '<tr><td class="s1">' + (i + 1) + '</td><td class="s2">' + (o.id ? '<a href="#" class="rl15" data-rec="' + esc(o.id) + '">' + esc(o.name) + '</a>' : '<b>' + esc(o.name) + '</b>') + '</td><td>' + esc(o.id || '–') + '</td><td>' + esc(o.g).replace(' · Group ', ' G') + '</td>' +
-          DT.map(function(d){ return '<td class="mk15">' + (by[d] || []).map(function(c){ return '<i class="' + (c[0] === '-' ? 'N' : c[0]) + '" data-mk="' + c[1] + '" title="Click to change">' + (c[0] === '-' ? '·' : c[0]) + '</i>'; }).join('') + '</td>'; }).join('') +
-          '<td>' + o.p + '</td><td>' + o.l + '</td><td>' + o.a + '</td><td>' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table></div>';
+        return '<tr><td class="s1">' + (i + 1) + '</td><td class="s2">' + (o.id ? '<a href="#" class="rl15" data-rec="' + esc(o.id) + '">' + esc(o.name) + '</a>' : '<b>' + esc(o.name) + '</b>') + '</td><td class="s3">' + esc(o.id || '–') + '</td><td class="s4">' + esc(o.g).replace(' · Group ', ' G') + '</td><td class="s5">' + pgAccH(o) + '</td>' +
+          DT.map(function(d){ var on = d === PGSEL; return '<td class="mk15' + (on ? ' sel' : '') + '">' + (by[d] || []).map(function(c){ return '<i class="' + (c[0] === '-' ? 'N' : c[0]) + (PGSAV[c[1]] ? ' sv' : '') + '"' + (on ? ' data-mk="' + c[1] + '" title="Click: Present → Absent → Late"' : '') + '>' + (c[0] === '-' ? '·' : c[0]) + '</i>'; }).join('') + '</td>'; }).join('') +
+          '<td class="fl15"></td><td class="e1">' + o.p + '</td><td class="e2">' + o.l + '</td><td class="e3">' + o.a + '</td><td class="e4">' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table></div>';
     })();
   var sx2 = b.querySelector('.rgw15'); if(sx2 && sl) sx2.scrollLeft = sl;
-  $('pgRegBack').onclick = function(){ PGREG = ''; drawProg(); };
+  $('pgRegBack').onclick = function(){ PGREG = ''; PGSEL = ''; drawProg(); };
   b.querySelectorAll('[data-rec]').forEach(function(q){ q.onclick = function(e){ e.preventDefault(); openRec(q.dataset.rec); }; });
   b.querySelectorAll('[data-mk]').forEach(function(q){ q.onclick = function(){ pgMarkEdit(D, +q.dataset.mk, T); }; });
   $('pgRegPdf').onclick = function(){                                   // 7 Dec 2026: the whole module register as a PDF (print → Save as PDF)
     var t = b.querySelector('table.rg15'); if(!t) return;
-    var tb = t.cloneNode(true); tb.querySelectorAll('i.N').forEach(function(z){ z.remove(); }); tb.querySelectorAll('a').forEach(function(a){ var s2 = document.createElement('b'); s2.textContent = a.textContent; a.replaceWith(s2); });
+    var tb = t.cloneNode(true); tb.querySelectorAll('i.N').forEach(function(z){ z.remove(); }); tb.querySelectorAll('.s5,.fl15').forEach(function(z){ z.remove(); });   // 13 Dec: no finance status on the printout tb.querySelectorAll('a').forEach(function(a){ var s2 = document.createElement('b'); s2.textContent = a.textContent; a.replaceWith(s2); });
     var head = '<h1>' + esc(x.module) + '</h1><p>' + esc(D.name) + ' · ' + (x.year === 0 ? 'Foundation' : 'Year ' + x.year) + ' · ' + (PGREGF ? esc(PGREGF) + ' · ' : 'All groups · ') + V.length + ' students · ' + avg(V) + ' attendance · ' + x.tutors.map(esc).join(', ') + '</p><p class="k">P present · L late · A absent · E excused · blank: no class for that group that day · printed ' + new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</p>';
     var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(x.module) + ' register</title><style>@page{size:A4 landscape;margin:10mm}body{font:10px Arial,sans-serif;color:#0f172a}h1{font-size:16px;margin:0}p{margin:2px 0 6px;color:#334155}p.k{font-size:9px;color:#64748b}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:2px 3px;text-align:center;white-space:nowrap}th{background:#e2e8f0;color:#0f172a;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{font-size:9.5px}th small{display:block;font-weight:400}td:nth-child(2),td:nth-child(4),th:nth-child(2){text-align:left}i{font-style:normal;font-weight:700}i.P{color:#15803d}i.A{color:#b91c1c}i.L,i.E{color:#b45309}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body>' + head + tb.outerHTML.replace('<tbody><tr>', '<thead><tr>').replace('</th></tr>', '</th></tr></thead><tbody>') + '</body></html>';
     var old = $('regFrame'); if(old) old.remove();
@@ -5461,9 +5515,9 @@ async function pgRegLoad(D){
     toast('Opening the print window: choose “Save as PDF”.');
     setTimeout(function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ toast('Could not open the print window: ' + (e.message || e), true); } }, 300);
   };
-  b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; pgRegLoad(D); }; });
-  var ed = $('pgRegEd'); if(ed) ed.onclick = function(e){ e.preventDefault(); var tu = tutOf(PGREGF), r = T.filter(function(q){ return q.g.tutor === tu; })[0] || T[0];
-    regOpen(D.name, x.module, r.g); };
+  b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; pgRegLoad(D); }; });   // the chosen date stays while switching groups
+  b.querySelectorAll('[data-dsel]').forEach(function(q){ q.onclick = function(){ PGSEL = PGSEL === q.dataset.dsel ? '' : q.dataset.dsel; pgRegLoad(D); }; });
+  var dn = $('pgSelDone'); if(dn) dn.onclick = function(){ PGSEL = ''; pgRegLoad(D); };
 }
 // Weekly timetable, Monday to Sunday, from the timetable sheet
 function pgTimeMin(t){ var m = String(t || '').match(/(\d{1,2})[:.](\d{2})/); if(!m) return 9999; var hh = +m[1]; if(hh < 8) hh += 12; return hh * 60 + (+m[2]); }
@@ -5794,6 +5848,97 @@ setTimeout(function(){ try { loadNotices(); } catch(_){} apiFetch({action:'getNo
 setTimeout(function(){ try { loadAcadCalendar(); } catch(_){} }, 1700);
 setTimeout(function(){ try { loadTutorUCal(); } catch(_){} }, 2200);
 // 12 Dec 2026: Essential Policies removed (everything is in Important Documents)
+</script>
+
+<script>
+// 12 Dec 2026 (Saqib): Modules & assessments as ONE ROW PER ASSESSMENT, sorted by status (ready first), then due date.
+// Clicking a status gives the same choices as the tutor; rows with marks released can be ticked for Publish results.
+var ARK = { r: 0, md: 1, m: 2, p: 3, dn: 4, dl: 5 }, PGASM = [], PGPICK = {}, PGPICKP = '';
+pgModules = function(D){
+  if(PGPICKP !== D.name){ PGPICK = {}; PGPICKP = D.name; } document.querySelectorAll('.sm16').forEach(function(z){ z.remove(); });
+  if(!D.modules.length) return '<div class="empty">No modules found for this programme.</div>';
+  if(!D.modules.some(function(m){ return m.regs && m.regs.length && m.regs[0].cls; })) return '<div class="empty">Please press ↻ Refresh to load the modules.</div>';
+  var L = pgModGroups(D), R = [];
+  L.forEach(function(x){ var seen = {}; x.regs.forEach(function(r){ (r.g.asm || []).forEach(function(a){ if(a.status === 'Withdrawn') return; var k = a.sa + '|' + a.title; if(seen[k]) return; seen[k] = 1;
+    R.push({ x: x, g: r.g, a: a, M: mstOf(a.mstNow) }); }); }); });
+  R.sort(function(p, q){ return (ARK[p.M.k] - ARK[q.M.k]) || (String(p.a.deadline || '9') < String(q.a.deadline || '9') ? -1 : String(p.a.deadline || '9') > String(q.a.deadline || '9') ? 1 : 0) || (p.x.year - q.x.year) || (p.x.module < q.x.module ? -1 : 1) || String(p.a.sa).localeCompare(String(q.a.sa)); });
+  PGASM = R; var nRel = R.filter(function(o){ return o.M.k === 'r'; }).length, nPick = Object.keys(PGPICK).filter(function(k){ return PGPICK[k]; }).length;
+  return '<div id="pgMods"><div class="pb16"><b id="pgPickN">' + nPick + ' selected</b><span class="cx-s">' + nRel + ' with marks released</span><span class="sp"></span>' +
+    '<button type="button" class="btn-o" id="pgPickAll"' + (nRel ? '' : ' disabled') + '>Select all with marks released</button><button type="button" class="btn" id="pgPublish"' + (nPick ? '' : ' disabled') + '>Publish results' + (nPick ? ' (' + nPick + ')' : '') + '</button></div>' +
+    '<table class="tbl ar16"><tr><th style="width:34px" data-nosort="1"></th><th style="width:70px">Year</th><th>Module</th><th>Tutor</th><th style="width:56px">SA</th><th>Assessment</th><th style="width:70px">Weight</th><th style="width:96px">Due</th><th style="width:250px">Status</th></tr>' +
+    R.map(function(o, i){ var k = o.x.year + '|' + o.x.module + '|' + o.a.sa, rel = o.M.k === 'r';
+      return '<tr><td><input type="checkbox" data-pick="' + esc(k) + '"' + (rel ? '' : ' disabled title="Only assessments with marks released can be published"') + (PGPICK[k] ? ' checked' : '') + '></td><td>' + (o.x.year === 0 ? 'F' : 'Y' + o.x.year) + '</td><td><b>' + esc(o.x.module) + '</b></td><td>' + esc(o.g.tutor || '–') + '</td><td class="sa">' + esc(o.a.sa) + '</td><td>' + esc(o.a.title) + '</td><td>' + o.a.weight + '%</td><td data-v="' + esc(o.a.deadline || '9999') + '">' + (o.a.deadline ? fmtD(o.a.deadline) : '<span class="cx-s">not set</span>') + '</td>' +
+        '<td data-v="' + ARK[o.M.k] + '"><button type="button" class="stb ' + o.M.k + '" data-stm="' + i + '">' + esc(o.M.name) + '</button></td></tr>'; }).join('') + '</table></div>';
+};
+document.addEventListener('click', function(e){
+  var old = document.querySelector('.sm16'); if(old && !e.target.closest('.sm16')){ old.remove(); if(e.target.closest('[data-stm]') && old.dataset.i === e.target.closest('[data-stm]').dataset.stm) return; }
+  var b = e.target.closest('#pgMods [data-stm]'); if(b){ var o = PGASM[+b.dataset.stm]; if(!o) return;
+    var m = document.createElement('div'); m.className = 'sm16'; m.dataset.i = b.dataset.stm; m.dataset.key = o.g.t + '|' + o.g.runId + '|' + o.a.sa;
+    m.innerHTML = '<div class="h">' + esc(o.x.module) + ' · ' + esc(o.a.sa) + ' · ' + esc(o.g.tutor || '') + '</div><div data-sma="dl">Change the deadline</div><div data-sma="auto" class="' + (o.M.auto ? 'cur' : '') + '">By the deadline (Due later · Due now · Pending)</div>' +
+      MSTS.filter(function(s){ return !s.auto && s.k !== 'r'; }).map(function(s){ return '<div data-sma="' + esc(s.name) + '" class="' + (o.M.name === s.name ? 'cur' : '') + '">' + esc(s.name) + '</div>'; }).join('') +
+      '<div data-sma="up">Upload assessment marks (opens the Tutor Portal as ' + esc(o.g.tutor || 'the tutor') + ')</div>';
+    var r = b.getBoundingClientRect(); m.style.left = (window.scrollX + r.right - 300) + 'px'; m.style.top = (window.scrollY + r.bottom + 4) + 'px'; document.body.appendChild(m); return; }
+  var it = e.target.closest('.sm16 [data-sma]'); if(it){ var kk = it.parentNode.dataset.key, o2 = PGASM.filter(function(q){ return q.g.t + '|' + q.g.runId + '|' + q.a.sa === kk; })[0]; it.parentNode.remove(); if(o2) pgAsmAct(o2, it.dataset.sma); return; }
+  var pk = e.target.closest('#pgMods [data-pick]'); if(pk){ PGPICK[pk.dataset.pick] = pk.checked; pgPickTell(); return; }
+  if(e.target.closest('#pgPickAll')){ PGASM.forEach(function(o){ if(o.M.k === 'r') PGPICK[o.x.year + '|' + o.x.module + '|' + o.a.sa] = true; }); document.querySelectorAll('#pgMods [data-pick]:not([disabled])').forEach(function(c){ c.checked = true; }); pgPickTell(); return; }
+  if(e.target.closest('#pgPublish')){ pgPublishShow(); return; }
+  if(e.target.closest('[data-prc]')){ var ov = document.querySelector('.pr16'); if(ov) ov.remove(); return; }
+});
+// 13 Dec 2026: the status menu acts on the tutor's behalf (Admin Portal routes admAsmStatus / admAsmDeadline: the tutor's own rules; CHANGE_LOG names you)
+function pgMstAuto(dl){ var t = String(dl || '').match(/^\d{4}-\d{2}-\d{2}/) ? new Date(dl + 'T23:59:00') : null; if(!t) return 'Due later'; var d = (t - Date.now()) / 86400000; return d < 0 ? 'Pending' : d <= 7 ? 'Due now' : 'Due later'; }
+function pgAsmAct(o, act){
+  var n = parseInt(String(o.a.sa).replace(/\D/g, ''), 10), base = { t: o.g.t, runId: o.g.runId, sa: n }, who = o.g.tutor || 'the tutor';
+  var done = function(msg){ toast('✓ ' + o.x.module + ' · ' + o.a.sa + ': ' + msg + ' (for ' + who + ')'); if(PGCUR && CACHE.pg[PGCUR]) drawProg(); };
+  var fail = function(x){ if(!isOut(x)) toast(x.message || 'Could not save. Please try again.', true); };
+  if(act === 'up' || act === 'sn'){ try { window.open('CCTutor.html#as=' + encodeURIComponent(o.g.t), '_blank'); } catch(e){} toast('The Tutor Portal opens as ' + who + '. Open ' + o.x.module + ' › ' + o.a.sa + ' there to ' + (act === 'up' ? 'upload the marks.' : 'send the notice.')); return; }
+  if(act === 'dl'){ pgAsk('New deadline · ' + o.x.module + ' · ' + o.a.sa, '<input type="date" id="pgDlIn" value="' + esc(String(o.a.deadline || '').slice(0, 10)) + '" style="padding:8px;border:1.5px solid #cbd5e1;font:inherit">', function(close){
+      var v = $('pgDlIn').value; if(!v){ toast('Please choose a date.', true); return; }
+      apiPost('admAsmDeadline', Object.assign({ deadline: v }, base)).then(function(){ o.a.deadline = v; if(!o.a.mst) o.a.mstNow = pgMstAuto(v); close(); done('deadline ' + fmtD(v)); }).catch(fail); }); return; }
+  var st = act === 'auto' ? '' : act; if(st === (o.a.mst || '')) return;
+  apiPost('admAsmStatus', Object.assign({ st: st }, base)).then(function(){ o.a.mst = st; o.a.mstNow = st || pgMstAuto(o.a.deadline); done(st || 'by the deadline again'); }).catch(fail);
+}
+function pgAsk(title, body, onOk){
+  var ov = document.createElement('div'); ov.className = 'pr16'; ov.innerHTML = '<div class="bx" style="max-width:460px"><div class="hd">' + esc(title) + '</div><div class="bd">' + body + '</div><div class="ft"><button type="button" class="btn-o" data-prc="1">Cancel</button><button type="button" class="btn" id="pgAskOk">Save</button></div></div>';
+  document.body.appendChild(ov); $('pgAskOk').onclick = function(){ onOk(function(){ ov.remove(); }); };
+}
+function pgPickTell(){ var n = Object.keys(PGPICK).filter(function(k){ return PGPICK[k]; }).length, a = $('pgPickN'), p = $('pgPublish'); if(a) a.textContent = n + ' selected'; if(p){ p.disabled = !n; p.textContent = 'Publish results' + (n ? ' (' + n + ')' : ''); } }
+function pgPublishShow(){
+  var S = PGASM.filter(function(o){ return PGPICK[o.x.year + '|' + o.x.module + '|' + o.a.sa]; }); if(!S.length) return;
+  var D = CACHE.pg[PGCUR], st = (D.students || [])[0] || ['000000', 'STUDENT NAME'], mods = {};
+  PGASM.forEach(function(o){ (mods[o.x.module] = mods[o.x.module] || []).push(o); });
+  var sel = function(o){ return !!PGPICK[o.x.year + '|' + o.x.module + '|' + o.a.sa]; };
+  var rows = Object.keys(mods).filter(function(m){ return mods[m].some(sel); }).map(function(m){ return mods[m].sort(function(a, b){ return String(a.a.sa).localeCompare(String(b.a.sa)); }).map(function(o){
+    return '<tr><td>' + esc(m) + '</td><td>' + esc(o.a.sa) + ' · ' + esc(o.a.title) + '</td><td>' + o.a.weight + '%</td><td>' + (sel(o) ? '<b>[mark] / 100</b>' : o.a.deadline ? 'Due ' + fmtD(o.a.deadline) : 'Due date to follow') + '</td></tr>'; }).join(''); }).join('');
+  var n = 0; S.forEach(function(o){ n += o.x.n || 0; });
+  var ov = document.createElement('div'); ov.className = 'pr16';
+  ov.innerHTML = '<div class="bx"><div class="hd">Publish results · ' + S.length + ' assessment' + (S.length === 1 ? '' : 's') + '</div><div class="bd">' +
+    '<table><tr><th>Module</th><th>Assessment</th><th>Tutor</th><th>Students</th></tr>' + S.map(function(o){ return '<tr><td>' + esc(o.x.module) + '</td><td>' + esc(o.a.sa) + ' · ' + esc(o.a.title) + ' (' + o.a.weight + '%)</td><td>' + esc(o.g.tutor || '') + '</td><td>' + (o.x.n || 0) + '</td></tr>'; }).join('') + '</table>' +
+    '<p style="margin:0 0 8px;font-size:13px">Each student of these modules receives <b>one email</b> with their marks for the selected assessments and the due dates of the others. The parent or guardian is copied <b>only where consent is recorded</b>.</p>' +
+    '<div class="em"><div class="hh">From: academics@bathspa.ae · To: [student email] · Cc: [parent email, only with consent]<br><b>Subject: Your results are available · ' + esc(D.name) + '</b></div>' +
+    '<p style="margin:0 0 8px">Dear ' + esc(st[1]) + ' (' + esc(st[0]) + '),</p><p style="margin:0 0 8px">The marks below are now available. The other assessments of these modules are listed with their due dates.</p>' +
+    '<table><tr><th>Module</th><th>Assessment</th><th>Weight</th><th>Mark / due date</th></tr>' + rows + '</table>' +
+    '<p style="margin:0;font-size:12px;color:#475569">Each assessment must be passed individually (40 for undergraduate, 50 for postgraduate). If you have a question about a mark, please see your Programme Leader in person.</p></div>' +
+    '</div><div class="ft"><button type="button" class="btn-o" data-prc="1">Cancel</button><button type="button" class="btn" disabled title="Comes in the next build">Publish results (next build)</button></div></div>';
+  document.body.appendChild(ov);
+}
+// 12 Dec 2026 (Saqib): any table.tbl sorts by clicking a heading (numbers as numbers, dates as dates); click again to reverse
+document.addEventListener('mouseover', function(e){ var t = e.target.closest('table.tbl'); if(!t || t.dataset.so16) return; t.dataset.so16 = 1; if(t.classList.contains('rg15') || t.id === 'aSyn'){ t.dataset.nosort = 1; return; }   // the register redraws on every change; the accounts summary is grouped
+  var hr = t.rows[0]; if(!hr) return; Array.prototype.forEach.call(hr.cells, function(th){ if(th.tagName === 'TH' && !th.dataset.nosort && !th.classList.contains('dt15') && !th.classList.contains('fl15') && th.textContent.trim()) th.classList.add('so16'); }); });
+document.addEventListener('click', function(e){
+  var th = e.target.closest('table.tbl th.so16'); if(!th) return; e.stopPropagation();
+  var t = th.closest('table'), ci = th.cellIndex, up = !th.classList.contains('up'); if(t.dataset.nosort) return;
+  t.querySelectorAll('th.so16').forEach(function(x){ x.classList.remove('up', 'dn'); }); th.classList.add(up ? 'up' : 'dn');
+  var first = t.rows[1], par = first ? first.parentNode : null; if(!par) return;
+  var rows = Array.prototype.slice.call(t.rows, 1).filter(function(r){ return r.parentNode === par && !r.classList.contains('tot') && r.cells.length > ci; }), tail = Array.prototype.slice.call(par.children).filter(function(r){ return r.classList.contains('tot'); });
+  var MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  var val = function(r){ var c = r.cells[ci]; if(!c) return null; var v = String(c.dataset.v != null ? c.dataset.v : c.textContent).trim(); if(/^[\s\-–]*$/.test(v)) return null;
+    if(/^\d{4}-\d{2}-\d{2}/.test(v)) return [0, v.slice(0, 10)];
+    var dm = v.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*(?:\s+(\d{4}))?$/); if(dm && MO[dm[2].toLowerCase()]) return [0, (dm[3] || '0000') + '-' + ('0' + MO[dm[2].toLowerCase()]).slice(-2) + '-' + ('0' + dm[1]).slice(-2)];
+    if(/^(AED\s*)?-?[\d,.]+\s*%?(\s*·.*)?$/i.test(v)){ var nm = v.replace(/^AED\s*/i, '').replace(/,/g, '').match(/^-?\d+(\.\d+)?/); if(nm) return [1, parseFloat(nm[0])]; }
+    return [2, v.toLowerCase()]; };
+  rows.sort(function(a, b){ var x = val(a), y = val(b); if(x === null && y === null) return 0; if(x === null) return 1; if(y === null) return -1; if(x[0] !== y[0]) return (x[0] - y[0]) * (up ? 1 : -1); return (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) * (up ? 1 : -1); }).forEach(function(r){ par.appendChild(r); });
+  tail.forEach(function(r){ par.appendChild(r); });
+}, true);
 </script>
 </body>
 </html>

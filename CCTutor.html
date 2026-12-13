@@ -1310,6 +1310,8 @@ var KEEP = false, KEEP_MS = 30 * 24 * 60 * 60 * 1000;
   if(!s || !s.pass || !s.email || (s.exp && Date.now() > s.exp)){ try { localStorage.removeItem('tp_keep'); } catch(e){} try { Object.keys(sessionStorage).forEach(function(k){ if(/^tp_/.test(k)) sessionStorage.removeItem(k); }); } catch(e){} window.location.replace('tutor.html'); return; }
   PASS = String(s.pass); PID = PASS.slice(0, 16); OFF = Number(s.off) || 0; ME = s.email; KEEP = !!s.keep;
   try { AS = sessionStorage.getItem('tp_as') || ''; } catch(e){}
+  // 13 Dec 2026: opened from the Admin Portal (Programmes › Modules & assessments) as a tutor; CampusCore still checks that you are an admin
+  try { var hm = String(location.hash || '').match(/^#as=([^&]+)/); if(hm){ var ae = decodeURIComponent(hm[1]).toLowerCase(); if(/^[a-z0-9._%+-]+@bathspa\.ae$/.test(ae)){ AS = ae; sessionStorage.setItem('tp_as', AS); } history.replaceState(null, '', location.pathname); } } catch(e){}
   var last = Date.now(), lastKeep = 0, IDLE = KEEP ? KEEP_MS : IDLE_MS;
   ['click','keydown','mousemove','scroll','touchstart'].forEach(function(ev){ document.addEventListener(ev, function(){ last = Date.now(); var c = readSess(); if(c){ c.exp = Date.now() + IDLE; try { sessionStorage.setItem(SKEY, JSON.stringify(c)); if(KEEP && Date.now() - lastKeep > 10 * 60 * 1000 && localStorage.getItem('tp_keep')){ lastKeep = Date.now(); localStorage.setItem('tp_keep', JSON.stringify(c)); } } catch(e){} } }, { passive: true }); });
   // signed out in another tab of this computer: this tab signs out too
