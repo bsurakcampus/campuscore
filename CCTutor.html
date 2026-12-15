@@ -1633,25 +1633,36 @@ function cal13(c, y, m){
     h += '<button type="button" data-d="' + iso + '" class="' + (iso === c.dataset.sel ? 'sel ' : '') + (iso === today ? 'td ' : '') + (wk === 0 || wk === 6 ? 'we' : '') + '">' + d + '</button>'; }
   c.innerHTML = h + '</div>';
 }
-function save13(X, action, body, ok){
-  X.row.classList.add('busy');
-  apiPost(action, Object.assign({ runId: X.r.runId, sa: X.n }, body))
-    .then(function(){ cDrop(cKey('r', X.r.runId)); toast(ok); loadBoot(true); })
-    .catch(function(e){ X.row.classList.remove('busy'); if(!isOut(e)) toast(e.message || 'Could not save. Please try again.', true); });
+// 15 Dec 2026 (Saqib): deadlines and statuses show at once and save in the background, one after another per assessment.
+// If a save fails, the old value comes back with a message. Leaving or refreshing the page while saving asks first.
+var S13Q = {}, S13N = 0, S13V = {};
+function save13(X, action, body, ok, apply){
+  var a = X.a, old = { deadline: a.deadline, mst: a.mst, mstNow: a.mstNow }, key = X.r.runId + '|' + X.n, ver = (S13V[key] || 0) + 1; S13V[key] = ver;
+  if(apply){ apply(a); drawDashQuiet(); }
+  S13N++; s13Tell();
+  var run = function(){ return apiPost(action, Object.assign({ runId: X.r.runId, sa: X.n }, body))
+    .then(function(){ cDrop(cKey('r', X.r.runId)); toast(ok); })
+    .catch(function(e){ if(S13V[key] === ver){ a.deadline = old.deadline; a.mst = old.mst; a.mstNow = old.mstNow; drawDashQuiet(); } if(!isOut(e)) toast((e && e.message) || 'Could not save. Please try again.', true); })
+    .then(function(){ S13N--; s13Tell(); if(!S13N) s13Sync(); }); };
+  S13Q[key] = (S13Q[key] || Promise.resolve()).then(run, run);
 }
+// the dashboard is re-read from CampusCore once everything is saved, but never while a calendar or status list is open
+function s13Sync(){ if(S13N) return; if(document.querySelector('.cal13, .ar13 .sx ul')){ setTimeout(s13Sync, 3000); return; } loadBoot(true); }
+function s13Tell(){ var e = $('s13Saving'); if(!e){ e = document.createElement('div'); e.id = 's13Saving'; e.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:70;background:#0f172a;color:#fff;font:600 12.5px var(--sans,system-ui);padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.25)'; document.body.appendChild(e); }
+  e.hidden = !S13N; e.textContent = 'Saving ' + S13N + ' change' + (S13N === 1 ? '' : 's') + '… please keep this page open'; }
+window.addEventListener('beforeunload', function(e){ if(S13N > 0){ e.preventDefault(); e.returnValue = ''; return ''; } });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close13(); });
 document.addEventListener('click', function(e){ if(!e.target.closest('.ar13 .sx, .cal13, .ar13 .dd')) close13(); });
 $('dashWrap').addEventListener('click', function(e){
   if(!e.target.closest('.ar13')) return;
   var cd = e.target.closest('.cal13 [data-d]');
   if(cd){ e.stopPropagation(); var X = as13(cd), iso = cd.dataset.d; close13(); if(!X || iso === X.a.deadline) return;
-    var b = X.row.querySelector('.dd b'); b.className = ''; b.textContent = d13(iso).getDate() + ' ' + MON13[d13(iso).getMonth()] + ' · ' + WD13[d13(iso).getDay()];
-    save13(X, 'tutAsmDeadline', { deadline: iso }, '✓ ' + X.r.module + ' · SA' + X.n + ': deadline ' + dShort13(iso)); return; }
+    save13(X, 'tutAsmDeadline', { deadline: iso }, '✓ Saved · ' + X.r.module + ' · SA' + X.n + ': deadline ' + dShort13(iso), function(a){ a.deadline = iso; if(!a.mst && a.mstNow !== MST13.r) a.mstNow = auto13(a)[1]; }); return; }
   var nv = e.target.closest('.cal13 [data-nav]'); if(nv){ e.stopPropagation(); var c = nv.closest('.cal13'); cal13(c, +c.dataset.y, +c.dataset.m + (+nv.dataset.nav)); return; }
   if(e.target.closest('.cal13')){ e.stopPropagation(); return; }
   var li = e.target.closest('.ar13 .sx li[data-st]');
   if(li){ e.stopPropagation(); var Y = as13(li), stv = li.dataset.st; close13(); if(!Y || li.classList.contains('on')) return;
-    save13(Y, 'tutAssessStatus', { st: stv }, '✓ ' + Y.r.module + ' · SA' + Y.n + ': ' + (stv || (Y.a.marked ? MST13.r : 'by the deadline'))); return; }
+    save13(Y, 'tutAssessStatus', { st: stv }, '✓ Saved · ' + Y.r.module + ' · SA' + Y.n + ': ' + (stv || (Y.a.marked ? MST13.r : 'by the deadline')), function(a){ a.mst = stv; a.mstNow = stv || (a.marked ? MST13.r : auto13(a)[1]); }); return; }
   var dd = e.target.closest('.ar13 .dd');
   if(dd){ e.stopPropagation(); var had = dd.querySelector('.cal13'); close13(); if(had || dd.classList.contains('ro')) return;
     var Z = as13(dd), base = d13(Z && Z.a.deadline) || d13(BOOT.today) || new Date(), c2 = document.createElement('div');
@@ -2034,14 +2045,14 @@ $('asmMain').addEventListener('click', function(e){
   $('ntTitle').textContent = 'Send the ' + ASM_NL[k][0] + '?';
   $('ntSub').textContent = ASM.module + ' · SA' + ASM.sa + ' · ' + ASM.title;
   $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied:</p><ol class="ntl15">' + list.map(function(r){ return '<li><small>' + esc(r.bsuId || r.id || '') + '</small> ' + esc(r.name) + '</li>'; }).join('') + '</ol><p>' + esc(ASM_NL[k][1]) + '</p>' +
-    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>' + esc(sndFromNow()) + '</b>, so replies come there.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
-  $('ntCpBox').innerHTML = ASM.mode === 'on' && BOOT.me.sender && BOOT.me.sender.url ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
+    (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.viaSender && BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>' + esc(sndFromNow()) + '</b>, so replies come there.</p>' : '<p>Sent from <b>academics@bathspa.ae</b> with your name; replies come to you. If today\'s email allowance runs out, the rest go by themselves the next morning.</p>'));
+  $('ntCpBox').innerHTML = ASM.mode === 'on' ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
   $('ntErr').textContent = ''; $('ntGo').disabled = false; $('ntGo').textContent = 'Send to ' + list.length; $('ntOv').hidden = false;
 });
 $('ntNo').onclick = function(){ $('ntOv').hidden = true; };
 $('ntGo').onclick = function(){
-  var S = (BOOT && BOOT.me.sender) || {}, viaS = ASM.mode === 'on' && !!S.url;
-  if(ASM.mode === 'on' && AS){ $('ntErr').textContent = 'Notices are sent by the tutor from their own portal and email account.'; return; }
+  var S = (BOOT && BOOT.me.sender) || {}, viaS = ASM.mode === 'on' && !!S.url && !!BOOT.me.viaSender;   // 15 Dec 2026: academics@ unless the Sender is switched on
+  if(ASM.mode === 'on' && AS && viaS){ $('ntErr').textContent = 'Notices are sent by the tutor from their own portal and email account.'; return; }
   var b = this; b.disabled = true; b.textContent = viaS ? 'Preparing…' : 'Sending…'; $('ntErr').textContent = '';
   var hid = viaS && S0ok() && !(function(){ try { return localStorage.getItem('cc_snd_noframe') === '1'; } catch(e){ return false; } })();   // 12 Dec: not where it failed before                                                       // 11 Dec 2026: allowed before: the Sender runs hidden inside CampusCore, no window
   var w = viaS && !hid ? sndWin() : null;                                         // first time: a small window for Google's one Allow (opened now so the browser does not block it)
@@ -2055,7 +2066,7 @@ $('ntGo').onclick = function(){
         if(NK === 'closed') loadBoot(true); asmLoad(); return;
       }
       sndDone();
-      toast('✓ ' + ASM_NL[NK][0] + ': ' + (d.test ? 'TEST · ' + d.sent + ' sample(s) to ' + d.testTo : d.sent + ' of ' + d.of + ' sent') + (d.noEmail.length ? ' · no email for ' + d.noEmail.join(', ') : '') + (d.failed.length ? ' · failed: ' + d.failed.join(', ') : ''));
+      toast('✓ ' + ASM_NL[NK][0] + ': ' + (d.test ? 'TEST · ' + d.sent + ' sample(s) to ' + d.testTo : d.sent + ' of ' + d.of + ' sent' + (d.queued ? ' now · ' + d.queued + ' more go by themselves when the daily email allowance allows (usually the next morning)' : '')) + (d.noEmail.length ? ' · no email for ' + d.noEmail.join(', ') : '') + (d.failed.length ? ' · failed: ' + d.failed.join(', ') : ''));
       if(NK === 'closed') loadBoot(true); asmLoad(); })
     .catch(function(x){ sndDone(); b.disabled = false; b.textContent = 'Try again'; if(!isOut(x)) $('ntErr').textContent = x.message || 'Could not send. Please try again.'; });
 };
