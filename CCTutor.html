@@ -529,6 +529,11 @@ table.mt{border-collapse:separate;border-spacing:0;font-size:12px}
 .nm-box textarea{width:100%;min-height:90px;border:1.5px solid var(--line2);border-radius:0;padding:10px;font:inherit;font-size:13px}
 .nm-old{border-left:3px solid #f59e0b;background:#fffbeb;border-radius:0;padding:7px 12px;font-size:12.5px;margin-bottom:8px}.nm-old small{display:block;color:var(--ink3);font-size:11px}
 .nm-row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+/* 15 Dec 2026 (Saqib): the notice box is wide, the names run across in columns, and Cancel / Send stay at the top right */
+.nm-box.nt15{width:min(1100px,100%);max-height:92vh;overflow:auto}
+.nt15h{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;position:sticky;top:-20px;background:#fff;padding:4px 0 8px;margin:-4px 0 6px;border-bottom:1px solid #e2e8f0;z-index:2}.nt15h .nm-row{margin-top:0;flex-wrap:nowrap}
+.ntl15{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:3px 16px;margin:6px 0 10px;padding:8px 10px 8px 34px;background:#f8fafc;border:1px solid #e2e8f0;max-height:46vh;overflow:auto;font-size:12.5px}
+.ntl15 small{font-family:var(--mono,monospace);color:#64748b;margin-right:4px}
 .nm-info{font-size:11.5px;color:var(--ink2);margin-top:8px;background:#f8fafc;border:1px solid var(--line);border-radius:0;padding:7px 10px}
 /* ARS */
 .ars-s{display:flex;gap:8px;margin-bottom:12px}.ars-s input{flex:1;border:1.5px solid var(--line2);border-radius:0;padding:9px 12px;font:inherit;font-size:14px}
@@ -1243,12 +1248,11 @@ body{overflow:hidden}
   <div class="err" id="upErr"></div>
   <div class="nm-row"><button class="btn-o" type="button" id="upCancel">Cancel · nothing saved</button><button class="btn-p" type="button" id="upSave">Save</button></div>
 </div></div>
-<div class="nm-ov" id="ntOv" hidden><div class="nm-box">
-  <h3 id="ntTitle">Send notice?</h3><div class="s" id="ntSub"></div>
+<div class="nm-ov" id="ntOv" hidden><div class="nm-box nt15">
+  <div class="nt15h"><div><h3 id="ntTitle">Send notice?</h3><div class="s" id="ntSub"></div></div><div class="nm-row"><button class="btn-o" type="button" id="ntNo">Cancel</button><button class="btn-p" type="button" id="ntGo">Send</button></div></div>
   <div id="ntBody" style="font-size:13px;line-height:1.55"></div>
   <div id="ntCpBox" style="margin-top:8px"></div>
   <div class="err" id="ntErr"></div>
-  <div class="nm-row"><button class="btn-o" type="button" id="ntNo">Cancel</button><button class="btn-p" type="button" id="ntGo">Send</button></div>
 </div></div>
 <div class="nm-ov" id="stOv" hidden><div class="nm-box af">
   <h3>Marking status</h3><div class="s" id="stS"></div>
@@ -2029,7 +2033,7 @@ $('asmMain').addEventListener('click', function(e){
   NK = k;
   $('ntTitle').textContent = 'Send the ' + ASM_NL[k][0] + '?';
   $('ntSub').textContent = ASM.module + ' · SA' + ASM.sa + ' · ' + ASM.title;
-  $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied: ' + list.map(function(r){ return esc(r.name); }).join(', ') + '.</p><p>' + esc(ASM_NL[k][1]) + '</p>' +
+  $('ntBody').innerHTML = '<p><b>' + list.length + ' student' + (list.length === 1 ? '' : 's') + '</b>, each with their parent copied:</p><ol class="ntl15">' + list.map(function(r){ return '<li><small>' + esc(r.bsuId || r.id || '') + '</small> ' + esc(r.name) + '</li>'; }).join('') + '</ol><p>' + esc(ASM_NL[k][1]) + '</p>' +
     (ASM.mode !== 'on' ? '<p style="color:#b91c1c;font-weight:700">TEST MODE: up to 3 samples go only to the test address. Nobody else gets anything.</p>' : (BOOT.me.sender && BOOT.me.sender.url ? '<p>Sent from <b>' + esc(sndFromNow()) + '</b>, so replies come there.</p>' : '<p>Replies come to you. Sent from CampusCore.</p>'));
   $('ntCpBox').innerHTML = ASM.mode === 'on' && BOOT.me.sender && BOOT.me.sender.url ? copyField('ntCp') : ''; copyWire('ntCp');   // 30 Nov 2026: one copy for colleagues
   $('ntErr').textContent = ''; $('ntGo').disabled = false; $('ntGo').textContent = 'Send to ' + list.length; $('ntOv').hidden = false;
