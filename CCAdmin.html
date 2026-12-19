@@ -2598,8 +2598,16 @@ $('arsOut').addEventListener('click', function(e){
   if(e.target.closest('#sNoteAdd')) openNote();
   if(e.target.closest('#sFolder')) recFolder();
 });
+// A record kept on this computer from before 19 Dec 2026 has no email notices and no UK registration: fetch them once and keep them.
+renderStudent = (function(orig){ return function(){
+  orig(); var R = SREC; if(!R || R.mails !== undefined || R._mf) return; R._mf = 1;
+  apiFetch({ action: 'tutStudent', q: R.id }).then(function(d){ R.mails = d.mails || { log: [] }; R.ukreg = d.ukreg || ''; delete R._mf;
+    try { cPut(cKey('r', 's' + R.id), R); if(PREP.on) prepPut('r:' + R.id, R); } catch(e){}
+    if(SREC === R){ var open = !$('calOv').hidden; renderStudent(); if(open) openCal(); } }).catch(function(){ });
+}; })(renderStudent);
 // ---- 19 Dec 2026 (v1.9.7): UK registration chip (Records column "Ultra Registration"): C confirmed, P pending, or the words Records holds
-function ukChip(v){ v = String(v || '').trim(); if(!v) return '';
+function ukChip(v){ if(v === undefined) return '<span title="Being read from Records" style="background:#1b2a4a;color:#c9d3e6;border:1px solid #33456b">UK Registration: …</span>';      // a copy kept from before: filled in a moment
+  v = String(v || '').trim(); if(!v) return '<span title="The Ultra Registration column in Records is empty for this student" style="background:#1b2a4a;color:#c9d3e6;border:1px solid #33456b">UK Registration: not recorded</span>';
   var c = /^(completed|confirmed|c|cc)$/i.test(v), p = /^(pending|p)$/i.test(v), col = c ? ['#052e1b', '#5be49b', '#1f7a4d'] : p ? ['#3a1212', '#ff8a8a', '#b91c1c'] : /not started/i.test(v) ? ['#3a2a0a', '#ffc870', '#c2710c'] : ['#1b2a4a', '#c9d3e6', '#33456b'];
   return '<span title="Registration with Bath Spa University UK (Ultra / App Hub), from Records" style="background:' + col[0] + ';color:' + col[1] + ';border:1px solid ' + col[2] + '">UK Registration: ' + esc(c ? 'C' : p ? 'P' : v) + '</span>'; }
 // ---- 19 Dec 2026 (v1.9.9, Saqib): the folder card opens the student's folder in Google Drive in a new tab (the admins are Viewers there).
@@ -2634,7 +2642,7 @@ function recUpload(R, done){
 // Logged emails come from CampusCore (R.mails.log). Up to R.mails.until the daily email went on every day with an absence or a late mark,
 // so those days are taken from the register. The percentages are worked out from the register the record already holds.
 function attMailRows(R){
-  var M = R.mails || { log: [] }, mods = (R.attMods || []).map(function(m){ return { m: m.m, s: (m.sess || []).map(function(x){ return [String(x[0]), x[1]]; }) }; }), ev = {};
+  var M = R.mails || { log: [], until: '2026-11-24', to: (R.contact || [])[1] || (R.contact || [])[3] || '', cc: (R.contact || [])[1] ? (R.contact || [])[3] || '' : '' }, mods = (R.attMods || []).map(function(m){ return { m: m.m, s: (m.sess || []).map(function(x){ return [String(x[0]), x[1]]; }) }; }), ev = {};
   var add = function(d, k, o){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; var key = d + '|' + k; if(!ev[key]) ev[key] = { d: d, k: k, t: o.t || '', to: o.to || '', cc: o.cc || '', a: o.a || 0, l: o.l || 0 }; };
   (M.log || []).forEach(function(x){ add(x.d, x.k, x); });
   if(M.until){ var days = {}; mods.forEach(function(m){ m.s.forEach(function(x){ if((x[1] === 'A' || x[1] === 'L') && x[0] <= M.until) days[x[0]] = 1; }); }); Object.keys(days).forEach(function(d){ add(d, 'D', { t: '', to: M.to, cc: M.cc }); }); }
