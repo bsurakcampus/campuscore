@@ -2583,7 +2583,7 @@ function renderStudent(){
     + (R.att == null ? '<span>Overall Attendance: no classes yet</span>' : '<button type="button" class="attbtn ' + attc + '" id="sCal" title="Open the complete attendance record">📅 Overall Attendance: ' + R.att + '% ›</button>')
     + (R.last ? '<span>Last Engagement Date: ' + esc(fmtD(R.last, 1)) + '</span>' : '') + ukChip(R.ukreg) + '</div></div>'
     + '<div style="align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px">'      // 19 Dec 2026 (v1.9.7): folder card on top, the date in line with the chips
-    + '<button type="button" id="sFolder" title="Open the files in this student\'s folder in Records (each opening is recorded)" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;white-space:nowrap;font-family:inherit"><span style="display:block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#bfd4ff">RECORDS</span><span style="font-size:16px;font-weight:700">📁 Student record folder ›</span></button>'
+    + '<button type="button" id="sFolder" title="Opens this student\'s folder in Google Drive in a new tab (view only)" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;white-space:nowrap;font-family:inherit"><span style="display:block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#bfd4ff">RECORDS</span><span style="font-size:16px;font-weight:700">📁 Student record folder ›</span></button>'
     + '<div style="font-size:11px;color:#93c5fd;font-weight:700;letter-spacing:1px;white-space:nowrap">CAMPUSCORE <span style="color:#cbd5e1;font-weight:500;letter-spacing:0">· ' + nowD.getDate() + ' ' + MON[nowD.getMonth()] + ' ' + nowD.getFullYear() + '</span></div></div></div>'
     + '<div class="sb"><div class="cbx">'
     + '<div class="bx"><h6>Personal contact</h6><table><tr><th>Student phone</th><th>Student email</th><th>Parent phone</th><th>Parent email</th></tr><tr>' + R.contact.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr></table></div>'
@@ -2602,20 +2602,14 @@ $('arsOut').addEventListener('click', function(e){
 function ukChip(v){ v = String(v || '').trim(); if(!v) return '';
   var c = /^(completed|confirmed|c|cc)$/i.test(v), p = /^(pending|p)$/i.test(v), col = c ? ['#052e1b', '#5be49b', '#1f7a4d'] : p ? ['#3a1212', '#ff8a8a', '#b91c1c'] : /not started/i.test(v) ? ['#3a2a0a', '#ffc870', '#c2710c'] : ['#1b2a4a', '#c9d3e6', '#33456b'];
   return '<span title="Registration with Bath Spa University UK (Ultra / App Hub), from Records" style="background:' + col[0] + ';color:' + col[1] + ';border:1px solid ' + col[2] + '">UK Registration: ' + esc(c ? 'C' : p ? 'P' : v) + '</span>'; }
-// ---- the student's folder in Records: the files (opened through CampusCore, each opening recorded) and Upload a file
+// ---- 19 Dec 2026 (v1.9.9, Saqib): the folder card opens the student's folder in Google Drive in a new tab (the admins are Viewers there).
+// The tab is opened at once, on the click, so the browser does not block it; the address comes from CampusCore, which records the opening.
 function recFolder(){
   var R = SREC; if(!R) return;
-  var o = ov('<h3>📁 Student record folder</h3><p style="font-size:12.5px;color:#475569;margin:0 0 8px">' + esc(R.name) + ' · ' + esc(R.id) + ' · the other files in this student\'s folder in Records, such as those uploaded from here. Passport, Emirates ID and the other documents with a card are on the record itself. Each opening is recorded with your name.</p>' +
-    '<div id="rfList" class="cx-s">Loading the folder…</div><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Close</button> <button class="btn p" id="rfUp">⬆ Upload a file</button></div>');
-  function load(){
-    apiFetch({ action: 'admFolder', id: R.id }).then(function(r){ var box = $('rfList'); if(!box) return; var F = r.files || [];
-      box.className = ''; box.innerHTML = F.length ? '<div style="max-height:46vh;overflow:auto;border-top:1px solid #e2e8f0">' + F.map(function(x, i){ return '<div style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #e2e8f0"><div style="flex:1;min-width:0"><b style="font-size:13px;word-break:break-word">' + esc(x.name) + '</b><div class="muted11" style="margin:2px 0 0">' + esc([x.where, x.at, x.kb + ' KB'].filter(String).join(' · ')) + (x.note ? '<br>' + esc(x.note) : '') + '</div></div><button type="button" class="btn" data-rf="' + i + '">Open</button></div>'; }).join('') + '</div>'
-        : '<div class="cx-s">No other files in this folder yet' + (r.onCards ? ' (the ' + r.onCards + ' document' + (r.onCards === 1 ? '' : 's') + ' with a card are on the record)' : '') + '.</div>';
-      var G = F.map(function(x){ return { k: x.f, key: 'rf|' + R.id + '|' + x.f, lb: x.name, sub: [x.where, x.at].filter(String).join(' · '), side: 'Student folder · Records (view only)', get: function(){ return apiFetch({ action: 'admFolderFile', id: R.id, f: x.f }); } }; });
-      box.querySelectorAll('[data-rf]').forEach(function(b){ b.onclick = function(){ docGallery(G, +b.dataset.rf, R.name); }; });
-    }).catch(function(e){ if(isOut(e)) return; var box = $('rfList'); if(box){ box.className = 'warn'; box.textContent = e.message || 'Could not load the folder.'; } });
-  }
-  load(); $('rfUp').onclick = function(){ recUpload(R, load); };
+  if(R.folderUrl){ window.open(R.folderUrl, '_blank', 'noopener'); apiFetch({ action: 'admFolder', id: R.id }).catch(function(){}); return; }
+  var w = window.open('', '_blank'); try { if(w) w.document.write('<p style="font:14px Arial;padding:24px;color:#334155">Opening the student folder…</p>'); } catch(e){}
+  apiFetch({ action: 'admFolder', id: R.id }).then(function(r){ R.folderUrl = r.url; if(w && !w.closed){ try { w.opener = null; } catch(e){} w.location.replace(r.url); } else toast('The folder is ready: click the card again (the browser blocked the new tab).'); })
+    .catch(function(e){ try { if(w) w.close(); } catch(_){} if(isOut(e)) return; toast(e.message || 'Could not open the folder.', true); });
 }
 function recUpload(R, done){
   var o = ov('<h3>Upload a file</h3><p style="font-size:12.5px;color:#475569;margin:0 0 6px">' + esc(R.name) + ' · ' + esc(R.id) + ' · saved into this student\'s folder in Records, in the subfolder "From the Admin Portal", and recorded with your name. Nothing in the folder is replaced.</p>' +
@@ -2631,7 +2625,7 @@ function recUpload(R, done){
     var fail = function(m){ $('ruErr').textContent = m || 'Could not upload.'; $('ruErr').hidden = false; b.disabled = false; b.textContent = 'Upload'; };
     var fr = new FileReader(); fr.onerror = function(){ fail('The file could not be read.'); };
     fr.onload = function(){ var b64 = String(fr.result || '').split(',')[1] || '';
-      apiPost('admFolderUp', { id: R.id, what: what, note: $('ruNote').value.replace(/\s+/g, ' ').trim(), type: f.type, b64: b64 }).then(function(r){ o.remove(); toast('✓ Saved in the student folder: ' + r.name); if(done) done(); })
+      apiPost('admFolderUp', { id: R.id, what: what, note: $('ruNote').value.replace(/\s+/g, ' ').trim(), type: f.type, b64: b64 }).then(function(r){ o.remove(); toast('✓ Saved in the student folder (From the Admin Portal): ' + r.name); if(done) done(); })
         .catch(function(e){ if(isOut(e)) return; fail(e.message); }); };
     fr.readAsDataURL(f);
   };
@@ -2651,6 +2645,23 @@ function attMailRows(R){
     e.kind = e.k === 'N' ? 'NOTICE' : (na || e.a) ? 'ABSENT' : 'LATE';
     e.title = e.k === 'N' ? 'Attendance notice: below 70% in ' + nb + ' module' + (nb === 1 ? '' : 's') : (na || e.a) ? 'Absence email' : 'Late arrival email';
     return e; });
+}
+// the same list on screen, under the attendance (the PDF has it too)
+function attMailHtml(R){
+  var EM = attMailRows(R), KC = { NOTICE: '#b91c1c', ABSENT: '#b91c1c', LATE: '#c2710c', BELOW: '#b91c1c' };
+  var dl = function(iso){ var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2], 12); return DNS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); };
+  var hd = '<div style="margin-top:18px;border-bottom:2px solid #0f1e3d;padding-bottom:5px"><b style="font-size:13px;letter-spacing:.6px;color:#0f1e3d">EMAIL NOTICES SENT</b>';
+  if(!EM.length) return hd + '</div><div style="font-size:12.5px;color:#64748b;padding:10px 2px">No attendance email or notice has been sent to this student this year.</div>';
+  var nA = EM.filter(function(e){ return e.kind === 'ABSENT'; }).length, nL = EM.filter(function(e){ return e.kind === 'LATE'; }).length, nN = EM.filter(function(e){ return e.kind === 'NOTICE'; }).length;
+  var th = 'text-align:left;padding:6px 8px;background:#0f1e3d;color:#fff;font-size:11px;font-weight:700', td = 'padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:top;font-size:12.5px;color:#0f172a';
+  return hd + ' <span style="font-size:12px;color:#475569;margin-left:8px">' + EM.length + ' in all, newest first · ' + nA + ' absence email' + (nA === 1 ? '' : 's') + ' · ' + nL + ' late arrival email' + (nL === 1 ? '' : 's') + ' · ' + nN + ' attendance notice' + (nN === 1 ? '' : 's') + ' (below 70%) · first ' + dl(EM[EM.length - 1].d) + ', latest ' + dl(EM[0].d) + '</span></div>' +
+    '<table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th style="' + th + ';width:120px">Date</th><th style="' + th + ';width:74px"></th><th style="' + th + '">Email, and the attendance it stated for each module</th><th style="' + th + ';text-align:right;width:84px">On that day</th><th style="' + th + ';width:250px">Sent to</th></tr>' +
+    EM.map(function(e){ var c = KC[e.kind];
+      return '<tr><td style="' + td + ';white-space:nowrap"><b>' + dl(e.d) + '</b>' + (e.t ? '<div style="font-size:11px;color:#64748b">' + esc(e.t) + '</div>' : '') + '</td>' +
+        '<td style="' + td + '"><span style="display:inline-block;border:1px solid ' + c + ';color:' + c + ';border-radius:3px;font-size:10px;font-weight:700;padding:1px 6px">' + e.kind + '</span></td>' +
+        '<td style="' + td + '" colspan="2"><b style="color:#0f1e3d">' + esc(e.title) + '</b><table style="width:100%;border-collapse:collapse;margin-top:2px">' + e.mods.map(function(m){ return '<tr><td style="width:52px;font-size:10px;font-weight:700;color:' + (KC[m.tag] || '#64748b') + ';padding:1px 0">' + (m.tag || '') + '</td><td style="font-size:12.5px;padding:1px 0;color:' + (m.tag ? '#0f172a' : '#64748b') + '">' + esc(m.m) + '</td><td style="width:60px;text-align:right;font-size:12.5px;font-weight:700;padding:1px 0;color:' + (m.pc < 70 ? '#b91c1c' : '#15803d') + '">' + m.pc + '%</td></tr>'; }).join('') + '</table></td>' +
+        '<td style="' + td + ';word-break:break-word">' + esc(e.to || '–') + (e.cc ? '<div style="font-size:11px;color:#64748b">copy: ' + esc(e.cc) + '</div>' : '') + '</td></tr>'; }).join('') + '</table>' +
+    '<div style="font-size:11px;color:#64748b;font-style:italic;margin-top:8px;line-height:1.5">Every one of these emails states that at least 70% attendance in each module is mandatory to qualify to submit the final assessment, and shows the student\'s attendance in each module on that day (red below 70%, green 70% and above). An absence or late arrival email is sent at about 4:45 pm on each day the student is marked absent or late, with a copy to the parent or guardian on record.</div>';
 }
 // ---- full attendance calendar, as on the mock (each module: every class from the first to the latest), and its PDF
 function calSes(){ var R = SREC, out = [], sn = R.term ? R.term.sem : 1;
@@ -2674,7 +2685,7 @@ function openCal(){
   $('calIni').textContent = initials(R.name); $('calName').textContent = R.name;
   $('calSub').textContent = 'BSU ID ' + R.id + ' · ' + R.prog + (R.year ? ' · ' + R.year : '') + (R.groups && R.groups.length ? ' · ' + R.groups.map(function(g){ return grpName(g) + (/weekend/i.test(grpName(g)) ? ' (WEEKEND)' : ' (WEEKDAY)'); }).join(', ') : '') + ' · ' + R.status;
   $('calSum').innerHTML = [[t.pc + '%', 'overall attendance', t.pc >= 85 ? '#16a34a' : t.pc >= 70 ? '#d97706' : '#dc2626'], [S.length, 'classes'], [t.P, 'present', '#16a34a'], [t.La, 'late', '#d97706'], [t.Ex, 'excused', '#7c3aed'], [t.A, 'absent', '#dc2626'], [R.last ? fmtD(R.last, 1) : '–', 'last engagement']].filter(function(x){ return x[1] !== 'excused' || x[0]; }).map(function(x){ return '<div><b style="color:' + (x[2] || 'var(--ink)') + '">' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
-  $('calMonths').innerHTML = '<div class="cyr">' + esc(R.year || '') + ' · ' + esc(R.term ? R.term.ay : '') + '</div>' + calGroups(S).map(function(T){ return '<div class="csem">' + T.name + '</div>' + semBlocks(T); }).join('');
+  $('calMonths').innerHTML = '<div class="cyr">' + esc(R.year || '') + ' · ' + esc(R.term ? R.term.ay : '') + '</div>' + calGroups(S).map(function(T){ return '<div class="csem">' + T.name + '</div>' + semBlocks(T); }).join('') + attMailHtml(R);      // 19 Dec 2026: the email notices sent, on screen as in the PDF
   $('calOv').hidden = false;
 }
 $('calX').onclick = function(){ $('calOv').hidden = true; };
@@ -3938,9 +3949,9 @@ function admRecTools(){
   var d = document.createElement('div'); d.id = 'recTools'; d.className = 'rtools';
   var rq = (R.sreq || []).map(function(r){ return '<div class="rq"><b>' + esc(r.status) + '</b> · asked ' + esc(r.at) + ' by ' + esc(r.by) + (r.date ? ' · from ' + esc(r.date) : '') + ' · ' + (r.result ? '<span class="' + (/^done/i.test(r.result) ? 'ok' : /^Emailed/i.test(r.result) ? 'wt' : 'no') + '">' + esc(r.result) + '</span>' : '<span class="wt">Emailed to the Records Office</span>') + '</div>'; }).join('');
   d.innerHTML = '<div class="rtb"><b>Records</b>' + (R.rcon === 0 ? '<span>reading the Records sheet…</span>' : R.rcon ? '<span>on ' + esc(R.rcon.tab) + '</span>' : '<span class="no">' + esc(R.rerr || 'not found in the Records sheet') + '</span>') + '<span class="sp"></span>' +
-    '<button type="button" class="btn" id="recEd"' + (R.rcon ? '' : ' disabled') + '>✏️ Edit contact details</button><button type="button" class="btn" id="recSt"' + (R.rcon ? '' : ' disabled') + '>🔁 Change status</button></div>' + (rq ? '<div class="rqs">' + rq + '</div>' : '');
+    '<button type="button" class="btn" id="recEd"' + (R.rcon ? '' : ' disabled') + '>✏️ Edit contact details</button><button type="button" class="btn" id="recSt"' + (R.rcon ? '' : ' disabled') + '>🔁 Change status</button><button type="button" class="btn" id="recUp" title="Add a file to this student\'s folder in Records">⬆ Upload a file</button></div>' + (rq ? '<div class="rqs">' + rq + '</div>' : '');
   sb.insertBefore(d, sb.firstChild);
-  $('recEd').onclick = recEdit; $('recSt').onclick = recStatus;
+  $('recEd').onclick = recEdit; $('recSt').onclick = recStatus; $('recUp').onclick = function(){ recUpload(R, null); };
 }
 function recEdit(){
   var R = SREC, C = R.rcon || {}, F = [['ph', 'Student phone', 'tel'], ['em', 'Student email', 'email'], ['pph', 'Parent phone', 'tel'], ['pem', 'Parent email', 'email']];
