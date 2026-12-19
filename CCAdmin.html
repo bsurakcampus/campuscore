@@ -2581,8 +2581,10 @@ function renderStudent(){
   $('arsOut').innerHTML = '<div class="sh"><span class="hav" id="sHav">' + esc(initials(R.name)) + '</span><div style="flex:1"><div class="nm2">' + esc(R.name) + '<small>BSU ID# ' + esc(R.id) + '</small></div><div class="pg">' + esc(R.prog) + (R.year ? ' · ' + esc(R.year) : '') + (R.level ? ' · Level Entry: ' + esc(R.level) : '') + '</div>' + grpChips(R.groups)
     + '<div class="chips"><span class="g">● ' + esc(R.status) + '</span>' + (R.dob ? '<span>DOB: ' + esc(R.dob) + '</span>' : '') + (R.age != null ? '<span>Age: ' + R.age + '</span>' : '') + (R.nat || R.gender ? '<span>' + esc([R.nat, R.gender].filter(Boolean).join(' · ')) + '</span>' : '')
     + (R.att == null ? '<span>Overall Attendance: no classes yet</span>' : '<button type="button" class="attbtn ' + attc + '" id="sCal" title="Open the complete attendance record">📅 Overall Attendance: ' + R.att + '% ›</button>')
-    + (R.last ? '<span>Last Engagement Date: ' + esc(fmtD(R.last, 1)) + '</span>' : '') + '</div></div>'
-    + '<div style="text-align:right;font-size:11px;color:#93c5fd;font-weight:700;letter-spacing:1px">CAMPUSCORE<br><span style="color:#cbd5e1;font-weight:500;letter-spacing:0">' + nowD.getDate() + ' ' + MON[nowD.getMonth()] + ' ' + nowD.getFullYear() + '</span></div></div>'
+    + (R.last ? '<span>Last Engagement Date: ' + esc(fmtD(R.last, 1)) + '</span>' : '') + ukChip(R.ukreg) + '</div></div>'
+    + '<div style="align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px">'      // 19 Dec 2026 (v1.9.7): folder card on top, the date in line with the chips
+    + '<button type="button" id="sFolder" title="Open the files in this student\'s folder in Records (each opening is recorded)" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;white-space:nowrap;font-family:inherit"><span style="display:block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#bfd4ff">RECORDS</span><span style="font-size:16px;font-weight:700">📁 Student record folder ›</span></button>'
+    + '<div style="font-size:11px;color:#93c5fd;font-weight:700;letter-spacing:1px;white-space:nowrap">CAMPUSCORE <span style="color:#cbd5e1;font-weight:500;letter-spacing:0">· ' + nowD.getDate() + ' ' + MON[nowD.getMonth()] + ' ' + nowD.getFullYear() + '</span></div></div></div>'
     + '<div class="sb"><div class="cbx">'
     + '<div class="bx"><h6>Personal contact</h6><table><tr><th>Student phone</th><th>Student email</th><th>Parent phone</th><th>Parent email</th></tr><tr>' + R.contact.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr></table></div>'
     + '<div class="bx"><h6>Accounts &amp; registration</h6><table><tr>' + ['Registration', 'Accounts', 'Current due', 'Tuition outstanding', 'Total receivable'].map(function(l){ return '<th>' + l + '</th>'; }).join('') + '</tr><tr>' + R.acc.map(function(v, i){ return '<td style="color:' + accC(i, v) + '">' + esc(v) + '</td>'; }).join('') + '</tr></table></div></div>'
@@ -2594,7 +2596,62 @@ function renderStudent(){
 $('arsOut').addEventListener('click', function(e){
   if(e.target.closest('#sCal')) openCal();
   if(e.target.closest('#sNoteAdd')) openNote();
+  if(e.target.closest('#sFolder')) recFolder();
 });
+// ---- 19 Dec 2026 (v1.9.7): UK registration chip (Records column "Ultra Registration"): C confirmed, P pending, or the words Records holds
+function ukChip(v){ v = String(v || '').trim(); if(!v) return '';
+  var c = /^(completed|confirmed|c|cc)$/i.test(v), p = /^(pending|p)$/i.test(v), col = c ? ['#052e1b', '#5be49b', '#1f7a4d'] : p ? ['#3a1212', '#ff8a8a', '#b91c1c'] : /not started/i.test(v) ? ['#3a2a0a', '#ffc870', '#c2710c'] : ['#1b2a4a', '#c9d3e6', '#33456b'];
+  return '<span title="Registration with Bath Spa University UK (Ultra / App Hub), from Records" style="background:' + col[0] + ';color:' + col[1] + ';border:1px solid ' + col[2] + '">UK Registration: ' + esc(c ? 'C' : p ? 'P' : v) + '</span>'; }
+// ---- the student's folder in Records: the files (opened through CampusCore, each opening recorded) and Upload a file
+function recFolder(){
+  var R = SREC; if(!R) return;
+  var o = ov('<h3>📁 Student record folder</h3><p style="font-size:12.5px;color:#475569;margin:0 0 8px">' + esc(R.name) + ' · ' + esc(R.id) + ' · the other files in this student\'s folder in Records, such as those uploaded from here. Passport, Emirates ID and the other documents with a card are on the record itself. Each opening is recorded with your name.</p>' +
+    '<div id="rfList" class="cx-s">Loading the folder…</div><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Close</button> <button class="btn p" id="rfUp">⬆ Upload a file</button></div>');
+  function load(){
+    apiFetch({ action: 'admFolder', id: R.id }).then(function(r){ var box = $('rfList'); if(!box) return; var F = r.files || [];
+      box.className = ''; box.innerHTML = F.length ? '<div style="max-height:46vh;overflow:auto;border-top:1px solid #e2e8f0">' + F.map(function(x, i){ return '<div style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #e2e8f0"><div style="flex:1;min-width:0"><b style="font-size:13px;word-break:break-word">' + esc(x.name) + '</b><div class="muted11" style="margin:2px 0 0">' + esc([x.where, x.at, x.kb + ' KB'].filter(String).join(' · ')) + (x.note ? '<br>' + esc(x.note) : '') + '</div></div><button type="button" class="btn" data-rf="' + i + '">Open</button></div>'; }).join('') + '</div>'
+        : '<div class="cx-s">No other files in this folder yet' + (r.onCards ? ' (the ' + r.onCards + ' document' + (r.onCards === 1 ? '' : 's') + ' with a card are on the record)' : '') + '.</div>';
+      var G = F.map(function(x){ return { k: x.f, key: 'rf|' + R.id + '|' + x.f, lb: x.name, sub: [x.where, x.at].filter(String).join(' · '), side: 'Student folder · Records (view only)', get: function(){ return apiFetch({ action: 'admFolderFile', id: R.id, f: x.f }); } }; });
+      box.querySelectorAll('[data-rf]').forEach(function(b){ b.onclick = function(){ docGallery(G, +b.dataset.rf, R.name); }; });
+    }).catch(function(e){ if(isOut(e)) return; var box = $('rfList'); if(box){ box.className = 'warn'; box.textContent = e.message || 'Could not load the folder.'; } });
+  }
+  load(); $('rfUp').onclick = function(){ recUpload(R, load); };
+}
+function recUpload(R, done){
+  var o = ov('<h3>Upload a file</h3><p style="font-size:12.5px;color:#475569;margin:0 0 6px">' + esc(R.name) + ' · ' + esc(R.id) + ' · saved into this student\'s folder in Records, in the subfolder "From the Admin Portal", and recorded with your name. Nothing in the folder is replaced.</p>' +
+    '<label class="f" for="ruWhat">What is this document</label><input class="f" id="ruWhat" type="text" maxlength="80" placeholder="For example: Study break application">' +
+    '<label class="f" for="ruFile">File (PDF, JPG or PNG, up to 10 MB)</label><input class="f" id="ruFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">' +
+    '<label class="f" for="ruNote">Note (optional)</label><input class="f" id="ruNote" type="text" maxlength="300" placeholder="Who gave it, and why">' +
+    '<p id="ruErr" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn p" id="ruGo">Upload</button></div>');
+  $('ruGo').onclick = function(){
+    var what = $('ruWhat').value.replace(/\s+/g, ' ').trim(), f = $('ruFile').files[0], b = $('ruGo');
+    var bad = what.length < 3 ? 'Please write what this document is.' : !f ? 'Please choose a file.' : f.size > 10 * 1024 * 1024 ? 'The file is too large (10 MB at most).' : !/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type) ? 'Only PDF, JPG and PNG files can be uploaded.' : '';
+    if(bad){ $('ruErr').textContent = bad; $('ruErr').hidden = false; return; }
+    b.disabled = true; b.textContent = 'Uploading…'; $('ruErr').hidden = true;
+    var fail = function(m){ $('ruErr').textContent = m || 'Could not upload.'; $('ruErr').hidden = false; b.disabled = false; b.textContent = 'Upload'; };
+    var fr = new FileReader(); fr.onerror = function(){ fail('The file could not be read.'); };
+    fr.onload = function(){ var b64 = String(fr.result || '').split(',')[1] || '';
+      apiPost('admFolderUp', { id: R.id, what: what, note: $('ruNote').value.replace(/\s+/g, ' ').trim(), type: f.type, b64: b64 }).then(function(r){ o.remove(); toast('✓ Saved in the student folder: ' + r.name); if(done) done(); })
+        .catch(function(e){ if(isOut(e)) return; fail(e.message); }); };
+    fr.readAsDataURL(f);
+  };
+}
+// ---- the attendance emails and notices sent to the student, newest first, each with the attendance it stated for every module on that day.
+// Logged emails come from CampusCore (R.mails.log). Up to R.mails.until the daily email went on every day with an absence or a late mark,
+// so those days are taken from the register. The percentages are worked out from the register the record already holds.
+function attMailRows(R){
+  var M = R.mails || { log: [] }, mods = (R.attMods || []).map(function(m){ return { m: m.m, s: (m.sess || []).map(function(x){ return [String(x[0]), x[1]]; }) }; }), ev = {};
+  var add = function(d, k, o){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; var key = d + '|' + k; if(!ev[key]) ev[key] = { d: d, k: k, t: o.t || '', to: o.to || '', cc: o.cc || '', a: o.a || 0, l: o.l || 0 }; };
+  (M.log || []).forEach(function(x){ add(x.d, x.k, x); });
+  if(M.until){ var days = {}; mods.forEach(function(m){ m.s.forEach(function(x){ if((x[1] === 'A' || x[1] === 'L') && x[0] <= M.until) days[x[0]] = 1; }); }); Object.keys(days).forEach(function(d){ add(d, 'D', { t: '', to: M.to, cc: M.cc }); }); }
+  return Object.keys(ev).map(function(k){ return ev[k]; }).sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : a.k === 'N' ? -1 : 1; }).map(function(e){
+    e.mods = mods.map(function(m){ var s = 0, t = 0, tag = ''; m.s.forEach(function(x){ if(x[0] > e.d) return; t++; s += x[1] === 'P' ? 1 : (x[1] === 'L' || x[1] === 'E') ? .5 : 0; if(x[0] === e.d){ if(x[1] === 'A') tag = 'ABSENT'; else if(x[1] === 'L' && tag !== 'ABSENT') tag = 'LATE'; } });
+      if(!t) return null; var pc = Math.round(s / t * 100); return { m: m.m, pc: pc, tag: e.k === 'N' ? (pc < 70 ? 'BELOW' : '') : tag }; }).filter(Boolean);
+    var na = e.mods.filter(function(x){ return x.tag === 'ABSENT'; }).length, nb = e.mods.filter(function(x){ return x.tag === 'BELOW'; }).length;
+    e.kind = e.k === 'N' ? 'NOTICE' : (na || e.a) ? 'ABSENT' : 'LATE';
+    e.title = e.k === 'N' ? 'Attendance notice: below 70% in ' + nb + ' module' + (nb === 1 ? '' : 's') : (na || e.a) ? 'Absence email' : 'Late arrival email';
+    return e; });
+}
 // ---- full attendance calendar, as on the mock (each module: every class from the first to the latest), and its PDF
 function calSes(){ var R = SREC, out = [], sn = R.term ? R.term.sem : 1;
   (R.attMods || []).forEach(function(m){ m.sess.forEach(function(x){ var p = String(x[0]).split('-'); out.push({ d: new Date(+p[0], +p[1] - 1, +p[2], 12), m: m.m, s: x[1], t: 's' + sn, g: x[2] || '' }); }); });
@@ -2660,6 +2717,35 @@ $('calPdf').onclick = function(){
       doc.setDrawColor(226, 232, 240); doc.setLineWidth(.5); doc.line(M, y + hh, W - M, y + hh); y += hh;
     });
     y += 8;
+  }
+  // 19 Dec 2026 (v1.9.7): EMAIL NOTICES SENT, one row per email, with the attendance it stated for each module on that day
+  var EM = attMailRows(R);
+  if(EM.length){
+    need(90); y += 6; doc.setDrawColor(15, 30, 61); doc.setLineWidth(1.2); doc.line(M, y + 4, W - M, y + 4); doc.setTextColor(15, 30, 61); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('EMAIL NOTICES SENT', M, y);
+    var nA = EM.filter(function(e){ return e.kind === 'ABSENT'; }).length, nL = EM.filter(function(e){ return e.kind === 'LATE'; }).length, nN = EM.filter(function(e){ return e.kind === 'NOTICE'; }).length, dd = function(iso){ var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }, dl = function(iso){ var d = dd(iso); return DNS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); };
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(71, 85, 105);
+    doc.text(EM.length + ' in all, newest first:  ' + nA + ' absence email' + (nA === 1 ? '' : 's') + '  -  ' + nL + ' late arrival email' + (nL === 1 ? '' : 's') + '  -  ' + nN + ' attendance notice' + (nN === 1 ? '' : 's') + ' (below 70%)  -  first ' + dl(EM[EM.length - 1].d) + ', latest ' + dl(EM[0].d), M + 150, y); y += 14;
+    var eX = [M, M + 104, M + 170, W - M - 250, W - M - 200], KC = { NOTICE: [185, 28, 28], ABSENT: [185, 28, 28], LATE: [194, 113, 12], BELOW: [185, 28, 28] };
+    var ehdr = function(){ doc.setFillColor(15, 30, 61); doc.rect(M, y, W - 2 * M, 14, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(255, 255, 255);
+      doc.text('Date', eX[0] + 4, y + 10); doc.text('Email, and the attendance it stated for each module', eX[2], y + 10); doc.text('On that day', eX[3] + 40, y + 10, { align: 'right' }); doc.text('Sent to', eX[4] + 4, y + 10); y += 14; };
+    ehdr();
+    EM.forEach(function(e){
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      var toL = doc.splitTextToSize(e.to || '-', 192), ccL = e.cc ? doc.splitTextToSize('copy: ' + e.cc, 192) : [], hh = Math.max(16 + e.mods.length * 10, 8 + (toL.length + ccL.length) * 9.5, 26) + 6;
+      if(y + hh > H - 24){ doc.addPage(); head(); y = 78; ehdr(); }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(15, 23, 42); doc.text(dl(e.d), eX[0] + 4, y + 11);
+      if(e.t){ doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(e.t, eX[0] + 4, y + 21); }
+      var kc = KC[e.kind]; doc.setDrawColor(kc[0], kc[1], kc[2]); doc.setLineWidth(.8); doc.roundedRect(eX[1], y + 3.5, 46, 11, 2, 2); doc.setFont('helvetica', 'bold'); doc.setFontSize(7); doc.setTextColor(kc[0], kc[1], kc[2]); doc.text(e.kind, eX[1] + 23, y + 11.2, { align: 'center' });
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(15, 30, 61); doc.text(e.title, eX[2], y + 11);
+      e.mods.forEach(function(m, i){ var yy = y + 22 + i * 10;
+        if(m.tag){ var tc = KC[m.tag]; doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(tc[0], tc[1], tc[2]); doc.text(m.tag, eX[2], yy); }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); if(m.tag) doc.setTextColor(15, 23, 42); else doc.setTextColor(100, 116, 139); doc.text(doc.splitTextToSize(m.m, eX[3] - eX[2] - 44)[0], eX[2] + 38, yy);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); if(m.pc < 70) doc.setTextColor(185, 28, 28); else doc.setTextColor(21, 128, 61); doc.text(m.pc + '%', eX[3] + 40, yy, { align: 'right' }); });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(15, 23, 42); doc.text(toL, eX[4] + 4, y + 11); if(ccL.length){ doc.setFontSize(7.5); doc.setTextColor(100, 116, 139); doc.text(ccL, eX[4] + 4, y + 11 + toL.length * 9.5); }
+      doc.setDrawColor(226, 232, 240); doc.setLineWidth(.5); doc.line(M, y + hh, W - M, y + hh); y += hh;
+    });
+    need(30); y += 10; doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
+    doc.text(doc.splitTextToSize('Every one of these emails states that at least 70% attendance in each module is mandatory to qualify to submit the final assessment, and shows the student\'s attendance in each module on that day (the figures in the "On that day" column: red below 70%, green 70% and above). An absence or late arrival email is sent at about 4:45 pm on each day the student is marked absent or late, with a copy to the parent or guardian on record.', W - 2 * M), M, y); y += 22;
   }
   var np = doc.internal.getNumberOfPages(), gen = new Date(); for(var pg = 1; pg <= np; pg++){ doc.setPage(pg); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120, 130, 145);
     doc.text('Generated by CampusCore on ' + gen.getDate() + ' ' + MNF[gen.getMonth()] + ' ' + gen.getFullYear() + '  -  Confidential: student record, for staff and the student and parents only.', M, H - 12); doc.text('Page ' + pg + ' of ' + np, W - M, H - 12, { align: 'right' }); }
