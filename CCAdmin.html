@@ -1510,7 +1510,6 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <button class="nav" type="button" data-k="acc" id="navAcc" hidden><span class="ic">💳</span>Accounts</button>
       <button class="nav" type="button" data-k="ars"><span class="ic">🧾</span>Student Records</button>
       <button class="nav" type="button" data-k="cls" hidden><span class="ic">🏫</span>Classroom<span class="cx-badge" id="cxBadge" hidden></span></button>
-      <button class="nav" type="button" data-k="staff"><span class="ic">👥</span>Staff Records</button>
       <button class="nav" type="button" data-k="alum"><span class="ic">🏛️</span>Alumni</button>
       <div class="sec-l">Communication</div>
       <button class="nav" type="button" data-k="snd"><span class="ic">✉️</span>Send Notifications</button>
@@ -3839,7 +3838,7 @@ function notifyOpen(L){
 
 // ---------------------------------------------------------------- Records editing (25 Nov 2026)
 // For KEY records_edit: contact details are written to the Records sheet itself (logged: CONFIRMATIONS, SYNC, CHANGE_LOG);
-// a status change is a request to the Records Desk, which moves the row and folder within about 5 minutes.
+// 19 Dec 2026: a status change is EMAILED to the Records Office (records@), who make the change in the Records Desk. Nothing is automatic.
 var _admRender = renderStudent;
 renderStudent = function(){ _admRender(); try { admRecTools(); } catch(e){} };
 function admRecTools(){
@@ -3851,7 +3850,7 @@ function admRecTools(){
       .catch(function(e){ me0.rcon = null; me0.rerr = e.message; if(SREC === me0){ var t = $('recTools'); if(t) t.remove(); admRecTools(); } });
   }
   var d = document.createElement('div'); d.id = 'recTools'; d.className = 'rtools';
-  var rq = (R.sreq || []).map(function(r){ return '<div class="rq"><b>' + esc(r.status) + '</b> · asked ' + esc(r.at) + ' by ' + esc(r.by) + (r.date ? ' · from ' + esc(r.date) : '') + ' · ' + (r.result ? '<span class="' + (/^done/i.test(r.result) ? 'ok' : 'no') + '">' + esc(r.result) + '</span>' : '<span class="wt">Waiting for the Records Desk (about 5 minutes)</span>') + '</div>'; }).join('');
+  var rq = (R.sreq || []).map(function(r){ return '<div class="rq"><b>' + esc(r.status) + '</b> · asked ' + esc(r.at) + ' by ' + esc(r.by) + (r.date ? ' · from ' + esc(r.date) : '') + ' · ' + (r.result ? '<span class="' + (/^done/i.test(r.result) ? 'ok' : /^Emailed/i.test(r.result) ? 'wt' : 'no') + '">' + esc(r.result) + '</span>' : '<span class="wt">Emailed to the Records Office</span>') + '</div>'; }).join('');
   d.innerHTML = '<div class="rtb"><b>Records</b>' + (R.rcon === 0 ? '<span>reading the Records sheet…</span>' : R.rcon ? '<span>on ' + esc(R.rcon.tab) + '</span>' : '<span class="no">' + esc(R.rerr || 'not found in the Records sheet') + '</span>') + '<span class="sp"></span>' +
     '<button type="button" class="btn" id="recEd"' + (R.rcon ? '' : ' disabled') + '>✏️ Edit contact details</button><button type="button" class="btn" id="recSt"' + (R.rcon ? '' : ' disabled') + '>🔁 Change status</button></div>' + (rq ? '<div class="rqs">' + rq + '</div>' : '');
   sb.insertBefore(d, sb.firstChild);
@@ -3880,14 +3879,14 @@ function recStatus(){
     '<label class="f" for="rsS">New status</label><select class="f" id="rsS">' + S.map(function(x){ return '<option>' + x + '</option>'; }).join('') + '</select>' +
     '<label class="f" for="rsD">From (optional, empty = today)</label><input class="f" id="rsD" type="date">' +
     '<label class="f" for="rsN">Note: why, and who asked (at least 10 characters)</label><textarea class="f" id="rsN" maxlength="500" style="min-height:80px"></textarea>' +
-    '<div class="snote">The Records Desk makes the change within about 5 minutes: it moves the row and the student folder to the right tab. The result shows on this record.</div><p id="rsErr" class="warn" hidden></p>' +
-    '<div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn p" id="rsGo">Send the change</button></div>');
+    '<div class="snote">Your request is emailed to the Records Office (with a copy to you). They check it and make the change in Records. Nothing changes until they do.</div><p id="rsErr" class="warn" hidden></p>' +
+    '<div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn p" id="rsGo">Send the request</button></div>');
   $('rsGo').onclick = function(){
     var b = $('rsGo'); b.disabled = true; b.textContent = 'Sending…';
     apiPost('admStatusReq', { id: R.id, status: $('rsS').value, date: $('rsD').value, note: $('rsN').value }).then(function(r){
       o.remove(); R.sreq = r.sreq; var t = $('recTools'); if(t) t.remove(); admRecTools();
-      toast('✓ Sent to the Records Desk: ' + r.status + '. Done within about 5 minutes.');
-    }).catch(function(e){ if(isOut(e)) return; $('rsErr').textContent = e.message || 'Could not send.'; $('rsErr').hidden = false; b.disabled = false; b.textContent = 'Send the change'; });
+      toast('✓ Emailed to the Records Office: ' + r.status + '. They will make the change after checking.');
+    }).catch(function(e){ if(isOut(e)) return; $('rsErr').textContent = e.message || 'Could not send.'; $('rsErr').hidden = false; b.disabled = false; b.textContent = 'Send the request'; });
   };
 }
 function notifyProgress(J, link){
@@ -4041,6 +4040,7 @@ function csvDownload(name, rows){
 // ---------------------------------------------------------------- menu: Send Notifications and Owner & Settings
 go = (function(orig){ return function(p){
   if(p === 'own' && !(BOOT && BOOT.me.owner)) p = 'dash';
+  if(p === 'staff') p = 'dash';                                           // 19 Dec 2026 (Saqib): staff records are no longer in the Admin Portal
   orig(p);
   if(p === 'snd') drawSend();
   if(p === 'own') drawOwner();
@@ -4571,7 +4571,7 @@ async function prepRun(manual){
     PREP.on = true; prepBtn('lists and programmes');
     async function fresh(k){ if(all) return false; var h = await prepGet(k).catch(function(){ return null; }); return !!(h && h.d && h.t >= cutAt); }
     async function get(p){ await bgWait(run); return bgCall(function(){ return apiFetch(Object.assign({ _live: 1 }, p)); }); }
-    var jobs = [['stulist', { action: 'admStuList' }, 'stu12'], ['dash', { action: 'admDash' }, 'dash'], ['pgs', { action: 'admProgs' }, 'pgs'], ['cls', { action: 'admClass' }, 'cls'], ['staff', { action: 'admStaff' }, 'staff'], ['alum', { action: 'admAlumni' }, 'alum'], ['tasks', { action: 'admTasks' }, ''], ['week', { action: 'admWeek' }, 'week12']];
+    var jobs = [['stulist', { action: 'admStuList' }, 'stu12'], ['dash', { action: 'admDash' }, 'dash'], ['pgs', { action: 'admProgs' }, 'pgs'], ['cls', { action: 'admClass' }, 'cls'], ['alum', { action: 'admAlumni' }, 'alum'], ['tasks', { action: 'admTasks' }, ''], ['week', { action: 'admWeek' }, 'week12']];
     if(BOOT.me.acc) jobs.push(['acc', { action: 'admAcc' }, 'acc']);
     for(var i = 0; i < jobs.length; i++){ if(PREP.stop || run !== PREP.run) break; if(await fresh(jobs[i][0])) continue;
       try { var d = await get(jobs[i][1]); await prepPut(jobs[i][0], d); if(jobs[i][2]) CACHE[jobs[i][2]] = d; } catch(e){ if(isOut(e)) throw e; } }
@@ -4608,7 +4608,7 @@ async function prepLoad(){                                        // after sign-
     }
     PREP.on = true; prepBtn();
     try {
-      var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['staff', 'staff'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
+      var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
       for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(map[i][0] === 'dash' && h && h.d && h.d.today && h.d.today !== dubaiToday()) continue; if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
       if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
       if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
@@ -4985,11 +4985,6 @@ var REPORTS = [
   ['sdet', 'Student detailed list', 'Choose the students and the columns, then download', null, 'pick'],
   ['risk', 'Below 70% attendance', 'Students below 70% overall attendance, lowest first, with explanation status and phone', async function(){
     var L = (await apiFetch({ action: 'admRiskAll' })).list; return [['BSU ID', 'Name', 'Programme', 'Year and group', 'Overall %', 'Band', 'Explanation', 'Phone']].concat(L.map(function(r){ return [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]; })); }],
-  ['shead', 'Staff headcount', 'Summary: staff by department, teaching and not teaching', async function(){
-    var L = (await apiFetch({ action: 'admStaff' })).list, M = {}; L.forEach(function(s){ var d = s.dept || 'Not given', m = M[d] = M[d] || [0, 0]; m[s.slots > 0 ? 0 : 1]++; });
-    var rows = [['Department', 'Teaching', 'Not teaching', 'Total']], t = [0, 0]; Object.keys(M).sort().forEach(function(d){ rows.push([d, M[d][0], M[d][1], M[d][0] + M[d][1]]); t[0] += M[d][0]; t[1] += M[d][1]; });
-    rows.push(['All staff', t[0], t[1], t[0] + t[1]]); return rows; }],
-  ['tdet', 'Staff detailed list', 'Choose the staff and the columns, then download', null, 'pick'],
   ['f5', 'Fees over 5,000', 'Students with more than AED 5,000 currently due, highest first', async function(){ return accRep(function(r){ return r[6] > 5000; }); }, 'acc'],
   ['fdue', 'All fees due', 'Every student with any amount currently due, highest first', async function(){ return accRep(function(r){ return r[6] > 0; }); }, 'acc']
 ];
