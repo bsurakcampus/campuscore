@@ -4760,7 +4760,7 @@ function srLayout(){
 }
 async function srLoad(){
   var old12 = CACHE.stu12 && CACHE.stu12.v !== 2;                 // v1.9.13: a list kept from before has no UK registration or due figures: fetch it again
-  if(!CACHE.stu12 || old12){ try { if(old12){ $('srC').textContent = 'Updating the list…'; } CACHE.stu12 = await apiFetch({ action: 'admStuList' }); if(CACHE.stu12 && CACHE.stu12.v !== 2) toast('The server is still on an older version: install v1.9.13 to see UK registration, due, Repeaters and Study break.'); try { prepPut && prepPut('stulist', CACHE.stu12); } catch(e2){} } catch(e){ if(!isOut(e)) $('srList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load the list.') + '</div>'; return; } }
+  if(!CACHE.stu12 || old12){ try { if(old12){ $('srC').textContent = 'Updating the list…'; } CACHE.stu12 = await apiFetch(old12 ? { action: 'admStuList', _live: 1 } : { action: 'admStuList' }); if(CACHE.stu12 && CACHE.stu12.v !== 2) toast('The server is still on an older version: install v1.9.13 to see UK registration, due, Repeaters and Study break.'); try { prepPut && prepPut('stulist', CACHE.stu12); } catch(e2){} } catch(e){ if(!isOut(e)) $('srList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load the list.') + '</div>'; return; } }
   srList();
 }
 function srList(){                                                  // v1.9.13 (20 Dec 2026): Repeaters, UK registration pending and Due over AED 5,000; Excluded and Withdrawn removed
