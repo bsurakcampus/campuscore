@@ -604,7 +604,7 @@ table.mt{border-collapse:separate;border-spacing:0;font-size:12px}
 .uphint{font-size:10.5px;color:var(--ink3);text-align:center;line-height:1.3}
 
 /* SARS (old layout) */
-.sh{background:#0f1e3d;color:#fff;border-radius:0;padding:16px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sh{position:relative;background:#0f1e3d;color:#fff;border-radius:0;padding:16px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .sh .hav{width:62px;height:62px;font-size:21px}
 .sh .nm2{font-size:20px;font-weight:700}.sh .nm2 small{font:500 12px var(--mono);color:#93c5fd;margin-left:12px}
 .sh .pg{font-size:12.5px;color:#cbd5e1;margin:3px 0 7px}
@@ -2578,13 +2578,11 @@ function renderStudent(){
   var accC = function(i, v){ return (i === 0 && /^registered$/i.test(v)) || (i === 1 && /^clear$/i.test(v)) ? '#16a34a' : v === '–' ? '#94a3b8' : '#dc2626'; };
   var attc = R.att == null ? '' : R.att >= 85 ? 'g' : R.att >= 70 ? 'a' : 'r';
   var notes = (R.notes || []).map(function(n){ return '<div class="nm-old" style="white-space:pre-wrap">' + esc(n.note) + '<small>' + esc(n.by || '') + (n.date ? ' · ' + esc(fmtD(n.date, 1)) : '') + (n.mod ? ' · ' + esc(n.mod) : '') + '</small></div>'; }).join('');
-  $('arsOut').innerHTML = '<div class="sh"><span class="hav" id="sHav">' + esc(initials(R.name)) + '</span><div style="flex:1"><div class="nm2">' + esc(R.name) + '<small>BSU ID# ' + esc(R.id) + '</small></div><div class="pg">' + esc(R.prog) + (R.year ? ' · ' + esc(R.year) : '') + (R.level ? ' · Level Entry: ' + esc(R.level) : '') + '</div>' + grpChips(R.groups)
-    + '<div class="chips"><span class="g">● ' + esc(R.status) + '</span>' + (R.dob ? '<span>DOB: ' + esc(R.dob) + '</span>' : '') + (R.age != null ? '<span>Age: ' + R.age + '</span>' : '') + (R.nat || R.gender ? '<span>' + esc([R.nat, R.gender].filter(Boolean).join(' · ')) + '</span>' : '')
+  $('arsOut').innerHTML = '<div class="sh"><span class="hav" id="sHav">' + esc(initials(R.name)) + '</span><div style="flex:1;min-width:0"><div style="padding-right:250px"><div class="nm2">' + esc(R.name) + '<small>BSU ID# ' + esc(R.id) + '</small></div><div class="pg">' + esc(R.prog) + (R.year ? ' · ' + esc(R.year) : '') + (R.level ? ' · Level Entry: ' + esc(R.level) : '') + '</div>' + grpChips(R.groups) + '</div>'
+    + '<div class="chips" style="align-items:center"><span class="g">● ' + esc(R.status) + '</span>' + (R.dob ? '<span>DOB: ' + esc(R.dob) + '</span>' : '') + (R.age != null ? '<span>Age: ' + R.age + '</span>' : '') + (R.nat || R.gender ? '<span>' + esc([R.nat, R.gender].filter(Boolean).join(' · ')) + '</span>' : '')
     + (R.att == null ? '<span>Overall Attendance: no classes yet</span>' : '<button type="button" class="attbtn ' + attc + '" id="sCal" title="Open the complete attendance record">📅 Overall Attendance: ' + R.att + '% ›</button>')
-    + (R.last ? '<span>Last Engagement Date: ' + esc(fmtD(R.last, 1)) + '</span>' : '') + ukChip(R.ukreg) + '</div></div>'
-    + '<div style="align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px">'      // 19 Dec 2026 (v1.9.7): folder card on top, the date in line with the chips
-    + '<button type="button" id="sFolder" title="Opens this student\'s folder in Google Drive in a new tab (view only)" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;white-space:nowrap;font-family:inherit"><span style="display:block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#bfd4ff">RECORDS</span><span style="font-size:16px;font-weight:700">📁 Student record folder ›</span></button>'
-    + '<div style="font-size:11px;color:#93c5fd;font-weight:700;letter-spacing:1px;white-space:nowrap">CAMPUSCORE <span style="color:#cbd5e1;font-weight:500;letter-spacing:0">· ' + nowD.getDate() + ' ' + MON[nowD.getMonth()] + ' ' + nowD.getFullYear() + '</span></div></div></div>'
+    + (R.last ? '<span>Last Engagement Date: ' + esc(fmtD(R.last, 1)) + '</span>' : '') + ukChip(R.ukreg) + '<div style="margin-left:auto;padding-left:10px;font-size:11px;color:#93c5fd;font-weight:700;letter-spacing:1px;white-space:nowrap">CAMPUSCORE <span style="color:#cbd5e1;font-weight:500;letter-spacing:0;border:none;background:none;padding:0">· ' + nowD.getDate() + ' ' + MON[nowD.getMonth()] + ' ' + nowD.getFullYear() + '</span></div></div></div>'
+    + '<button type="button" id="sFolder" title="Opens this student\'s folder in Google Drive in a new tab (view only)" style="position:absolute;top:14px;right:22px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;white-space:nowrap;font-family:inherit"><span style="display:block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:#bfd4ff">RECORDS</span><span style="font-size:16px;font-weight:700">📁 Student record folder ›</span></button></div>'
     + '<div class="sb"><div class="cbx">'
     + '<div class="bx"><h6>Personal contact</h6><table><tr><th>Student phone</th><th>Student email</th><th>Parent phone</th><th>Parent email</th></tr><tr>' + R.contact.map(function(v){ return '<td>' + esc(v) + '</td>'; }).join('') + '</tr></table></div>'
     + '<div class="bx"><h6>Accounts &amp; registration</h6><table><tr>' + ['Registration', 'Accounts', 'Current due', 'Tuition outstanding', 'Total receivable'].map(function(l){ return '<th>' + l + '</th>'; }).join('') + '</tr><tr>' + R.acc.map(function(v, i){ return '<td style="color:' + accC(i, v) + '">' + esc(v) + '</td>'; }).join('') + '</tr></table></div></div>'
@@ -2645,7 +2643,7 @@ function attMailRows(R){
   var M = R.mails || { log: [], until: '2026-11-24', to: (R.contact || [])[1] || (R.contact || [])[3] || '', cc: (R.contact || [])[1] ? (R.contact || [])[3] || '' : '' }, mods = (R.attMods || []).map(function(m){ return { m: m.m, s: (m.sess || []).map(function(x){ return [String(x[0]), x[1]]; }) }; }), ev = {};
   var add = function(d, k, o){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return; var key = d + '|' + k; if(!ev[key]) ev[key] = { d: d, k: k, t: o.t || '', to: o.to || '', cc: o.cc || '', a: o.a || 0, l: o.l || 0 }; };
   (M.log || []).forEach(function(x){ add(x.d, x.k, x); });
-  if(M.until){ var days = {}; mods.forEach(function(m){ m.s.forEach(function(x){ if((x[1] === 'A' || x[1] === 'L') && x[0] <= M.until) days[x[0]] = 1; }); }); Object.keys(days).forEach(function(d){ add(d, 'D', { t: '', to: M.to, cc: M.cc }); }); }
+  if(M.until){ var days = {}; mods.forEach(function(m){ m.s.forEach(function(x){ if((x[1] === 'A' || x[1] === 'L') && x[0] <= M.until && new Date(x[0] + 'T12:00:00Z').getUTCDay() !== 5) days[x[0]] = 1; }); });      /* no daily email is ever sent on a Friday */ Object.keys(days).forEach(function(d){ add(d, 'D', { t: '', to: M.to, cc: M.cc }); }); }
   return Object.keys(ev).map(function(k){ return ev[k]; }).sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : a.k === 'N' ? -1 : 1; }).map(function(e){
     e.mods = mods.map(function(m){ var s = 0, t = 0, tag = ''; m.s.forEach(function(x){ if(x[0] > e.d) return; t++; s += x[1] === 'P' ? 1 : (x[1] === 'L' || x[1] === 'E') ? .5 : 0; if(x[0] === e.d){ if(x[1] === 'A') tag = 'ABSENT'; else if(x[1] === 'L' && tag !== 'ABSENT') tag = 'LATE'; } });
       if(!t) return null; var pc = Math.round(s / t * 100); return { m: m.m, pc: pc, tag: e.k === 'N' ? (pc < 70 ? 'BELOW' : '') : tag }; }).filter(Boolean);
@@ -4688,7 +4686,7 @@ async function prepRun(manual){
         try { var P = await get({ action: 'admProg', name: nm }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
     await prepRegs(all, run, cutAt, night);
     await prepWarm(all, run, cutAt);
-    var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.map(function(r){ return r[0]; }), done = 0, B = 15;
+    var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.filter(function(r){ return !r[9]; }).map(function(r){ return r[0]; }), done = 0, B = 15;
     var stale = []; for(var k = 0; k < ids.length; k++){ var h = all ? null : await prepGet('r:' + ids[k]);
       if(!h || !h.d || !h.d.docs || (night && h.t < cutAt) || Date.now() - h.t > 36 * 3600000) stale.push(ids[k]); }   // review 10 Dec: 36 h at most   // records: at night once a day; in the day only the missing ones (an opened record is always read live)
     var fresh0 = ids.length - stale.length, got = 0;
@@ -4716,7 +4714,7 @@ async function prepLoad(){                                        // after sign-
       var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
       for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(map[i][0] === 'dash' && h && h.d && h.d.today && h.d.today !== dubaiToday()) continue; if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
       if(CACHE.pgs && CACHE.pgs.progs){ CACHE.pg = CACHE.pg || {}; for(var j = 0; j < CACHE.pgs.progs.length; j++){ var nm = CACHE.pgs.progs[j].name, P = await prepGet('pg:' + nm); if(P && !CACHE.pg[nm]) CACHE.pg[nm] = P.d; } }
-      if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
+      if(CACHE.stu12) CACHE.stu = CACHE.stu12.list.filter(function(r){ return !r[9]; }).map(function(r){ return [r[0], r[1], r[2], r[3], r[4] === 'New' ? 'New' : '']; });
     } catch(e){}
     prepTimers(20000, false);
   } finally { PREPOK(); }
@@ -4756,23 +4754,31 @@ function srLayout(){
   $('srQ').oninput = function(){ SRQ = this.value.trim().toLowerCase(); srList(); };
   $('srHide').onclick = function(){ SRHIDE = !SRHIDE; w.classList.toggle('nol', SRHIDE); this.textContent = SRHIDE ? '◨ Show list' : '◧ Hide list'; };
   $('srPrint').onclick = function(){ printAs(SREC ? SREC.id : 'Student'); };   // 29 Nov 2026: file name BSU ID_CampusCore_date_time
-  $('srList').onclick = function(e){ var r = e.target.closest('[data-sr]'); if(!r) return; document.querySelectorAll('#srList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on'); openStudent(r.dataset.sr); };
+  $('srList').onclick = function(e){ var r = e.target.closest('[data-sr]'); if(!r) return; document.querySelectorAll('#srList .on').forEach(function(x){ x.classList.remove('on'); }); r.classList.add('on');
+    if(r.dataset.tab){ var x = ((CACHE.stu12 && CACHE.stu12.list) || []).filter(function(y){ return y[0] === r.dataset.sr; })[0] || []; SREC = null; $('arsOut').innerHTML = '<div class="card12" style="padding:18px"><h3 style="margin:0 0 6px">' + esc(x[1] || '') + ' <small style="font:500 12px var(--mono);color:#64748b">BSU ID ' + esc(r.dataset.sr) + '</small></h3><p style="margin:0 0 6px;color:#475569">' + esc(x[2] || '') + (x[3] ? ' · ' + esc(x[3]) : '') + '</p><p style="margin:0;font-size:13px">This student is on the <b>' + esc(r.dataset.tab) + '</b> tab in Records, not on CURRENT or NEW, so CampusCore has no full record page for them. Open the Records sheet for their details.</p></div>'; return; }
+    openStudent(r.dataset.sr); };
 }
 async function srLoad(){
   if(!CACHE.stu12){ try { CACHE.stu12 = await apiFetch({ action: 'admStuList' }); } catch(e){ if(!isOut(e)) $('srList').innerHTML = '<div class="empty">' + esc(e.message || 'Could not load the list.') + '</div>'; return; } }
   srList();
 }
-function srList(){
-  var L = (CACHE.stu12 && CACHE.stu12.list) || [], F = [['all', 'All'], ['cur', 'Current'], ['new', 'New'], ['break', 'Study break'], ['excl', 'Excluded'], ['wd', 'Withdrawn'], ['low', 'Below 70%']];
-  $('srF').innerHTML = F.map(function(f){ return '<button type="button" data-srf="' + f[0] + '" class="' + (SRF === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('');
+function srList(){                                                  // v1.9.13 (20 Dec 2026): Repeaters, UK registration pending and Due over AED 5,000; Excluded and Withdrawn removed
+  var L = (CACHE.stu12 && CACHE.stu12.list) || [], has = function(r, t){ return (' ' + (r[8] || '') + ' ').indexOf(' ' + t + ' ') > -1; };
+  var T = { all: function(){ return true; }, cur: function(r){ return !r[9] && r[4] !== 'New' && !has(r, 'break'); }, 'new': function(r){ return r[4] === 'New'; },
+            'break': function(r){ return has(r, 'break'); }, rep: function(r){ return has(r, 'rep'); }, low: function(r){ return r[5] != null && r[5] < 70; },
+            uk: function(r){ return !r[9] && r[6] === 'P'; }, due: function(r){ return r[7] != null && r[7] > 5000; } };
+  var F = [['all', 'All'], ['cur', 'Current'], ['new', 'New'], ['break', 'Study break'], ['rep', 'Repeaters'], ['low', 'Below 70%'], ['uk', 'UK registration pending'], ['due', 'Due over AED 5,000']];
+  if(!T[SRF]) SRF = 'all';
+  $('srF').innerHTML = F.map(function(f){ return '<button type="button" data-srf="' + f[0] + '" class="' + (SRF === f[0] ? 'on' : '') + '">' + f[1] + (L.length && f[0] !== 'all' ? ' · ' + L.filter(T[f[0]]).length : '') + '</button>'; }).join('');
   $('srF').onclick = function(e){ var b = e.target.closest('[data-srf]'); if(!b) return; SRF = b.dataset.srf; srList(); };
-  var S = L.filter(function(r){ if(SRF === 'low' ? !(r[5] != null && r[5] < 70) : SRF !== 'all' && srStatus(r) !== SRF) return false;
-    return !SRQ || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().indexOf(SRQ) > -1; });
-  $('srC').textContent = S.length + ' students · A to Z';
-  var cur = SREC && SREC.id;
+  var S = L.filter(function(r){ if(!T[SRF](r)) return false; return !SRQ || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().indexOf(SRQ) > -1; });
+  if(SRF === 'due') S = S.slice().sort(function(a, b){ return b[7] - a[7]; });
+  $('srC').textContent = S.length + ' students · ' + (SRF === 'due' ? 'highest due first' : 'A to Z');
+  var cur = SREC && SREC.id, aed = function(n){ return 'AED ' + Math.round(n).toLocaleString('en-US'); };
   $('srList').innerHTML = S.slice(0, 700).map(function(r){ var b = r[5] == null ? '' : bandOf(r[5]);
-    return '<div class="sri' + (r[0] === cur ? ' on' : '') + '" data-sr="' + esc(r[0]) + '"><span class="av" style="background:' + avc(r[1]) + '">' + esc(inits(r[1])) + '</span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + ' · ' + esc(r[2]) + '</small></span><i class="dot ' + b + '" title="' + (r[5] == null ? 'no attendance yet' : r[5] + '% overall') + '"></i></div>'; }).join('') +
-    (S.length > 700 ? '<div class="cx-s" style="padding:8px">First 700 shown. Type to narrow.</div>' : '') || '<div class="empty">Nobody here.</div>';
+    var extra = SRF === 'due' ? ' · <b style="color:#b91c1c">' + aed(r[7]) + '</b>' : r[9] ? ' · ' + esc(r[4]) : '';
+    return '<div class="sri' + (r[0] === cur ? ' on' : '') + '" data-sr="' + esc(r[0]) + '"' + (r[9] ? ' data-tab="' + esc(r[9]) + '"' : '') + '><span class="av" style="background:' + avc(r[1]) + '">' + esc(inits(r[1])) + '</span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + ' · ' + esc(r[2]) + extra + '</small></span><i class="dot ' + b + '" title="' + (r[5] == null ? 'no attendance yet' : r[5] + '% overall') + '"></i></div>'; }).join('')
+    + (S.length > 700 ? '<div class="cx-s" style="padding:8px">First 700 shown. Type to narrow.</div>' : '') || '<div class="empty">Nobody here.</div>';
 }
 go = (function(orig){ return function(p){ orig(p); if(p === 'ars'){ srLayout(); srLoad(); } }; })(go);
 
