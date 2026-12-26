@@ -1524,6 +1524,8 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 .prchip{background:#1b2a4a!important;color:#c9d3e6!important;border:1px solid #33456b!important}
 
 #ncW{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:0;padding:8px 10px;font:500 13px var(--sans)}
+
+.dcs26{border:1.5px solid #1667A5;background:#f2f7fb;padding:12px 14px;margin:4px 0 6px;font-size:13px;line-height:1.55}.dcs26 p{margin:4px 0 8px}.dcs26 .w{color:#92400e;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1554,7 +1556,7 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <div class="sec-l" id="ownSec" hidden>Owner only</div>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
     </div>
-    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 26 Dec 2026, 15:20</div></div>
+    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 26 Dec 2026, 16:07</div></div>
   </aside>
   <div class="main" id="main">
     <div class="pg" id="pg-dash">
@@ -4692,7 +4694,7 @@ function prepBtn(txt){
 function prepMenu(){
   var on = prepIsOn();
   var o = ov('<h3>The copy on this computer</h3><p style="font-size:13px;line-height:1.6">Downloads the student records, programmes, accounts figures, staff and alumni lists to <b>this computer</b>, so every page and record opens at once. It brings itself up to date once a day, after 10:30 pm, when the day&rsquo;s classes are done (leave the portal open overnight and it is ready in the morning). Your own changes show at once; tasks, documents and explanations are never more than an hour old.</p>' +
-    '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>It starts <b>by itself</b> the first time you sign in on a computer. On a shared computer, press <b>Forget this system</b> before you leave (it is then not prepared again there by itself).</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. Documents (passports, certificates) are not stored, they always open through CampusCore.</li><li>The first time takes a while (records are read one part at a time). You can keep working: it waits while you click.</li></ul>' +
+    '<ul style="font-size:12.5px;line-height:1.6;padding-left:18px;margin:6px 0 10px"><li>It starts <b>by itself</b> the first time you sign in on a computer. On a shared computer, press <b>Forget this system</b> before you leave (it is then not prepared again there by itself).</li><li>The copy is <b>encrypted</b>: it can only be read after you sign in to CampusCore here. Signing out does not delete it.</li><li>Opening a record is still recorded with your name. </li><li>The first time takes a while (records are read one part at a time). You can keep working: it waits while you click.</li></ul>' +
     '<div style="text-align:right;margin-top:10px">' + (on ? '<button class="btn" id="pfForget">Forget this system</button> ' : '') + '<button class="btn" data-x>Close</button> <button class="btn p" id="pfGo">' + (on ? 'Update now' : 'Prepare this system') + '</button></div>');
   $('pfGo').onclick = function(){ try { localStorage.removeItem(prepFlagKey() + '_no'); } catch(e){} o.remove(); prepRun(true); };
   var fg = $('pfForget'); if(fg) fg.onclick = function(){ prepForget().then(function(){ o.remove(); toast('This computer no longer keeps a copy.'); }); };
@@ -4747,7 +4749,7 @@ async function prepLoad(){                                        // after sign-
       if(!no){ prepTimers(5000, 'auto'); }
       return;
     }
-    PREP.on = true; prepBtn(); prepGet('views').then(function(h){ if(h && h.d && h.d.length){ h.d.forEach(function(x){ if(!VQ.some(function(y){ return y.id === x.id; })) VQ.push(x); }); vqGo(5000); } }).catch(function(){});   // views waiting to be recorded
+    PREP.on = true; prepBtn(); prepGet('views').then(function(h){ if(h && h.d && h.d.length){ h.d.forEach(function(x){ if(!VQ.some(function(y){ return y.id === x.id && y.k === x.k; })) VQ.push(x); }); vqGo(5000); } }).catch(function(){});   // views waiting to be recorded
     try {
       var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['alum', 'alum'], ['week', 'week12'], ['cxs', 'cxs']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
       for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(map[i][0] === 'dash' && h && h.d && h.d.today && h.d.today !== dubaiToday()) continue; if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
@@ -4771,10 +4773,10 @@ var PRSEQ = 0;
 // is slow or cannot be reached, the copy stays on the screen with one small line (before, the open record was replaced by an error).
 // The view is still recorded: at once with the quiet question, or from the list below as soon as CampusCore answers.
 var VQ = [], VQT = 0;
-function vqAdd(id, name){ if(!VQ.some(function(x){ return x.id === id; })) VQ.push({ id: id, name: name }); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(20000); }
+function vqAdd(id, name){ if(!VQ.some(function(x){ return x.id === id && !x.k; })) VQ.push({ id: id, name: name }); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(20000); }
 function vqGo(ms){ clearTimeout(VQT); if(VQ.length) VQT = setTimeout(vqSend, ms); }
 function vqSend(){ var x = VQ[0]; if(!x) return;
-  bgCall(function(){ return apiPost('admViewMark', { id: x.id, name: x.name }); }).then(function(){ VQ.shift(); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(500); }, function(e){ if(isOut(e)) return; if(e && e.said && !/not recorded/i.test(e.message || '')){ VQ.shift(); vqGo(500); return; } vqGo(60000); }); }
+  bgCall(function(){ return x.k ? apiPost('admDocMark', { id: x.id, k: x.k }) : apiPost('admViewMark', { id: x.id, name: x.name }); }).then(function(){ VQ.shift(); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(500); }, function(e){ if(isOut(e)) return; if(e && e.said && !/not recorded/i.test(e.message || '')){ VQ.shift(); vqGo(500); return; } vqGo(60000); }); }
 function recWhen(t){ return t ? prepWhen(t) : ''; }
 function recLine(html){ var b = $('recLine'); if(!html){ if(b) b.remove(); return; } if(!b){ b = document.createElement('div'); b.id = 'recLine'; b.style.cssText = 'font-size:12px;color:#475569;background:#f8fafc;border:1px solid #cbd5e1;padding:6px 12px;margin-bottom:8px'; $('arsOut').parentNode.insertBefore(b, $('arsOut')); } b.innerHTML = html; }
 function recSame(a, b){ var f = function(x){ x = Object.assign({}, x); ['docs', 'rcon', 'sreq', 'rerr', '_mf'].forEach(function(k){ delete x[k]; }); return JSON.stringify(x); }; try { return f(a) === f(b); } catch(e){ return false; } }
@@ -4993,7 +4995,7 @@ function sdCards(R, docs){
     '<div class="dc12">' + docs.map(function(x){ return x.has ? '<button type="button" class="dcard" data-sdoc="' + esc(x.k) + '"><b>' + esc(x.lb) + '</b>' + (x.no ? '<small>' + esc(x.no) + '</small>' : '') + (exp(x.exp) || (x.no ? '' : '<small>On file</small>')) + '<i>Open ›</i></button>'
       : '<div class="dcard none"><b>' + esc(x.lb) + '</b><small class="n">' + (x.note ? esc(x.note) : 'Not on file') + '</small></div>'; }).join('') + '</div>');
   box.parentNode.insertBefore(d, box.nextSibling);
-  var G = (docs || []).filter(function(x){ return x.has; }).map(function(x){ return { k: x.k, key: 's|' + R.id + '|' + x.k, lb: x.lb, sub: [x.no, x.exp ? 'Expires ' + x.exp : ''].filter(String).join(' · '), side: 'Student document · Records (view only)', get: function(pre){ return apiFetch(Object.assign({ action: 'admStuDoc', id: R.id, k: x.k }, pre ? { pre: 1 } : {})); } }; });
+  var G = (docs || []).filter(function(x){ return x.has; }).map(function(x){ return { k: x.k, key: 's|' + R.id + '|' + x.k, lb: x.lb, sub: [x.no, x.exp ? 'Expires ' + x.exp : ''].filter(String).join(' · '), side: 'Student document · Records (view only)', sid: R.id, v: x.v, get: function(pre){ return apiFetch(Object.assign({ action: 'admStuDoc', id: R.id, k: x.k }, pre ? { pre: 1 } : {})); } }; });
   setTimeout(function(){ if(SREC && SREC.id === R.id) docPrefetch(G, function(){ return SREC && SREC.id === R.id; }); }, 1200);   // 29 Nov 2026: ready before you click
   d.querySelectorAll('[data-sdoc]').forEach(function(b){ b.onclick = function(){ var at = G.map(function(g){ return g.k; }).indexOf(b.dataset.sdoc); docGallery(G, Math.max(0, at), R.name); }; });
 }
@@ -5009,20 +5011,19 @@ renderStudent = (function(orig){ return function(){
 // ---------------------------------------------------------------- Document viewer as in the mock (29 Nov 2026)
 // Header with ‹ n of m ›, the document in the centre with a zoom bar, every document of the person as thumbnails
 // at the bottom, details on the right. The clicked document loads first, then the others in the background, so
-// moving through them is instant. Documents are kept only in memory, never stored on the computer.
+// moving through them is instant. Documents are kept in memory, and in the encrypted copy only if the person switched that on.
 var DOCMEM = {}, DOCWAIT = {}, DOCORD = [], LB12 = null;
 function docUrl(F){ var s = atob(F.b64), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: docKind(F) === 'pdf' ? 'application/pdf' : docKind(F) ? String(F.type).split(';')[0].trim().toLowerCase() : 'application/octet-stream' })); }
 function docPrefetch(items, still){                                // documents of the open record, two at a time, kept in memory only
   var q = items.slice(0, 24);
   function next(){ if(!q.length || !still()) return; var it = q.shift(); docGet(it, true).catch(function(){}).then(next); }
-  next(); next();
+  next(); next(); next();
 }
 function docGet(it, pre){
   if(DOCMEM[it.key]) return Promise.resolve(DOCMEM[it.key]);
   if(DOCWAIT[it.key]) return DOCWAIT[it.key];
-  // review 29 Nov: documents are never stored on the computer; each one always comes through CampusCore
-  // (permission checked, opening recorded) and is kept only in memory until the page is closed.
-  var pr = it.get(pre).then(function(F){ F.url = docUrl(F); delete F.b64; DOCMEM[it.key] = F; DOCORD.push(it.key);
+  // 26 Dec 2026 (Saqib): first from the encrypted copy on this computer (when the person keeps documents here), otherwise through CampusCore
+  var pr = (it.sid ? docLocal(it.sid, it.k, it.v).catch(function(){ return null; }) : Promise.resolve(null)).then(function(H){ if(H) return H; return it.get(pre).then(function(F){ F.url = docUrl(F); if(pre) F.mk = 1; if(it.sid && DOCS.on) docSave(it.sid, it.k, it.v, { b64: F.b64, name: F.name, type: F.type }).then(function(){ prepBtn(); }).catch(function(){}); delete F.b64; return F; }); }).then(function(F){ DOCMEM[it.key] = F; DOCORD.push(it.key);
       while(DOCORD.length > 40){ var ok0 = DOCORD.shift(), o = DOCMEM[ok0]; delete DOCMEM[ok0]; if(o){ try { URL.revokeObjectURL(o.url); } catch(e){} } }
       delete DOCWAIT[it.key]; return F; }, function(e){ delete DOCWAIT[it.key]; throw e; });
   DOCWAIT[it.key] = pr; return pr;
@@ -5054,6 +5055,7 @@ function docGallery(items, at, who){
       (F && docKind(F) === 'img' ? '<div class="zb"><button type="button" id="zOut" title="Zoom out">−</button><span id="zPct">100%</span><button type="button" id="zIn" title="Zoom in">+</button><button type="button" id="zFit">Fit</button><i>Picture · wheel or + / − to zoom</i></div>' : F && docKind(F) === 'pdf' ? '<div class="zb"><i>PDF · scroll to read · use the PDF bar to zoom</i></div>' : '') +
       '<div class="lt"></div></div><div class="sd"><h6>' + esc(it.lb) + '</h6><p>' + esc(it.sub || '') + '</p>' + (F ? '<p>' + esc(F.name || '') + '</p>' : '') + '<p>' + esc(it.side || '') + '</p><p class="vo2">View only. Names, numbers, dates and documents are changed in the Records.</p><p>‹ › or the arrow keys move between documents · Esc closes. Every opening is recorded.</p></div></div>';
     thumbs();
+    if(F && F.mk) docSeen(it);
     if(F){ var dl = $('lbDl'); if(dl) dl.onclick = function(){ var a = document.createElement('a'); a.href = F.url; a.download = F.name || 'document'; document.body.appendChild(a); a.click(); a.remove(); };
       if(docKind(F) === 'img'){ var im = $('lbImg'), box = $('lbDoc'); if(im.complete) zoom(); else im.onload = zoom;
         $('zIn').onclick = function(){ LB12.z = Math.min(5, LB12.z * 1.25); zoom(); }; $('zOut').onclick = function(){ LB12.z = Math.max(.5, LB12.z / 1.25); zoom(); }; $('zFit').onclick = function(){ LB12.z = 1; zoom(); };
@@ -5097,7 +5099,7 @@ apiFetch = (function(orig){ return function(p){
     return h.d;
   });
 }; })(apiFetch);
-var PCG_KEEP = { admNoteAdd: 1, admFolderUp: 1, admExcuseOne: 1, admViewMark: 1, admBulk: 1, admPrep: 1, admAttEdit: 1, tutAttEdit: 1, admExportLog: 1, admSndG: 1, admSndAs: 1 };   // 10 Dec 2026: these do not change every copied page
+var PCG_KEEP = { admDocsBulk: 1, admDocMark: 1, admNoteAdd: 1, admFolderUp: 1, admExcuseOne: 1, admViewMark: 1, admBulk: 1, admPrep: 1, admAttEdit: 1, tutAttEdit: 1, admExportLog: 1, admSndG: 1, admSndAs: 1 };   // 10 Dec 2026: these do not change every copied page
 var PCG_SHORT = { admTasks: 1, admXList: 1, admStuDocs: 1, admAttSum: 1, admRiskAll: 1, admAnnList: 1 };      // pages to act on: at most 1 hour old
 var PCG_ATT = { admAttSum: 1, admRiskAll: 1, admDash: 1 };                                                 // changed by an attendance change
 function pcgAttAt(){ try { return +localStorage.getItem(pcgPostKey() + '_att') || 0; } catch(e){ return 0; } }
@@ -6227,14 +6229,14 @@ function exGo(){
     L.forEach(function(x){ x.r[1] = u ? 'A' : 'E'; }); attRe(R); R.notes = [d.note].concat(R.notes || []); recKeep(R); EXC.key = '';
     if(SREC === R){ renderStudent(); if(!$('calOv').hidden) openCal(); }
     toast(d.warn || ('✓ ' + d.n + ' class' + (d.n === 1 ? '' : 'es') + (u ? ' marked absent again and noted.' : ' excused and noted. ' + (d.emailed ? (d.test ? 'Test mode: emailed only to the test address.' : 'Student emailed' + (d.cc ? ', parents copied.' : '.')) : body.mail ? 'The email could not be sent.' : 'No email sent.'))), !!d.warn || (body.mail && !d.emailed));
-  }).catch(function(e){ if(isOut(e)) return; if($('exG23') === b) bad(e.message || 'Could not save. Please try again.'); else toast(e.message || 'Could not save.', true); });
+  }).catch(function(e){ if(isOut(e)) return; if($('exG23') === b) bad(/unknown action|older than/i.test(e.message || '') ? 'Nothing was changed: the server is still on an older version. Please run the uploader with the latest full set, then try again.' : e.message || 'Could not save. Please try again.'); else toast(e.message || 'Could not save.', true); });
 }
 openCal = (function(o){ return function(mode){
-  var ex = mode === 'exc' || mode === 'undo'; EXC.on = ex && !!(SREC && SREC.exc && SREC.exc.ok); EXC.undo = mode === 'undo'; EXC.sel = {}; o(); if(!CALC || CALC.R !== SREC) return;
+  var ex = mode === 'exc' || mode === 'undo'; EXC.on = ex; EXC.undo = mode === 'undo'; EXC.sel = {}; o(); if(!CALC || CALC.R !== SREC) return;
   ['ex23', 'pr23', 'calEx'].forEach(function(i){ var z = $(i); if(z) z.remove(); }); var bx = document.querySelector('#calOv .calbox');
   $('calOv').classList.toggle('exon', EXC.on); $('calSum').insertAdjacentHTML('afterend', prHtml(CALC.S));
   var mh = [].slice.call($('calMonths').children), hit = 0; mh.forEach(function(x){ if(/EMAIL NOTICES SENT/.test(x.textContent.slice(0, 40))) hit = 1; if(hit) x.classList.add('mails23'); });
-  if(!EXC.on){ if(SREC.exc){ $('calPdf').insertAdjacentHTML('beforebegin', '<button type="button" class="btn-o" id="calEx"' + (SREC.exc.ok ? ' style="background:#7c3aed;color:#fff;border-color:#7c3aed"' : ' disabled title="' + esc(exWho()) + '" style="opacity:.55"') + '>✓ Excuse absences</button>'); $('calEx').onclick = function(){ openCal('exc'); }; } return; }
+  if(!EXC.on){ $('calPdf').insertAdjacentHTML('beforebegin', '<button type="button" class="btn-o" id="calEx" style="background:#7c3aed;color:#fff;border-color:#7c3aed">✓ Excuse absences</button>'); $('calEx').onclick = function(){ openCal('exc'); }; return; }
   bx.insertAdjacentHTML('beforeend', exForm(CALC.S)); bx.scrollTop = 0; exTell();
   ['exR23', 'exD23', 'exF23'].forEach(function(i){ if(!$(i)) return; $(i).addEventListener('input', exTell); $(i).addEventListener('change', exTell); });
   $('exA23').onchange = function(){ if(!$('exB23').value) $('exB23').value = this.value; };
@@ -6242,12 +6244,11 @@ openCal = (function(o){ return function(mode){
   $('exC23').onclick = function(){ EXC.sel = {}; exPaint(); }; $('exX23').onclick = function(){ openCal(); }; $('exG23').onclick = exGo;
   if($('exU26')) $('exU26').onclick = function(){ openCal(EXC.undo ? 'exc' : 'undo'); };
 }; })(openCal);
-function exWho(){ var x = (SREC && SREC.exc) || {}; return 'Only the Programme Leader' + (x.pl ? ' (' + x.pl + ')' : '') + ' can excuse this student'; }
 $('calMonths').addEventListener('click', function(e){ var c = e.target.closest('.c32.pick'), g = $('exG23'); if(!c || (g && g.dataset.busy)) return; var i = c.dataset.i; if(EXC.sel[i]) delete EXC.sel[i]; else EXC.sel[i] = 1; exPaint(); });
 renderStudent = (function(o){ return function(){ o(); var R = SREC, a = document.querySelector('#arsOut #sCal'); if(!R || !a) return;
   var x = document.querySelector('#arsOut .bd12') || a, h = '';
   if(R.proj){ var T = prRows(calSes()), bad = T.mods.filter(function(m){ return m.need < 0; }).length; h += '<span class="prchip" title="If every class is attended until ' + fmtD(R.proj.last, 1) + '">Can reach: ' + T.all.max + '%' + (bad ? ' · ' + bad + ' module' + (bad === 1 ? '' : 's') + ' cannot reach 70%' : '') + '</span>'; }
-  if(R.exc) h += '<button type="button" class="attbtn exc" id="sExc"' + (R.exc.ok ? '' : ' disabled title="' + esc(exWho()) + '" style="opacity:.55;cursor:not-allowed"') + '>✓ Excuse absences</button>';
+  h += '<button type="button" class="attbtn exc" id="sExc">✓ Excuse absences</button>';      // every admin, at once (no waiting for the server)
   if(h) x.insertAdjacentHTML('afterend', h); if($('sExc')) $('sExc').onclick = function(e){ e.stopPropagation(); openCal('exc'); }; }; })(renderStudent);
 // the two Records buttons can be pressed at once: the box opens by itself as soon as the Records sheet has answered
 function rcWhen(fn){ var R = SREC, n = 0; if(R.rcon) return fn(); toast('Opening…'); var t = setInterval(function(){ if(SREC !== R || ++n > 300){ clearInterval(t); return; } if(R.rcon){ clearInterval(t); $('toast').hidden = true; fn(); } else if(R.rcon === null){ clearInterval(t); toast(R.rerr || 'Not found in the Records sheet.', true); } }, 200); }
@@ -6269,6 +6270,93 @@ function rgFind(D, L, V){
   s.innerHTML = !q ? '' : (n ? n + ' found' : 'Not found' + (PGREGF ? ' in this group' : '')) + (all > n ? ' · <a href="#" id="rgAll">' + all + ' in all groups</a>' : '');
   if($('rgAll')) $('rgAll').onclick = function(e){ e.preventDefault(); PGREGF = ''; pgRegLoad(D); };
 }
+// ---- which version is live: the page and the server, under Sign Out
+var SRVNEED = 1009018;
+function srvTell(v){ var e = $('pgVer'), m = String(v || '').match(/v?(\d+)\.(\d+)\.(\d+)/), n = m ? m[1] * 1e6 + m[2] * 1e3 + +m[3] : 0, old = n < SRVNEED; if(!e) return; if(!$('srvVer')){ var d = document.createElement('div'); d.id = 'srvVer'; e.appendChild(d); }
+  $('srvVer').textContent = 'Server: ' + (m ? m[0] : 'older version') + (old ? ' · run the uploader' : ''); $('srvVer').style.cssText = old ? 'color:#fca5a5;font-weight:700' : ''; }
+showBoot = (function(o){ return function(d){ o(d); try { srvTell(d && d.srv); } catch(e){} }; })(showBoot);
+
+// ================================================================ 26 Dec 2026 (Saqib), v1.9.18: the documents too are kept on this computer
+// Only when the person switches it on for this computer. Encrypted like the records (readable only after signing in), in a store of its own.
+// Downloaded in parts from 4 pm to 9 am, or at once with "Download now". It carries on where it stopped; afterwards only new or changed documents are read.
+var DOCS = { on: false, have: null, total: 0, busy: false, db: null, bad: {}, msg: '', at: 0, first: [] };
+function docsFlag(){ return 'cc_docs_' + PREPU; }
+function docsState(){ try { return JSON.parse(localStorage.getItem(docsFlag()) || 'null'); } catch(e){ return null; } }
+function docsKeep(){ try { localStorage.setItem(docsFlag(), JSON.stringify({ on: 1, n: DOCS.have ? DOCS.have.size : 0, total: DOCS.total, at: DOCS.at })); } catch(e){} }
+function docsHr(){ var h = dubaiNow().getUTCHours(); return h >= 16 || h < 9; }
+function docsDb(){ if(DOCS.db) return Promise.resolve(DOCS.db);
+  return new Promise(function(ok, no){ var r = indexedDB.open('campuscore_docs_' + PREPU, 1); r.onupgradeneeded = function(){ r.result.createObjectStore('d'); r.result.createObjectStore('ix'); }; r.onsuccess = function(){ DOCS.db = r.result; ok(DOCS.db); }; r.onerror = function(){ no(r.error); }; }); }
+function dbAsk(rq){ return new Promise(function(ok, no){ rq.onsuccess = function(){ ok(rq.result); }; rq.onerror = function(){ no(rq.error); }; }); }
+async function docsIndex(){ if(DOCS.have) return DOCS.have; var db = await docsDb(), st = db.transaction('ix').objectStore('ix'), r = await Promise.all([dbAsk(st.getAllKeys()), dbAsk(st.getAll())]), m = new Map(); r[0].forEach(function(k, i){ m.set(k, r[1][i]); }); return DOCS.have = m; }
+function b64u8(b){ var s = atob(b), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+async function docSave(id, k, v, F){
+  if(!DOCS.on) return; var key = await prepKey(), nm = await prepName('d|' + id + '|' + k), iv = crypto.getRandomValues(new Uint8Array(12)), iv2 = crypto.getRandomValues(new Uint8Array(12));
+  var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, b64u8(F.b64)), m = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv2 }, key, new TextEncoder().encode(JSON.stringify({ name: F.name, type: F.type })));
+  var db = await docsDb(); await docsIndex(); if(!DOCS.on) return;
+  await new Promise(function(ok, no){ var tx = db.transaction(['d', 'ix'], 'readwrite'); tx.objectStore('d').put({ iv: iv, ct: ct, iv2: iv2, m: m }, nm); tx.objectStore('ix').put(v || '1', nm); tx.oncomplete = ok; tx.onabort = tx.onerror = function(){ no(tx.error || new Error('store')); }; });
+  DOCS.have.set(nm, v || '1');
+}
+async function docLocal(id, k, v){
+  if(!DOCS.on) return null; var nm = await prepName('d|' + id + '|' + k), H = await docsIndex(), hv = H.get(nm); if(!hv || (v && hv !== v && hv !== '1')) return null;      // Records now points to another file: read again
+  var db = await docsDb(), row = await dbAsk(db.transaction('d').objectStore('d').get(nm)); if(!row) return null;
+  var key = await prepKey(), m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: row.iv2 }, key, row.m))), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: row.iv }, key, row.ct), t = docKind(m);
+  return { name: m.name, type: m.type, mk: 1, url: URL.createObjectURL(new Blob([pt], { type: t === 'pdf' ? 'application/pdf' : t ? String(m.type).split(';')[0].trim().toLowerCase() : 'application/octet-stream' })) };
+}
+// opening a document is still recorded, also when it was already on the computer
+function docSeen(it){ if(!it.sid || it.seen) return; it.seen = 1; VQ.push({ id: it.sid, k: it.k }); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(3000); }
+async function docsWant(){                                        // what the records list and this computer does not have yet
+  var H = await docsIndex(), L = ((CACHE.stu12 && CACHE.stu12.list) || []).filter(function(r){ return !r[9]; }), out = [], n = 0;
+  for(var i = 0; i < L.length; i++){ var h = await prepGet('r:' + L[i][0]), D = (h && h.d && h.d.docs) || [];
+    for(var j = 0; j < D.length; j++){ var x = D[j]; if(!x.has) continue; n++; var hv = H.get(await prepName('d|' + L[i][0] + '|' + x.k)); if(!hv || (x.v && hv !== x.v && hv !== '1')) out.push([L[i][0], x.k]); } }
+  DOCS.total = n; return out;
+}
+async function docsRun(now){
+  if(!DOCS.on || DOCS.busy || !PREP.on || PREP.forgot || PREP.busy || (!now && !docsHr())) return;
+  DOCS.busy = true; DOCS.msg = ''; var may = function(){ return DOCS.on && !PREP.forgot && !PREP.busy && !SIGNED_OUT && (now || docsHr()); }, fails = 0;
+  try {
+    prepBtn(); var q = await docsWant(), today = dubaiToday(); q = q.filter(function(x){ return DOCS.bad[x.join('|')] !== today; }); docsKeep(); prepBtn();
+    var worker = async function(){
+      while(q.length && may() && fails < 5){
+        try { var es = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if(es && es.quota && es.quota - es.usage < 300 * 1048576){ DOCS.msg = 'Not enough free space on this computer'; fails = 9; return; } } catch(e){}
+        if(DOCS.first.length) q.sort(function(a, b){ return (DOCS.first.indexOf(b[0]) > -1) - (DOCS.first.indexOf(a[0]) > -1); });
+        var part = q.splice(0, 10), left = {}; part.forEach(function(x){ left[x.join('|')] = x; });
+        await bgWait(); if(!may()) return;
+        try {
+          var R = await bgCall(function(){ return apiPost('admDocsBulk', { want: part }); });
+          for(var i = 0; i < R.docs.length; i++){ var d = R.docs[i], kk = d.id + '|' + d.k; delete left[kk]; if(d.b64) await docSave(d.id, d.k, d.v, d); else DOCS.bad[kk] = today; }
+          if(R.docs.length){ fails = 0; for(var z in left) q.unshift(left[z]); } else fails++;
+        } catch(e){
+          if(isOut(e)) return; if(/unknown action/i.test(e.message || '')){ DOCS.msg = 'Needs server v1.9.18: run the uploader'; fails = 9; return; }
+          if(/quota/i.test((e.name || '') + (e.message || ''))){ DOCS.msg = 'Not enough free space on this computer'; fails = 9; return; }
+          fails++; for(var y in left) q.push(left[y]); await new Promise(function(ok){ setTimeout(ok, 15000); });
+        }
+        docsKeep(); prepBtn();
+      } };
+    var wk = docsHr() ? [worker(), worker(), worker()] : [worker()]; await Promise.all(wk); if(!q.length) DOCS.at = Date.now();
+  } catch(e){}
+  DOCS.busy = false; docsKeep(); prepBtn();
+}
+function docsLine(){
+  if(!DOCS.on) return 'Documents: not on this computer'; var n = DOCS.have ? DOCS.have.size : ((docsState() || {}).n || 0), t = DOCS.total, f = function(x){ return x.toLocaleString('en-GB'); };
+  if(DOCS.msg) return 'Documents: ' + DOCS.msg; if(DOCS.busy && !t) return 'Documents: checking…'; var bad = Object.keys(DOCS.bad).length;
+  return t && n + bad >= t ? 'Documents: ' + (bad ? f(n) + ' ready, ' + bad + ' could not be read' : 'all ' + f(n) + ' ready') : 'Documents: ' + f(n) + (t ? ' of ' + f(t) : '') + (DOCS.busy ? ' downloading' : docsHr() ? '' : ' · continues at 4 pm');
+}
+prepBtn = (function(o){ return function(txt){ o(txt); var b = $('prepBtn'); if(!b || !PREPU) return; b.innerHTML = b.innerHTML.replace('Up to date ·', 'Records up to date ·'); var i = document.createElement('i'); i.id = 'docLn'; i.textContent = docsLine(); if(!DOCS.on) i.style.color = '#fcd34d'; b.appendChild(i); }; })(prepBtn);
+function docsOn(){ DOCS.on = true; docsKeep(); try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){} prepBtn(); docsRun(true); }
+function docsOff(){ DOCS.on = false; DOCS.have = null; DOCS.total = 0; DOCS.bad = {}; try { localStorage.removeItem(docsFlag()); } catch(e){} if(DOCS.db){ DOCS.db.close(); DOCS.db = null; }
+  return new Promise(function(ok){ var r = indexedDB.deleteDatabase('campuscore_docs_' + PREPU); r.onsuccess = r.onerror = r.onblocked = function(){ ok(); }; }).then(function(){ prepBtn(); }); }
+prepForget = (function(o){ return function(){ return docsOff().then(o); }; })(prepForget);
+prepMenu = (function(o){ return function(){
+  o(); var bx = document.querySelector('.xov .abx'), ft = bx && bx.lastElementChild; if(!bx) return; var d = document.createElement('div'); d.className = 'dcs26';
+  d.innerHTML = '<b>Documents: passports, Emirates IDs, certificates, offer letters</b><p>' + (DOCS.on ? esc(docsLine().replace('Documents: ', '')).replace(/^./, function(c){ return c.toUpperCase(); }) + '. A document on this computer opens at once.'
+    : 'They are <b>not</b> on this computer: each one is read from CampusCore when you open it, so it is slow. Keep them here and they open at once. The first download takes a few hours (large files); it carries on by itself between 4 pm and 9 am while the portal is open.') + '</p><p class="w">Only on a computer that is yours alone and has a password. The copies are encrypted and open only after you sign in here. Every opening is still recorded.</p>' +
+    (DOCS.on ? (DOCS.busy ? '' : '<button class="btn p" id="dcNow">Download now</button> ') + '<button class="btn" id="dcOff">Remove the documents from this computer</button>' : '<button class="btn p" id="dcOn">Keep the documents on this computer</button>');
+  bx.insertBefore(d, ft); var cl = function(){ var x = document.querySelector('.xov'); if(x) x.remove(); };
+  if($('dcOn')) $('dcOn').onclick = function(){ cl(); docsOn(); toast('Started. The progress is shown above Sign Out. Please leave the portal open.'); };
+  if($('dcNow')) $('dcNow').onclick = function(){ cl(); DOCS.bad = {}; docsRun(true); }; if($('dcOff')) $('dcOff').onclick = function(){ cl(); docsOff().then(function(){ toast('The documents are no longer on this computer.'); }); };
+}; })(prepMenu);
+(function(o){ PREPREADY.then(function(){ var s = docsState(); DOCS.on = !!(s && s.on && PREP.on); if(DOCS.on){ DOCS.total = s.total || 0; DOCS.at = s.at || 0; docsIndex().then(function(){ prepBtn(); }).catch(function(){}); } prepBtn(); setTimeout(function(){ docsRun(); }, 30000);
+  setInterval(function(){ if(DOCS.on && !DOCS.busy && (!DOCS.at || Date.now() - DOCS.at > 3 * 3600000)) docsRun(); }, 60000); }); })();
 </script>
 </body>
 </html>
