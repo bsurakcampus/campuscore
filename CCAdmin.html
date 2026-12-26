@@ -1493,6 +1493,15 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 .prep13 i{display:block;font-style:normal;font-size:10.5px;opacity:.75;padding-left:14px}.prep13:hover{color:#e2e8f0}
 @keyframes p13{to{transform:rotate(360deg)}}
 </style>
+<style id="reg23dec">/* 23 Dec 2026: register window */
+.rgw15.fit{overflow:auto;overscroll-behavior:contain}
+.rgw15.fit .rg15.fx16 tr:first-child th{position:sticky;top:0;z-index:3}
+.rgw15.fit .rg15.fx16 tr:first-child .s1,.rgw15.fit .rg15.fx16 tr:first-child .s2,.rgw15.fit .rg15.fx16 tr:first-child .s3,.rgw15.fit .rg15.fx16 tr:first-child .s4,.rgw15.fit .rg15.fx16 tr:first-child .s5{z-index:5}
+#main.rgfit{padding-bottom:0}
+/* 26 Dec 2026: the logo box fits the left menu (no sideways scroll bar, logo not cut) and the page version is shown */
+.side .brand{margin:0 0 8px!important}
+.pgver{margin-top:7px;font-size:10.5px;color:#8fa3c7;text-align:center}
+</style>
 </head>
 <body>
 <div id="boot"><div class="ring"><img src="bsu-logo.png" alt="Bath Spa University" onerror="this.style.display='none'"></div><div class="b1">Bath Spa University · RAK Campus</div><div class="b2" id="bootMsg">Admin Portal · loading…</div></div>
@@ -1522,7 +1531,7 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <div class="sec-l" id="ownSec" hidden>Owner only</div>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
     </div>
-    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button></div>
+    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 26 Dec 2026, 14:24</div></div>
   </aside>
   <div class="main" id="main">
     <div class="pg" id="pg-dash">
@@ -1685,11 +1694,12 @@ function isOut(e){ return e && /^SIGNED_OUT/.test(String(e.message || '')); }
 var ADM_MAP = { tutBoot: 'admBoot', tutStudents: 'admStudents', tutStudent: 'admStudent', tutReqDoc: 'admReqDoc' };
 function admMap(p){ return ADM_MAP[p.action] ? Object.assign({}, p, { action: ADM_MAP[p.action] }) : p; }
 async function apiFetch(params){
-  params = admMap(params); var signed = /^(tut|adm)[A-Z]/.test(params.action), last, fixed = false;
-  for(var a = 0; a < 3; a++){
+  params = Object.assign({}, admMap(params)); var MS = params._ms || 30000, TR = params._try || 3; delete params._ms; delete params._try;   // 23 Dec 2026
+  var signed = /^(tut|adm)[A-Z]/.test(params.action), last, fixed = false;
+  for(var a = 0; a < TR; a++){
     try {
       var q = signed ? await sealGet(params) : params;
-      var ctl = new AbortController(), tmo = setTimeout(function(){ ctl.abort(); }, 30000), r;
+      var ctl = new AbortController(), tmo = setTimeout(function(){ ctl.abort(); }, MS), r;
       try { r = await fetch(API + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&'), { cache: 'no-store', signal: ctl.signal }); }
       catch(fe){ throw new Error(ctl.signal.aborted ? 'CampusCore took too long to answer. Please press Retry.' : 'Could not reach CampusCore. Check the internet connection and press Retry.'); }
       finally { clearTimeout(tmo); }
@@ -1697,7 +1707,7 @@ async function apiFetch(params){
       if(j.status !== 'ok' && signed && !fixed && /^CLOCK:\d+$/.test(String(j.message || ''))){ fixed = true; OFF = Number(String(j.message).slice(6)) - Date.now(); saveOff(); a--; continue; }
       if(j.status !== 'ok'){ var se = new Error(j.message || 'Error'); se.said = true; throw se; }
       return j.data;
-    } catch(e){ last = e; if(e.said) break; if(a < 2) await new Promise(function(res){ setTimeout(res, 800 * (a + 1)); }); }
+    } catch(e){ last = e; if(e.said) break; if(a < TR - 1) await new Promise(function(res){ setTimeout(res, 800 * (a + 1)); }); }
   }
   if(isOut(last)) ended();
   throw last;
@@ -4669,7 +4679,8 @@ async function prepRun(manual){
   var all = manual === true;                                       // "Update now": everything again
   PREP.busy = true; PREP.stop = false; var run = PREP.run = (PREP.run || 0) + 1;
   try {
-    var t0 = Date.now(), cutAt = nightCut(), night = isNightTime(); await prepKey();
+    var t0 = Date.now(), cutAt = nightCut(), night = isNightTime(), hr = dubaiNow().getUTCHours(), work = hr >= 9 && hr < 16, full = night || hr >= 16; PREP.work = work;   // 23 Dec 2026: from 9 to 4 only what is missing is read
+    await prepKey();
     try { var st0 = prepState() || {}; localStorage.setItem(prepFlagKey(), JSON.stringify({ at: st0.at || 0, n: st0.n || 0, busy: 1 })); } catch(e){}
     PREP.on = true; prepBtn('lists and programmes');
     async function fresh(k){ if(all) return false; var h = await prepGet(k).catch(function(){ return null; }); return !!(h && h.d && h.t >= cutAt); }
@@ -4684,11 +4695,11 @@ async function prepRun(manual){
         if(await fresh('pg:' + nm)){ if(!CACHE.pg[nm]){ var hq = await prepGet('pg:' + nm); if(hq) CACHE.pg[nm] = hq.d; } continue; }
         prepBtn('programme ' + (j + 1) + ' of ' + CACHE.pgs.progs.length);
         try { var P = await get({ action: 'admProg', name: nm }); CACHE.pg[nm] = P; await prepPut('pg:' + nm, P); } catch(e){ if(isOut(e)) throw e; } } }
-    await prepRegs(all, run, cutAt, night);
+    await prepRegs(all, run, cutAt, full);
     await prepWarm(all, run, cutAt);
     var L = (CACHE.stu12 && CACHE.stu12.list) || [], ids = L.filter(function(r){ return !r[9]; }).map(function(r){ return r[0]; }), done = 0, B = 15;
     var stale = []; for(var k = 0; k < ids.length; k++){ var h = all ? null : await prepGet('r:' + ids[k]);
-      if(!h || !h.d || !h.d.docs || (night && h.t < cutAt) || Date.now() - h.t > 36 * 3600000) stale.push(ids[k]); }   // review 10 Dec: 36 h at most   // records: at night once a day; in the day only the missing ones (an opened record is always read live)
+      if(!h || !h.d || (!work && (!h.d.docs || (full && h.t < cutAt) || Date.now() - h.t > 36 * 3600000))) stale.push(ids[k]); }   // review 10 Dec: 36 h at most   // records: at night once a day; in the day only the missing ones (an opened record is always read live)
     var fresh0 = ids.length - stale.length, got = 0;
     async function worker(){ while(stale.length && !PREP.stop && run === PREP.run){ var part = stale.splice(0, B);
       await bgWait(run); if(PREP.stop || run !== PREP.run) return;
@@ -4697,7 +4708,7 @@ async function prepRun(manual){
     await (night ? Promise.all([worker(), worker()]) : worker());   // two at a time at night, one in the day
     if(PREP.forgot || PREP.stop || run !== PREP.run){ PREP.busy = false; prepBtn(); return; }
     var ready = fresh0 + got, miss = ids.length - ready;
-    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ready })); } catch(e){}
+    try { localStorage.setItem(prepFlagKey(), JSON.stringify({ at: Date.now(), n: ready, day: !all && !full ? 1 : 0 })); } catch(e){}
     prepBtn(); if(all) toast(miss > 0 ? 'Updated ' + ready + ' of ' + ids.length + ' records. The other ' + miss + ' will be tried again on the next update.' : '✓ Up to date (' + ready + ' records, ' + Math.round((Date.now() - t0) / 60000) + ' min).', miss > 0);
   } catch(e){ prepBtn(); if(!isOut(e) && all) toast('Updating stopped: ' + (e.message || e) + '. Press it again to carry on.', true); }
   PREP.busy = false;
@@ -4709,7 +4720,7 @@ async function prepLoad(){                                        // after sign-
       if(!no){ prepTimers(5000, 'auto'); }
       return;
     }
-    PREP.on = true; prepBtn();
+    PREP.on = true; prepBtn(); prepGet('views').then(function(h){ if(h && h.d && h.d.length){ h.d.forEach(function(x){ if(!VQ.some(function(y){ return y.id === x.id; })) VQ.push(x); }); vqGo(5000); } }).catch(function(){});   // views waiting to be recorded
     try {
       var map = [['stulist', 'stu12'], ['dash', 'dash'], ['pgs', 'pgs'], ['cls', 'cls'], ['alum', 'alum'], ['week', 'week12']]; if(BOOT.me.acc) map.push(['acc', 'acc']);
       for(var i = 0; i < map.length; i++){ var h = await prepGet(map[i][0]); if(map[i][0] === 'dash' && h && h.d && h.d.today && h.d.today !== dubaiToday()) continue; if(h && !CACHE[map[i][1]]) CACHE[map[i][1]] = h.d; }
@@ -4728,18 +4739,40 @@ function prepTimers(first, how){
 showBoot = (function(orig){ return function(d){ orig(d);
   crypto.subtle.digest('SHA-256', new TextEncoder().encode('cc|' + d.me.email)).then(function(h){ PREPU = Array.prototype.map.call(new Uint8Array(h), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16); prepLoad(); }); }; })(showBoot);
 var PRSEQ = 0;
-openStudent = (function(orig){ return function(id){
-  var k = cKey('r', 's' + id);
-  if(!PREP.on || cGet(k)){ orig(id); return; }
-  var my = ++PRSEQ;
-  prepGet('r:' + id).then(function(h){
-    if(my !== PRSEQ) return;
-    if(!h){ orig(id); return; }
-    $('arsSug').hidden = true; $('arsIn').value = id; SREC = h.d; renderStudent();          // the prepared copy at once
-    apiFetch({ action: 'tutStudent', q: id }).then(function(d){ if(!d.docs && h.d.docs) d.docs = h.d.docs; cPut(k, d); prepPut('r:' + id, d); if(my !== PRSEQ) return; SREC = d; renderStudent(); })   // the server confirms (view recorded) and refreshes
-      .catch(function(e){ if(isOut(e) || my !== PRSEQ) return; SREC = null; $('arsOut').innerHTML = '<div class="nm-info" style="font-size:13px;color:#b91c1c">' + esc(e.message || 'Could not open the record.') + '</div>'; });
+// 23 Dec 2026 (Saqib): a record opens from the copy on this computer and STAYS open. CampusCore is asked quietly for anything newer; when it
+// is slow or cannot be reached, the copy stays on the screen with one small line (before, the open record was replaced by an error).
+// The view is still recorded: at once with the quiet question, or from the list below as soon as CampusCore answers.
+var VQ = [], VQT = 0;
+function vqAdd(id, name){ if(!VQ.some(function(x){ return x.id === id; })) VQ.push({ id: id, name: name }); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(20000); }
+function vqGo(ms){ clearTimeout(VQT); if(VQ.length) VQT = setTimeout(vqSend, ms); }
+function vqSend(){ var x = VQ[0]; if(!x) return;
+  bgCall(function(){ return apiPost('admViewMark', { id: x.id, name: x.name }); }).then(function(){ VQ.shift(); if(PREP.on) prepPut('views', VQ).catch(function(){}); vqGo(500); }, function(e){ if(isOut(e)) return; if(e && e.said && !/not recorded/i.test(e.message || '')){ VQ.shift(); vqGo(500); return; } vqGo(60000); }); }
+function recWhen(t){ return t ? prepWhen(t) : ''; }
+function recLine(html){ var b = $('recLine'); if(!html){ if(b) b.remove(); return; } if(!b){ b = document.createElement('div'); b.id = 'recLine'; b.style.cssText = 'font-size:12px;color:#475569;background:#f8fafc;border:1px solid #cbd5e1;padding:6px 12px;margin-bottom:8px'; $('arsOut').parentNode.insertBefore(b, $('arsOut')); } b.innerHTML = html; }
+function recSame(a, b){ var f = function(x){ x = Object.assign({}, x); ['docs', 'rcon', 'sreq', 'rerr', '_mf'].forEach(function(k){ delete x[k]; }); return JSON.stringify(x); }; try { return f(a) === f(b); } catch(e){ return false; } }
+openStudent = function(id){
+  id = String(id); var k = cKey('r', 's' + id), my = ++PRSEQ, sb = ++SBUSY, mem = cGet(k), mine = function(){ return my === PRSEQ && sb === SBUSY; };
+  $('arsSug').hidden = true; $('arsIn').value = id; $('arsIn').blur(); recLine('');
+  function live(h){                                                // h = the copy already on the screen, or null
+    apiFetch({ action: 'tutStudent', q: id, _ms: 90000, _try: h ? 1 : 2 }).then(function(d){
+      if(h && !d.docs && h.d.docs) d.docs = h.d.docs; cPut(k, d); if(PREP.on) prepPut('r:' + id, d).catch(function(){});
+      if(!mine()) return; recLine('');
+      if(h && SREC && SREC.id === d.id){ if(recSame(SREC, d)) return; if(SREC.rcon){ d.rcon = SREC.rcon; d.sreq = SREC.sreq; } }   // nothing new: the page is left as it is
+      SREC = d; renderStudent();
+    }).catch(function(e){
+      if(isOut(e)) return;
+      if(h && !e.said){ vqAdd(id, (h.d && h.d.name) || ''); if(mine()) recLine('Showing the copy kept on this computer' + (h.t ? ', from <b>' + esc(recWhen(h.t)) + '</b>' : '') + '. CampusCore is slow to answer just now. <button type="button" class="btn-o" id="recAgain" style="padding:2px 9px;margin-left:6px;font-size:11.5px">Check again</button>'), $('recAgain').onclick = function(){ recLine('Checking…'); my = ++PRSEQ; sb = ++SBUSY; live(h); }; return; }
+      if(!mine()) return; SREC = null;                             // CampusCore refused (no such student, view not recorded), or there is no copy to show
+      $('arsOut').innerHTML = '<div class="nm-info" style="font-size:13px;color:#b91c1c">' + esc(e.said ? (e.message || 'Could not open the record.') : 'This record is not on this computer yet, and CampusCore is slow to answer.') + (e.said ? '' : ' <button type="button" class="btn-o" id="recAgain" style="margin-left:8px">Try again</button>') + '</div>';
+      var g = $('recAgain'); if(g) g.onclick = function(){ openStudent(id); }; });
+  }
+  if(mem){ SREC = mem.d; renderStudent(); if(Date.now() - mem.t < 60000) return; live(mem); return; }
+  (PREP.on ? prepGet('r:' + id) : Promise.resolve(null)).catch(function(){ return null; }).then(function(h){
+    if(!mine()) return;
+    if(h && h.d){ SREC = h.d; renderStudent(); live(h); return; }
+    SREC = null; $('arsOut').innerHTML = '<div class="nm-info" style="font-size:13px">⏳ Opening the record of ' + esc(id) + '…</div>'; live(null);
   });
-}; })(openStudent);
+};
 
 // ---------------------------------------------------------------- Student Records: list on the left (as in the mock)
 var SRF = 'all', SRQ = '', SRHIDE = false;
@@ -5036,7 +5069,7 @@ apiFetch = (function(orig){ return function(p){
     return h.d;
   });
 }; })(apiFetch);
-var PCG_KEEP = { admBulk: 1, admPrep: 1, admAttEdit: 1, tutAttEdit: 1, admExportLog: 1, admSndG: 1, admSndAs: 1 };   // 10 Dec 2026: these do not change every copied page
+var PCG_KEEP = { admViewMark: 1, admBulk: 1, admPrep: 1, admAttEdit: 1, tutAttEdit: 1, admExportLog: 1, admSndG: 1, admSndAs: 1 };   // 10 Dec 2026: these do not change every copied page
 var PCG_SHORT = { admTasks: 1, admXList: 1, admStuDocs: 1, admAttSum: 1, admRiskAll: 1, admAnnList: 1 };      // pages to act on: at most 1 hour old
 var PCG_ATT = { admAttSum: 1, admRiskAll: 1, admDash: 1 };                                                 // changed by an attendance change
 function pcgAttAt(){ try { return +localStorage.getItem(pcgPostKey() + '_att') || 0; } catch(e){ return 0; } }
@@ -5053,7 +5086,7 @@ async function prepRegs(all, run, cutAt, night){
   for(var i = 0; i < U.length; i++){
     if(PREP.stop || run !== PREP.run) return;
     var k = 'run:' + U[i].t + '|' + U[i].runId, h = await prepGet(k).catch(function(){ return null; });
-    if(!all && h && h.d && (!night || h.t >= cutAt) && Date.now() - h.t < 36 * 3600000) continue;      // 10 Dec 2026: registers once a day at night (opening a module still reads it)
+    if(!all && h && h.d && (PREP.work || ((!night || h.t >= cutAt) && Date.now() - h.t < 36 * 3600000))) continue;      // 10 Dec 2026: registers once a day at night (opening a module still reads it)
     prepBtn('module registers ' + (i + 1) + ' of ' + U.length);
     await bgWait(run); if(PREP.stop || run !== PREP.run) return;
     try { var d = await bgCall(function(){ return apiFetch({ action: 'admRun', t: U[i].t, runId: U[i].runId, _live: 1 }); }); await prepPut(k, d); cPut('tp_pgrun_' + U[i].t + '_' + U[i].runId, d); } catch(e){ if(isOut(e)) throw e; }
@@ -5571,7 +5604,7 @@ async function pgRegLoad(D){
   }
   b = $('pgReg1'); if(!b || PGREG !== key) return;
   if(!inView) PGREGR = { k: ck2, R: R, at: Date.now(), KS: KS };
-  var sx = b.querySelector('.rgw15'), sl = sx ? sx.scrollLeft : 0;   // review 7 Dec: keep the sideways scroll
+  var sx = b.querySelector('.rgw15'), sl = sx ? sx.scrollLeft : 0, st0 = sx ? sx.scrollTop : 0;   // review 7 Dec: keep the sideways scroll
   var S = {}, order = []; PGMK = [];
   R.forEach(function(d, ti){ if(!d) return; (d.classes || []).forEach(function(c){
     var marks = c.hist || {}, ses = c.sessions || [];
@@ -5607,7 +5640,7 @@ async function pgRegLoad(D){
           DT.map(function(d){ var on = d === PGSEL; return '<td class="mk15' + (on ? ' sel' : '') + '">' + (by[d] || []).map(function(c){ return '<i class="' + (c[0] === '-' ? 'N' : c[0]) + (PGSAV[c[1]] ? ' sv' : '') + '"' + (on ? ' data-mk="' + c[1] + '" title="Click: Present → Absent → Late"' : '') + '>' + (c[0] === '-' ? '·' : c[0]) + '</i>'; }).join('') + '</td>'; }).join('') +
           '<td class="fl15"></td><td class="e1">' + o.p + '</td><td class="e2">' + o.l + '</td><td class="e3">' + o.a + '</td><td class="e4">' + (o.pct == null ? '–' : '<b class="' + (o.pct < 50 ? 'F' : o.pct < 60 ? 'R' : o.pct < 70 ? 'A' : 'G') + '">' + o.pct + '%</b>') + '</td></tr>'; }).join('') + '</table></div>';
     })();
-  var sx2 = b.querySelector('.rgw15'); if(sx2 && sl) sx2.scrollLeft = sl;
+  var sx2 = b.querySelector('.rgw15'); if(sx2){ regFit(); if(sl) sx2.scrollLeft = sl; if(st0) sx2.scrollTop = st0; }
   $('pgRegBack').onclick = function(){ PGREG = ''; PGSEL = ''; drawProg(); };
   b.querySelectorAll('[data-rec]').forEach(function(q){ q.onclick = function(e){ e.preventDefault(); openRec(q.dataset.rec); }; });
   b.querySelectorAll('[data-mk]').forEach(function(q){ q.onclick = function(){ pgMarkEdit(D, +q.dataset.mk, T); }; });
@@ -5622,7 +5655,7 @@ async function pgRegLoad(D){
     toast('Opening the print window: choose “Save as PDF”.');
     setTimeout(function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ toast('Could not open the print window: ' + (e.message || e), true); } }, 300);
   };
-  b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; pgRegLoad(D); }; });   // the chosen date stays while switching groups
+  b.querySelectorAll('[data-gf]').forEach(function(q){ q.onclick = function(){ PGREGF = q.dataset.gf; var z = b.querySelector('.rgw15'); if(z) z.scrollTop = 0; pgRegLoad(D); }; });   // the chosen date stays while switching groups
   b.querySelectorAll('[data-dsel]').forEach(function(q){ q.onclick = function(){ PGSEL = PGSEL === q.dataset.dsel ? '' : q.dataset.dsel; pgRegLoad(D); }; });
   var dn = $('pgSelDone'); if(dn) dn.onclick = function(){ PGSEL = ''; pgRegLoad(D); };
 }
@@ -5698,7 +5731,7 @@ prepBtn = (function(orig){ return function(txt){
   var st = prepState();
   b.className = 'prep13' + (txt || (st && st.busy) ? ' busy' : st && st.at ? ' ok' : ' busy');
   b.innerHTML = (txt || (st && st.busy)) ? '<span>↻</span> Updating quietly' + (txt ? '<i>' + esc(txt) + '</i>' : '') :
-                st && st.at ? '<span>✓</span> Up to date · ' + esc(prepWhen(st.at)) : '<span>↻</span> Getting ready<i>first time on this computer</i>';
+                st && st.at ? '<span>✓</span> ' + (st.day ? 'Ready<i>records refresh after 4 pm</i>' : 'Up to date · ' + esc(prepWhen(st.at))) : '<span>↻</span> Getting ready<i>first time on this computer</i>';
   b.title = 'This computer keeps an encrypted copy so every page opens at once. It is brought up to date every night after 10:30 pm. Click for options (for example on a shared computer).';
 }; })(prepBtn);
 go = (function(orig){ return function(p){ orig(p); try { prepBtn(); } catch(e){} }; })(go);
@@ -5713,7 +5746,7 @@ function nightCut(t){ var n = t || Date.now(), d = dubaiNow(n);
   return c > n ? c - 864e5 : c; }
 function isNightTime(t){ var d = dubaiNow(t), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= NIGHT_HM[0] * 60 + NIGHT_HM[1] || m < 7 * 60; }
 function prepState(){ try { return JSON.parse(localStorage.getItem(prepFlagKey()) || 'null'); } catch(e){ return null; } }
-function prepDue(){ var st = prepState(); return !st || !!st.busy || !(st.at >= nightCut()); }
+function prepDue(){ var st = prepState(), hr = dubaiNow().getUTCHours(); return !st || !!st.busy || !(st.at >= nightCut()) || (!!st.day && (hr >= 16 || hr < 7)); }   // day: the night was missed, so the records are read after 4 pm
 function prepWhen(t){ var d = dubaiNow(t), n = dubaiNow(), hm = ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
   var day = function(x){ return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate()); }, diff = Math.round((day(n) - day(d)) / 864e5);
   if(diff === 0) return (d.getUTCHours() < 7 && n.getUTCHours() >= 7 ? 'last night ' : 'today ') + hm;
@@ -6046,6 +6079,19 @@ document.addEventListener('click', function(e){
   rows.sort(function(a, b){ var x = val(a), y = val(b); if(x === null && y === null) return 0; if(x === null) return 1; if(y === null) return -1; if(x[0] !== y[0]) return (x[0] - y[0]) * (up ? 1 : -1); return (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) * (up ? 1 : -1); }).forEach(function(r){ par.appendChild(r); });
   tail.forEach(function(r){ par.appendChild(r); });
 }, true);
+
+// ---------------------------------------------------------------- 23 Dec 2026 (Saqib): the module register scrolls inside its own window.
+// The heading row stays on top, and the window ends level with the Sign Out button, so the page itself does not scroll.
+function regFitOff(){ var m = $('main'); if(m) m.classList.remove('rgfit'); var w = document.querySelector('#pgReg1 .rgw15'); if(w){ w.classList.remove('fit'); w.style.maxHeight = ''; } }
+function regFit(){
+  var w = document.querySelector('#pgReg1 .rgw15'), m = $('main'), so = $('signOutBtn'); if(!w || !m || !w.offsetParent){ if(m) m.classList.remove('rgfit'); return; }
+  m.classList.add('rgfit'); w.classList.add('fit');
+  var vb = m.getBoundingClientRect().bottom, sb = so && so.offsetParent ? so.getBoundingClientRect().bottom : vb - 28, end = Math.min(sb > 200 ? sb : vb - 28, vb - 10);
+  w.style.maxHeight = Math.max(260, Math.floor(end - (w.getBoundingClientRect().top + m.scrollTop))) + 'px';
+}
+window.addEventListener('resize', regFit);
+go = (function(orig){ return function(p){ orig(p); regFit(); }; })(go);
+drawProg = (function(orig){ return function(){ orig(); regFit(); }; })(drawProg);
 </script>
 </body>
 </html>
