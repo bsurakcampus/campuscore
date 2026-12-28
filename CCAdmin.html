@@ -1527,6 +1527,8 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
 
 .dcs26{border:1.5px solid #1667A5;background:#f2f7fb;padding:12px 14px;margin:4px 0 6px;font-size:13px;line-height:1.55}.dcs26 p{margin:4px 0 8px}.dcs26 .w{color:#92400e;font-size:12.5px}
 </style>
+<style id="up28css">.abx .up28{display:block;text-transform:none;letter-spacing:0;font-weight:500;margin:0;border:2px dashed #94a3b8;background:#f8fafc;padding:16px;text-align:center;font-size:13.5px;cursor:pointer;color:#334155}.up28:hover,.up28.on{border-color:#1667A5;background:#eef6fc}.up28 b{color:#1667A5;text-transform:none;text-decoration:underline}.up28 small{display:block;margin-top:3px;color:#64748b;font-size:12px}.up28 input{position:absolute;opacity:0;width:1px;height:1px}
+.hint28{font-size:12.5px;color:#92400e;margin:9px 0 5px;font-weight:600}.ul28{max-height:290px;overflow:auto;margin-bottom:8px}.u1{display:grid;grid-template-columns:1fr auto 28px;gap:2px 8px;align-items:center;border:1px solid #e2e8f0;border-left:4px solid #94a3b8;padding:7px 8px 6px 10px;margin-top:6px;background:#fff}.u1 input{grid-column:1;border:1px solid #cbd5e1;border-radius:0;padding:6px 8px;font:600 13px var(--sans);min-width:0;width:100%;box-sizing:border-box}.u1 input:disabled{background:#f8fafc;color:#475569}.u1 small{grid-column:1/-1;grid-row:2;color:#64748b;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u1 span{font-size:12px;font-weight:700;color:#1667A5;max-width:230px}.u1 button{border:0;background:none;color:#64748b;font-size:14px;cursor:pointer;padding:4px}.u1 button:hover{color:#b91c1c}.u1.ok{border-left-color:#15803d}.u1.ok span{color:#15803d}.u1.no{border-left-color:#b91c1c}.u1.no span{color:#b91c1c}.u1.go{border-left-color:#1667A5;background:#f2f7fb}</style>
 </head>
 <body>
 <div id="boot"><div class="ring"><img src="bsu-logo.png" alt="Bath Spa University" onerror="this.style.display='none'"></div><div class="b1">Bath Spa University · RAK Campus</div><div class="b2" id="bootMsg">Admin Portal · loading…</div></div>
@@ -1556,7 +1558,7 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <div class="sec-l" id="ownSec" hidden>Owner only</div>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
     </div>
-    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 26 Dec 2026, 16:07</div></div>
+    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 28 Dec 2026, 13:07</div></div>
   </aside>
   <div class="main" id="main">
     <div class="pg" id="pg-dash">
@@ -2612,7 +2614,7 @@ function renderStudent(){
   });
   var accC = function(i, v){ return (i === 0 && /^registered$/i.test(v)) || (i === 1 && /^clear$/i.test(v)) ? '#16a34a' : v === '–' ? '#94a3b8' : '#dc2626'; };
   var attc = R.att == null ? '' : R.att >= 85 ? 'g' : R.att >= 70 ? 'a' : 'r';
-  var notes = (R.notes || []).map(function(n){ return '<div class="nm-old" style="white-space:pre-wrap">' + esc(n.note) + (n.why ? ' <span class="why26">Reason: ' + esc(n.why) + '</span>' : '') + (n.files && n.files.length ? '<div class="fls26">' + fLinks(n.files) + '</div>' : '') + '<small>' + esc(n.by || '') + (n.date ? ' · ' + esc(fmtD(n.date, 1)) : '') + (n.mod ? ' · ' + esc(n.mod) : '') + '</small></div>'; }).join('');
+  var notes = ffJoin(R.notes).map(function(n){ return '<div class="nm-old" style="white-space:pre-wrap">' + esc(n.note) + (n.why ? ' <span class="why26">Reason: ' + esc(n.why) + '</span>' : '') + (n.files && n.files.length ? '<div class="fls26">' + fLinks(n.files) + '</div>' : '') + '<small>' + esc(n.by || '') + (n.date ? ' · ' + esc(fmtD(n.date, 1)) : '') + (n.mod ? ' · ' + esc(n.mod) : '') + '</small></div>'; }).join('');
   $('arsOut').innerHTML = '<div class="sh"><span class="hav" id="sHav">' + esc(initials(R.name)) + '</span><div style="flex:1;min-width:0"><div style="padding-right:250px"><div class="nm2">' + esc(R.name) + '<small>BSU ID# ' + esc(R.id) + '</small></div><div class="pg">' + esc(R.prog) + (R.year ? ' · ' + esc(R.year) : '') + (R.level ? ' · Level Entry: ' + esc(R.level) : '') + '</div>' + grpChips(R.groups) + '</div>'
     + '<div class="chips" style="align-items:center"><span class="g">● ' + esc(R.status) + '</span>' + (R.dob ? '<span>DOB: ' + esc(R.dob) + '</span>' : '') + (R.age != null ? '<span>Age: ' + R.age + '</span>' : '') + (R.nat || R.gender ? '<span>' + esc([R.nat, R.gender].filter(Boolean).join(' · ')) + '</span>' : '')
     + (R.att == null ? '<span>Overall Attendance: no classes yet</span>' : '<button type="button" class="attbtn ' + attc + '" id="sCal" title="Open the complete attendance record">📅 Overall Attendance: ' + R.att + '% ›</button>')
@@ -2652,25 +2654,51 @@ function recFolder(){
   apiFetch({ action: 'admFolder', id: R.id }).then(function(r){ R.folderUrl = r.url; if(w && !w.closed){ try { w.opener = null; } catch(e){} w.location.replace(r.url); } else toast('The folder is ready: click the card again (the browser blocked the new tab).'); })
     .catch(function(e){ try { if(w) w.close(); } catch(_){} if(isOut(e)) return; toast(e.message || 'Could not open the folder.', true); });
 }
+// 28 Dec 2026 (Saqib): any number of files at once. Each file has its own name and is saved one after the other in "From the Admin Portal".
+// A file that fails stays in the list with the reason and can be sent again; the files already saved are never sent twice.
 function recUpload(R, done){
-  var o = ov('<h3>Upload a file</h3><p style="font-size:12.5px;color:#475569;margin:0 0 6px">' + esc(R.name) + ' · ' + esc(R.id) + ' · saved into this student\'s folder in Records, in the subfolder "From the Admin Portal", and recorded with your name. Nothing in the folder is replaced.</p>' +
-    '<label class="f" for="ruWhat">What is this document</label><input class="f" id="ruWhat" type="text" maxlength="80" placeholder="For example: Study break application">' +
-    '<label class="f" for="ruFile">File (PDF, JPG or PNG, up to 10 MB)</label><input class="f" id="ruFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">' +
-    '<label class="f" for="ruNote">Note (optional)</label><input class="f" id="ruNote" type="text" maxlength="300" placeholder="Who gave it, and why">' +
-    '<p id="ruErr" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" data-x>Cancel</button> <button class="btn p" id="ruGo">Upload</button></div>');
-  $('ruGo').onclick = function(){
-    var what = $('ruWhat').value.replace(/\s+/g, ' ').trim(), f = $('ruFile').files[0], b = $('ruGo');
-    var bad = what.length < 3 ? 'Please write what this document is.' : !f ? 'Please choose a file.' : f.size > 10 * 1024 * 1024 ? 'The file is too large (10 MB at most).' : !/^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type) ? 'Only PDF, JPG and PNG files can be uploaded.' : '';
-    if(bad){ $('ruErr').textContent = bad; $('ruErr').hidden = false; return; }
-    b.disabled = true; b.textContent = 'Uploading…'; $('ruErr').hidden = true;
-    var fail = function(m){ $('ruErr').textContent = m || 'Could not upload.'; $('ruErr').hidden = false; b.disabled = false; b.textContent = 'Upload'; };
-    var fr = new FileReader(); fr.onerror = function(){ fail('The file could not be read.'); };
-    fr.onload = function(){ var b64 = String(fr.result || '').split(',')[1] || '';
-      apiPost('admFolderUp', { id: R.id, what: what, note: $('ruNote').value.replace(/\s+/g, ' ').trim(), type: f.type, b64: b64 }).then(function(r){ o.remove(); if(r.note){ var RR = SREC && SREC.id === R.id ? SREC : R; RR.notes = [r.note].concat(RR.notes || []); recKeep(RR); if(SREC === RR) renderStudent(); } toast('✓ Saved in the student folder (From the Admin Portal)' + (r.note ? ' and linked in the notes' : '') + ': ' + r.name); if(done) done(); })
-        .catch(function(e){ if(isOut(e)) return; fail(e.message); }); };
-    fr.readAsDataURL(f);
+  var o = ov('<h3>Upload files</h3><p style="font-size:12.5px;color:#475569;margin:0 0 8px">' + esc(R.name) + ' · ' + esc(R.id) + ' · saved into this student\'s folder in Records, in the subfolder "From the Admin Portal", and recorded with your name. Nothing in the folder is replaced.</p>' +
+    '<label class="up28" id="ruDrop" for="ruFile"><b>Choose files</b> or drop them here<small>As many as you need · PDF, JPG or PNG · up to 10 MB each</small><input id="ruFile" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>' +
+    '<div id="ruList" class="ul28"></div>' +
+    '<label class="f" for="ruNote">Note for all the files (optional)</label><input class="f" id="ruNote" type="text" maxlength="300" placeholder="Who gave them, and why">' +
+    '<p id="ruErr" class="warn" hidden></p><div style="text-align:right;margin-top:12px"><button class="btn" id="ruX">Cancel</button> <button class="btn p" id="ruGo" disabled>Upload</button></div>');
+  var Q = [], busy = false, stop = false, saved = 0, MB = function(n){ return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; };
+  var left = function(){ return Q.filter(function(x){ return !x.ok && !x.bad; }); }, warn = function(m){ var e = $('ruErr'); if(!e) return; e.textContent = m || ''; e.hidden = !m; };
+  function tell(){ if(!o.isConnected) return; var n = left().length, g = $('ruGo'); g.disabled = busy || !n; g.textContent = busy ? 'Uploading ' + Math.min(saved + 1, saved + n) + ' of ' + (saved + n) + '…' : Q.some(function(x){ return x.err; }) ? 'Try again (' + n + ')' : 'Upload' + (n ? ' ' + n + ' file' + (n === 1 ? '' : 's') : ''); $('ruX').textContent = busy ? 'Stop' : saved ? 'Close' : 'Cancel'; }
+  function draw(){
+    if(!o.isConnected) return; if(Q.some(function(x){ return !x.ok && !x.bad; }) && !$('ruHint')) $('ruList').insertAdjacentHTML('beforebegin', '<div id="ruHint" class="hint28">Please check the names: write what each document is.</div>');
+    $('ruList').innerHTML = Q.map(function(x, i){ return '<div class="u1 ' + (x.ok ? 'ok' : x.bad || x.err ? 'no' : x.go ? 'go' : '') + '"><input data-un="' + i + '" maxlength="80" value="' + esc(x.what) + '"' + (x.ok || x.go || x.bad || busy ? ' disabled' : '') + ' aria-label="What is this document"><small title="' + esc(x.f.name) + '">' + esc(x.f.name) + ' · ' + MB(x.f.size) + '</small><span>' + (x.ok ? '✓ Saved' : x.go ? 'Uploading…' : esc(x.bad ? x.bad + ' Not uploaded.' : x.err || '')) + '</span>' + (x.ok || busy ? '' : '<button type="button" data-ux28="' + i + '" title="Remove from the list">✕</button>') + '</div>'; }).join(''); tell();
+  }
+  function add(L){ if(busy) return; warn(''); [].slice.call(L || []).forEach(function(f){ if(Q.some(function(x){ return x.f.name === f.name && x.f.size === f.size && x.f.lastModified === f.lastModified; })) return; Q.push({ f: f, what: upName(f), bad: f.size ? upBad(f) : 'The file is empty.' }); }); draw(); }
+  function shut(){ removeEventListener('beforeunload', leave); o.remove(); }
+  function leave(e){ if(busy){ e.preventDefault(); e.returnValue = ''; } }
+  addEventListener('beforeunload', leave);
+  o.addEventListener('click', function(e){ if(e.target === o && (busy || Q.length)) e.stopImmediatePropagation(); }, true);      // a click beside the box does not lose the list
+  $('ruFile').onchange = function(){ add(this.files); this.value = ''; };
+  var dz = $('ruDrop'); ['dragenter', 'dragover'].forEach(function(n){ o.addEventListener(n, function(e){ e.preventDefault(); dz.classList.add('on'); }); }); ['dragleave', 'drop'].forEach(function(n){ o.addEventListener(n, function(e){ e.preventDefault(); dz.classList.remove('on'); }); }); o.addEventListener('drop', function(e){ add(e.dataTransfer && e.dataTransfer.files); });
+  $('ruList').addEventListener('input', function(e){ var i = e.target.dataset.un; if(i != null){ Q[i].what = e.target.value; warn(''); } });
+  $('ruList').addEventListener('click', function(e){ var b = e.target.closest('[data-ux28]'); if(b && !busy){ Q.splice(+b.dataset.ux28, 1); draw(); } });
+  $('ruX').onclick = function(){ if(busy){ stop = true; this.disabled = true; this.textContent = 'Stopping…'; } else shut(); };
+  $('ruGo').onclick = async function(){
+    var L = left(), seen = {}, note = $('ruNote').value.replace(/\s+/g, ' ').trim(); if(busy || !L.length) return;
+    L.forEach(function(x){ x.what = x.what.replace(/\s+/g, ' ').trim(); }); var sh = L.filter(function(x){ return x.what.length < 3; })[0]; if(sh){ warn('Please write what this document is: ' + sh.f.name); return; }
+    Q.forEach(function(x){ if(x.ok) seen[x.what.toLowerCase()] = 1; }); L.forEach(function(x){ var b = x.what, n = 2; while(seen[x.what.toLowerCase()]) x.what = b.slice(0, 76) + ' ' + n++; seen[x.what.toLowerCase()] = 1; x.err = ''; });      // two files with one name: "Certificate", "Certificate 2"
+    busy = true; stop = false; warn(''); $('ruNote').disabled = $('ruFile').disabled = true; var out = false;
+    for(var i = 0; i < L.length && !stop && o.isConnected; i++){ var x = L[i]; x.go = 1; draw(); var row = o.querySelector('.u1.go'); if(row) row.scrollIntoView({ block: 'nearest' });
+      try { UPD = {}; var r = await upFile(R, x.f, x.what, note); UPD = {}; x.ok = 1; saved++; if(r.note){ var RR = SREC && SREC.id === R.id ? SREC : R; RR.notes = [r.note].concat(RR.notes || []); recKeep(RR); } }
+      catch(e){ if(isOut(e)){ out = true; break; } x.err = e.message || 'Could not upload.'; }
+      x.go = 0; }
+    busy = false; if(out) return; if(saved && SREC && SREC.id === R.id) renderStudent();
+    var rest = left().length; if(!o.isConnected) return; $('ruX').disabled = $('ruNote').disabled = $('ruFile').disabled = false; draw();
+    if(!rest && !Q.some(function(x){ return x.bad; })){ shut(); toast('✓ ' + saved + ' file' + (saved === 1 ? '' : 's') + ' saved in the student folder (From the Admin Portal) and linked in the notes.'); }
+    else warn(saved + ' saved, ' + (Q.length - saved) + ' not saved. The saved files will not be sent again.');
+    if(saved && done) done();
   };
 }
+// files added together (same day, person and note) show as one line in the notes and in Communication, each with its own link
+function ffJoin(L){ var o = [], by = {}; (L || []).forEach(function(n){ if(!n.ff || !n.files || !n.files.length){ o.push(n); return; }
+  var t = String(n.note).replace(/^File added: /, ''), w = n.files[0].n || '', ex = t.indexOf(w) === 0 ? t.slice(w.length).replace(/^\. /, '') : '', k = [n.date, n.by, ex].join('|'), g = by[k];
+  if(!g){ g = by[k] = Object.assign({}, n, { files: n.files.slice(), _x: ex }); o.push(g); } else { g.files = g.files.concat(n.files); g.note = g.files.length + ' files added' + (ex ? '. ' + ex : ''); } }); return o; }
 // ---- the attendance emails and notices sent to the student, newest first, each with the attendance it stated for every module on that day.
 // Logged emails come from CampusCore (R.mails.log). Up to R.mails.until the daily email went on every day with an absence or a late mark,
 // so those days are taken from the register. The percentages are worked out from the register the record already holds.
@@ -3991,7 +4019,7 @@ function admRecTools(){
   var d = document.createElement('div'); d.id = 'recTools'; d.className = 'rtools';
   var rq = (R.sreq || []).map(function(r){ return '<div class="rq"><b>' + esc(r.status) + '</b> · asked ' + esc(r.at) + ' by ' + esc(r.by) + (r.date ? ' · from ' + esc(r.date) : '') + ' · ' + (r.result ? '<span class="' + (/^done/i.test(r.result) ? 'ok' : /^Emailed/i.test(r.result) ? 'wt' : 'no') + '">' + esc(r.result) + '</span>' : '<span class="wt">Emailed to the Records Office</span>') + '</div>'; }).join('');
   d.innerHTML = '<div class="rtb"><b>Records</b>' + (R.rcon === 0 ? '<span>reading the Records sheet…</span>' : R.rcon ? '<span>on ' + esc(R.rcon.tab) + '</span>' : '<span class="no">' + esc(R.rerr || 'not found in the Records sheet') + '</span>') + '<span class="sp"></span>' +
-    '<button type="button" class="btn" id="recEd"' + (R.rcon === null ? ' disabled' : '') + '>✏️ Edit contact details</button><button type="button" class="btn" id="recSt"' + (R.rcon === null ? ' disabled' : '') + '>🔁 Change status</button><button type="button" class="btn" id="recUp" title="Add a file to this student\'s folder in Records">⬆ Upload a file</button></div>' + (rq ? '<div class="rqs">' + rq + '</div>' : '');
+    '<button type="button" class="btn" id="recEd"' + (R.rcon === null ? ' disabled' : '') + '>✏️ Edit contact details</button><button type="button" class="btn" id="recSt"' + (R.rcon === null ? ' disabled' : '') + '>🔁 Change status</button><button type="button" class="btn" id="recUp" title="Add a file to this student\'s folder in Records">⬆ Upload files</button></div>' + (rq ? '<div class="rqs">' + rq + '</div>' : '');
   sb.insertBefore(d, sb.firstChild);
   $('recEd').onclick = function(){ rcWhen(recEdit); }; $('recSt').onclick = function(){ rcWhen(recStatus); }; $('recUp').onclick = function(){ recUpload(R, null); };
 }
@@ -6144,7 +6172,7 @@ function cmRows(R){
   var o = (R.cx || []).slice(), ts = function(x){ return Date.parse(String(x)) || 0; };
   ((R.mails && R.mails.log) || []).forEach(function(x){ var at = fmtD(x.d, 1) + (x.t ? ' ' + x.t : ''); o.push({ k: 'e', at: at, t: ts(x.d + 'T' + (x.t || '00:00') + ':00+04:00'), kind: x.k === 'N' ? 'Attendance notice (below 70%)' : 'Attendance email', by: 'CampusCore', to: x.to, cc: x.cc, status: 'Sent',
     subject: x.k === 'N' ? 'Attendance notice: below 70% in a module' : [x.a ? x.a + ' absence' + (x.a === 1 ? '' : 's') : '', x.l ? x.l + ' late arrival' + (x.l === 1 ? '' : 's') : ''].filter(String).join(', ') || 'Attendance today' }); });
-  (R.notes || []).forEach(function(n){ o.push({ k: 'n', at: n.date ? fmtD(n.date, 1) : '', t: ts(n.date), kind: n.ff ? 'File' : 'Note', by: n.by, subject: n.note, files: n.files, why: n.why }); });
+  ffJoin(R.notes).forEach(function(n){ o.push({ k: 'n', at: n.date ? fmtD(n.date, 1) : '', t: ts(n.date), kind: n.ff ? 'File' : 'Note', by: n.by, subject: n.note, files: n.files, why: n.why }); });
   (R.exp || []).forEach(function(x){ o.push({ k: 'x', at: x.filed, t: ts(x.filed), kind: 'Explanation ' + x.id, by: x.by || '', subject: x.dates + ' · ' + x.decision, status: x.status }); });
   return o.map(function(x, i){ return [x, i]; }).sort(function(a, b){ return b[0].t - a[0].t || a[1] - b[1]; }).map(function(x){ return x[0]; }).slice(0, 150);
 }
