@@ -1572,7 +1572,7 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <button class="nav" type="button" data-k="trg" id="navTrg" hidden><span class="ic">🎓</span>Transcript grades</button>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
     </div>
-    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 29 Dec 2026, 12:11</div></div>
+    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 29 Dec 2026, 12:36</div></div>
   </aside>
   <div class="main" id="main">
     <div class="pg" id="pg-dash">
@@ -6669,7 +6669,7 @@ function trgS(id){ return TRG.D.list.filter(function(s){ return s[0] === id; })[
 function trgWarn(s){                                                          // what a person should look at before saving
   var x = TRG.res[s[0]]; if(!x) return []; if(x.bad) return [x.bad]; var w = x.w.slice(), last = Math.max.apply(null, x.r.map(function(r){ return r[2]; })), yr = +((s[3].match(/\d/) || [])[0] || 0), en = +((s[4].match(/\d/) || [])[0] || 4);
   if(TRG.D.ay && yr && yr + 3 > en && last < TRG.D.ay - 1) w.push('The newest marks are from ' + last + '/' + (last + 1) + ': this may be an old transcript'); return w; }
-function trgPend(s){ var x = TRG.res[s[0]]; return x && !x.bad ? trLast(x.r).filter(function(z){ return !/^P/i.test(z.r[8]); }).map(function(z){ return z.r; }) : []; }
+function trgPend(s){ var x = TRG.res[s[0]]; return x && !x.bad ? trLast(x.r).filter(function(z){ var c = z.r[0].split('-')[0]; return !/^P/i.test(z.r[8]) && !x.r.some(function(r){ return r[0].split('-')[0] === c && /^P/i.test(r[8]); }); }).map(function(z){ return z.r; }) : []; }
 function trgOld(s){ return s[6] && s[6] === s[5]; }
 function trgSet(){ var L = TRG.D.list, G = { all: L, no: L.filter(function(s){ return !s[5]; }), wait: L.filter(function(s){ return s[5] && !TRG.res[s[0]] && !trgOld(s); }), done: L.filter(function(s){ return trgOld(s) && !TRG.res[s[0]]; }) }, R = L.filter(function(s){ return TRG.res[s[0]]; }); G.chk = R.filter(function(s){ return trgWarn(s).length; }); G.ok = R.filter(function(s){ return !trgWarn(s).length; }); G.pend = R.filter(function(s){ return trgPend(s).length; }); G.diff = R.filter(function(s){ return (TRG.res[s[0]].d || []).length; }); return G; }
 function trgTick(id){ TRG.D.list.forEach(function(s){ if((id && s[0] !== id) || !TRG.res[s[0]]) return; if(!trgWarn(s).length) TRG.on[s[0]] = 1; }); }
