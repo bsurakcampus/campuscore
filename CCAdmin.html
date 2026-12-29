@@ -1572,7 +1572,7 @@ tr.yr13 td{background:#111827!important;border-left:0!important;color:#fff!impor
       <button class="nav" type="button" data-k="trg" id="navTrg" hidden><span class="ic">🎓</span>Transcript grades</button>
       <button class="nav" type="button" data-k="own" id="navOwn" hidden><span class="ic">🔐</span>Owner &amp; Settings</button>
     </div>
-    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 29 Dec 2026, 12:36</div></div>
+    <div class="sfoot"><button class="btn-mail" type="button" id="mailSet" hidden></button><button class="btn-logout" type="button" id="signOutBtn">⎋ Sign Out</button><div class="pgver" id="pgVer">Page version: 29 Dec 2026, 12:44</div></div>
   </aside>
   <div class="main" id="main">
     <div class="pg" id="pg-dash">
@@ -6340,7 +6340,7 @@ function rgFind(D, L, V){
   if($('rgAll')) $('rgAll').onclick = function(e){ e.preventDefault(); PGREGF = ''; pgRegLoad(D); };
 }
 // ---- which version is live: the page and the server, under Sign Out
-var SRVNEED = 1009022;
+var SRVNEED = 1009023;
 function srvTell(v){ var e = $('pgVer'), m = String(v || '').match(/v?(\d+)\.(\d+)\.(\d+)/), n = m ? m[1] * 1e6 + m[2] * 1e3 + +m[3] : 0, old = n < SRVNEED; if(!e) return; if(!$('srvVer')){ var d = document.createElement('div'); d.id = 'srvVer'; e.appendChild(d); }
   $('srvVer').textContent = 'Server: ' + (m ? m[0] : 'older version') + (old ? ' · run the uploader' : ''); $('srvVer').style.cssText = old ? 'color:#fca5a5;font-weight:700' : ''; }
 showBoot = (function(o){ return function(d){ o(d); try { srvTell(d && d.srv); } catch(e){} }; })(showBoot);
@@ -6560,6 +6560,7 @@ function rckDraw(){
     sec(noB.length ? false : true, 'App Hub Block column', noB.length ? 'Missing on ' + noB.join(', ') : 'On all four tabs · ' + bl.reduce(function(a, t){ return a + t.b; }, 0) + ' blocked') +
     sec(D.rep === 'yes' ? true : D.rep === 'wait' ? null : false, 'Repeaters as full students', D.rep === 'yes' ? 'Connected: they have a record, classes and attendance' : D.rep === 'wait' ? 'Connected, still loading' : 'Not connected: a student only on REPEATERS has no full record here', null, null,
       D.rep === 'no' ? '<p>This adds one tab, REC_REPEATERS, to CampusCore_MASTER, made like REC_CURRENT and REC_NEW. Repeaters then appear in classes, attendance, programme numbers and emails to a programme.</p><button class="btn p" type="button" data-rcc>Connect REPEATERS</button>' : D.rep === 'wait' ? '<p>If this stays, open the REC_REPEATERS tab in CampusCore_MASTER and press "Allow access" on cell A1.</p>' : '') +
+    ((D.wrong || []).length ? '<details class="rk" open><summary><i class="r"></i><b>Attendance saved under a student with the same name</b><span>' + nn(D.wrong.length, 'student', 'students') + '</span></summary>' + D.wrong.map(function(w, i){ return '<p><b>' + esc(w.name) + '</b> · ' + esc(w.prog) + ' · ' + esc(w.year) + ' ' + esc(w.group) + ': ' + nn(w.n, 'mark', 'marks') + ' saved under <b>' + w.from + '</b>, who is in another year. The other marks of this name in this group are under <b>' + w.to + '</b>.<br>Modules: ' + esc(w.mods.join(', ')) + '</p><button class="btn p" type="button" data-rcw="' + i + '">Move ' + nn(w.n, 'mark', 'marks') + ' to ' + w.to + '</button>'; }).join('') + '</details>' : D.wrong ? sec(true, 'Attendance saved under a student with the same name', 'None') : '') +
     '<h3 class="rkH">To correct in Records</h3>' +
     sec(!D.multi.n, 'On more than one tab', nn(D.multi.n, 'student', 'students') + ' · CampusCore uses the first tab', D.multi.l, ['BSU ID', 'Name', 'Tabs']) +
     sec(!od.length, 'Status does not fit the tab', nn(sum('odd'), 'student', 'students'), od, ['BSU ID', 'Name', 'Status', 'Tab']) +
@@ -6569,6 +6570,7 @@ function rckDraw(){
 $('pg-rchk').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b) return; if(b.hasAttribute('data-rcr')) return rckLoad();
   if(b.hasAttribute('data-rcu')){ b.disabled = true; b.textContent = 'Updating. Please wait…'; apiFetch({ action: 'admStuList', fresh: '1', _live: 1 }).then(function(d){ CACHE.stu12 = d; try { prepPut('stulist', d); } catch(x){} toast('✓ CampusCore updated from Records'); if(PAGE === 'rchk') return rckLoad(); }).catch(function(x){ if(isOut(x)) return; b.disabled = false; b.textContent = 'Update CampusCore from Records now'; toast(x.message || 'Could not update. Please try again.'); }); }
+  if(b.dataset.rcw){ var w = RCK.wrong[+b.dataset.rcw]; if(!confirm('Move ' + w.n + ' marks of ' + w.name + ' (' + w.year + ') from ' + w.from + ' to ' + w.to + '?')) return; b.disabled = true; b.textContent = 'Moving…'; apiPost('admFixAtt', { k: w.k, from: w.from, to: w.to, n: w.n }).then(function(r){ toast('✓ ' + r.fixed + ' marks moved'); [w.from, w.to].forEach(function(id){ apiFetch({ action: 'tutStudent', q: id, _live: 1 }).then(function(d){ if(PREP.on) prepPut('r:' + id, d); try { cPut(cKey('r', 's' + id), d); } catch(x){} }).catch(function(){}); }); rckLoad(); }).catch(function(x){ if(isOut(x)) return; b.disabled = false; b.textContent = 'Try again'; toast(x.message || 'Could not move the marks.'); }); }
   if(b.hasAttribute('data-rcc')){ if(!confirm('Add the tab REC_REPEATERS to CampusCore_MASTER?')) return; b.disabled = true; b.textContent = 'Connecting…'; apiPost('admRepConnect', {}).then(function(){ toast('✓ REPEATERS connected'); rckLoad(); }).catch(function(x){ if(isOut(x)) return; b.disabled = false; b.textContent = 'Connect REPEATERS'; toast(x.message || 'Could not connect.'); }); }
 });
 go = (function(orig){ return function(p){ if(p === 'rchk' && !(BOOT && BOOT.me.owner)) p = 'dash'; orig(p); if(p === 'rchk'){ if(RCK) rckDraw(); else rckLoad(); } }; })(go);
